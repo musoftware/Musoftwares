@@ -48,7 +48,7 @@
                  alt="{{ $t('محمود أمين', 'Mahmoud Amin') }}"
                  width="140" height="140"
                  fetchpriority="high"
-                 class="mx-auto w-[140px] h-[140px] rounded-full object-cover object-top border-4 border-white shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
+                 class="mx-auto w-[140px] h-[140px] rounded-full object-cover object-center bg-[#f5f5f7] border-4 border-white ring-1 ring-black/[0.08] shadow-[0_6px_24px_rgba(0,0,0,0.13)]">
 
             <h1 class="mt-7 text-[36px] sm:text-[44px] font-bold tracking-tight">
                 {{ $t('محمود', 'Mahmoud') }} <span class="text-[#0071e3]">{{ $t('أمين', 'Amin') }}</span>
