@@ -28,13 +28,6 @@
         [$t('نكبّره', 'We help it grow'), $t('بنحاول قدر الإمكان إن مشروعك ينجح.', 'We do everything we can to help it succeed.')],
     ];
 
-    $faq = [
-        [$t('هل البرنامج هيبقى ملكي؟', 'Will the program really be mine?'), $t('السعر بتدفعه مقابل البرنامج نفسه، مش الكود. في المواقع وأنظمة الويب الكود بييجي معاك. في تطبيقات الموبايل والكمبيوتر الكود مش بيتسلم، ولو عايزه سعره 10 أضعاف سعر البرنامج.', 'The price pays for the program itself, not its code. Websites and web systems come with their code. Mobile and desktop apps do not, and if you want an app\'s code it costs 10 times the program price.')],
-        [$t('الدفع آمن؟', 'Is paying safe?'), $t('بتدفع من صفحة Kashier، وإحنا مش بنشوف بيانات كارتك.', 'You pay on the Kashier page and we never see your card details.')],
-        [$t('لو عايز أغيّر حاجة في البرنامج؟', 'What if I want something changed?'), $t('باقة التعديلات في الأنظمة بتشمل أي تعديل يحتاجه شغلك.', 'The changes plan for systems includes any change your business needs.')],
-        [$t('لو حصلت مشكلة بعد ما استلمت؟', 'What if something goes wrong after I receive it?'), $t('ابعت رقم طلبك على واتساب ونرد عليك.', 'Send your order number on WhatsApp and we reply.')],
-    ];
-
     $primaryButton = 'inline-flex items-center justify-center px-7 py-3.5 rounded-lg text-[15px] font-semibold hover:bg-[#0077ed] transition-colors';
     $secondaryButton = 'inline-flex items-center justify-center px-7 py-3.5 rounded-lg border border-black/15 text-[15px] font-semibold text-[#1d1d1f] hover:bg-[#f5f5f7] transition-colors';
 @endphp
@@ -91,7 +84,7 @@
 
     {{-- 2. Work we did for real clients --}}
     @if (! empty($clientWork))
-        <section id="our-work" class="px-4 sm:px-8 py-14 sm:py-20 bg-[#f5f5f7]">
+        <section id="our-work" class="px-4 sm:px-8 py-14 sm:py-20 bg-white border-t border-black/5">
             <div class="max-w-[1180px] mx-auto">
                 <h2 class="text-[28px] sm:text-[38px] font-bold tracking-tight text-center">{{ $t('شغل عملناه لعملاء حقيقيين', 'Work we did for real clients') }}</h2>
                 <p class="mt-3 text-[16px] text-[#515154] text-center">{{ $t('مواقع ومتاجر وأنظمة، كل واحد معمول على مقاس شغل صاحبه.', 'Websites, stores and systems, each one made to fit its owner\'s business.') }}</p>
@@ -115,7 +108,7 @@
     @endif
 
     {{-- 3. Ready programs: plain grid, no interaction needed --}}
-    <section id="ready-programs" class="px-4 sm:px-8 py-14 sm:py-20 bg-white">
+    <section id="ready-programs" class="px-4 sm:px-8 py-14 sm:py-20 bg-white border-t border-black/5">
         <div class="max-w-[1180px] mx-auto">
             <h2 class="text-[28px] sm:text-[38px] font-bold tracking-tight text-center">{{ $t('عندنا برامج جاهزة لنشاطات كتير', 'We have ready programs for many businesses') }}</h2>
             <p class="mt-3 text-[16px] text-[#515154] text-center">{{ $t('تقدر تبدأ بأي برنامج منهم، ونعدّله على مقاس شغلك.', 'You can start with any of them and we adjust it to fit your business.') }}</p>
@@ -137,7 +130,7 @@
     </section>
 
     {{-- 4. How it works --}}
-    <section id="how-it-works" class="px-4 sm:px-8 py-14 sm:py-20 bg-[#f5f5f7]">
+    <section id="how-it-works" class="px-4 sm:px-8 py-14 sm:py-20 bg-white border-t border-black/5">
         <div class="max-w-[1180px] mx-auto">
             <h2 class="text-[28px] sm:text-[38px] font-bold tracking-tight text-center">{{ $t('تبدأ إزاي؟', 'How do you start?') }}</h2>
             <ol class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-5">
@@ -153,26 +146,7 @@
         </div>
     </section>
 
-    {{-- 5. Questions --}}
-    <section class="px-4 sm:px-8 py-14 sm:py-20 bg-[#f5f5f7]">
-        <div class="max-w-[820px] mx-auto">
-            <h2 class="text-[28px] sm:text-[38px] font-bold tracking-tight text-center">{{ $t('أسئلة سريعة', 'Quick questions') }}</h2>
-            <div class="mt-8 space-y-3">
-                @foreach ($faq as [$question, $answer])
-                    <details class="group rounded-xl border border-black/10 bg-white px-5 py-4 open:border-[#0071e3]">
-                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-semibold [&::-webkit-details-marker]:hidden">
-                            {{ $question }}
-                            <span class="shrink-0 w-7 h-7 rounded-full bg-[#f5f5f7] flex items-center justify-center text-[#0071e3] text-[18px] leading-none group-open:hidden" aria-hidden="true">+</span>
-                            <span class="shrink-0 w-7 h-7 rounded-full bg-[#eef5fe] items-center justify-center text-[#0071e3] text-[18px] leading-none hidden group-open:flex" aria-hidden="true">&minus;</span>
-                        </summary>
-                        <p class="mt-3 text-[15px] leading-[1.8] text-[#515154]">{{ $answer }}</p>
-                    </details>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-    {{-- 6. Next step --}}
+    {{-- 5. Next step --}}
     <section id="cta-hire" class="px-4 sm:px-8 py-16 sm:py-20 bg-[#1d1d1f] text-center text-white">
         <div class="max-w-[700px] mx-auto">
             <p class="text-[15px] text-white/55 mb-6">{{ $t('محمود أمين، مؤسس موسوفت من السويس، بيبني أنظمة من أكتر من 10 سنين — هو اللي بيكلمك وهو اللي بيبرمج.', 'Mahmoud Amin, Musoftware\'s founder from Suez, has built systems for over 10 years — he is the one who talks to you and programs.') }} <a href="/about/mahmoud-amin" class="underline hover:text-white/80">{{ $t('اقرا عنه', 'Read about him') }}</a></p>

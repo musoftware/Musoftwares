@@ -31,7 +31,6 @@ class SiteMegaMenu
     private const STORE_GROUPS = [
         'services' => ['url' => '/services#services', 'ar' => 'مواقع وتسويق', 'en' => 'Websites and marketing'],
         'systems' => ['url' => '/services#systems', 'ar' => 'أنظمة إدارة جاهزة', 'en' => 'Ready business systems'],
-        'programs' => ['url' => '/services#programs', 'ar' => 'برامج للكمبيوتر', 'en' => 'Desktop programs'],
     ];
 
     /** Groups that come after the products and tools. */
@@ -43,8 +42,6 @@ class SiteMegaMenu
         return [
             self::shapeGroup(self::CUSTOM, $lang),
             ...self::storeGroups($lang),
-            self::shapeGroup(['key' => 'tools', 'url' => '/services/tools', 'ar' => 'أدوات مجانية', 'en' => 'Free tools', 'links' => self::toolLinks()], $lang),
-            ...array_map(fn (array $group) => self::shapeGroup($group, $lang), self::STATIC_GROUPS),
         ];
     }
 
