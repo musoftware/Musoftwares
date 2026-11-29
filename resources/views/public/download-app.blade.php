@@ -10,25 +10,35 @@
         </header>
 
         <div class="mt-12 sm:mt-16 grid grid-cols-1 md:grid-cols-2 gap-5">
-            <section class="flex flex-col bg-white border border-black/5 rounded-[20px] shadow-sm p-6 sm:p-8">
+            <section id="ios" class="scroll-mt-24 flex flex-col bg-white border border-black/5 rounded-[20px] shadow-sm p-6 sm:p-8">
                 <i class="ri-apple-fill text-4xl" aria-hidden="true"></i>
                 <h2 class="mt-3 text-xl font-bold">{{ __('mobile_app.ios.title') }}</h2>
-                <p class="mt-2 text-sm leading-relaxed text-[#1d1d1f]/70">{{ __('mobile_app.ios.about') }}</p>
-                <ol class="mt-5 space-y-3 text-sm leading-relaxed list-decimal ps-5 grow">
-                    <li>
-                        <a href="https://apps.apple.com/app/testflight/id899247664" rel="noopener" target="_blank" class="text-[#0066cc] underline underline-offset-2">{{ __('mobile_app.ios.step_testflight') }}</a>
-                    </li>
-                    <li>{{ __('mobile_app.ios.step_invite') }}</li>
-                    <li>{{ __('mobile_app.ios.step_install') }}</li>
-                </ol>
-                @if ($testflightUrl)
-                    <a href="{{ $testflightUrl }}" rel="noopener" class="mt-7 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#0071e3] hover:bg-[#0077ed] px-6 text-sm font-semibold text-white">{{ __('mobile_app.ios.button') }}</a>
+                @if ($webAppUrl && ! $testflightUrl)
+                    <p class="mt-2 text-sm leading-relaxed text-[#1d1d1f]/70">{{ __('mobile_app.web.about') }}</p>
+                    <ol class="mt-5 space-y-3 text-sm leading-relaxed list-decimal ps-5 grow">
+                        <li>{{ __('mobile_app.web.step_open') }}</li>
+                        <li>{{ __('mobile_app.web.step_share') }}</li>
+                        <li>{{ __('mobile_app.web.step_add') }}</li>
+                    </ol>
+                    <a href="{{ $webAppUrl }}" class="mt-7 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#0071e3] hover:bg-[#0077ed] px-6 text-sm font-semibold text-white">{{ __('mobile_app.web.button') }}</a>
                 @else
-                    <p class="mt-7 min-h-12 rounded-xl bg-[#f5f5f7] px-4 py-3 text-center text-sm text-[#1d1d1f]/70">{{ __('mobile_app.soon') }}</p>
+                    <p class="mt-2 text-sm leading-relaxed text-[#1d1d1f]/70">{{ __('mobile_app.ios.about') }}</p>
+                    <ol class="mt-5 space-y-3 text-sm leading-relaxed list-decimal ps-5 grow">
+                        <li>
+                            <a href="https://apps.apple.com/app/testflight/id899247664" rel="noopener" target="_blank" class="text-[#0066cc] underline underline-offset-2">{{ __('mobile_app.ios.step_testflight') }}</a>
+                        </li>
+                        <li>{{ __('mobile_app.ios.step_invite') }}</li>
+                        <li>{{ __('mobile_app.ios.step_install') }}</li>
+                    </ol>
+                    @if ($testflightUrl)
+                        <a href="{{ $testflightUrl }}" rel="noopener" class="mt-7 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#0071e3] hover:bg-[#0077ed] px-6 text-sm font-semibold text-white">{{ __('mobile_app.ios.button') }}</a>
+                    @else
+                        <p class="mt-7 min-h-12 rounded-xl bg-[#f5f5f7] px-4 py-3 text-center text-sm text-[#1d1d1f]/70">{{ __('mobile_app.soon') }}</p>
+                    @endif
                 @endif
             </section>
 
-            <section class="flex flex-col bg-white border border-black/5 rounded-[20px] shadow-sm p-6 sm:p-8">
+            <section id="android" class="scroll-mt-24 flex flex-col bg-white border border-black/5 rounded-[20px] shadow-sm p-6 sm:p-8">
                 <i class="ri-android-fill text-4xl" aria-hidden="true"></i>
                 <h2 class="mt-3 text-xl font-bold">{{ __('mobile_app.android.title') }}</h2>
                 <p class="mt-2 text-sm leading-relaxed text-[#1d1d1f]/70">{{ __('mobile_app.android.about') }}</p>

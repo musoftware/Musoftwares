@@ -13,6 +13,14 @@ return [
         'step_install' => 'In TestFlight, press Install.',
         'button' => 'Open in TestFlight',
     ],
+    // the web version added to the iPhone home screen
+    'web' => [
+        'about' => 'On iPhone the app is added straight from Safari, without the App Store. Opened from its icon it fills the screen.',
+        'step_open' => 'Open this page in Safari on your iPhone and press the button below.',
+        'step_share' => 'Press the Share button in Safari.',
+        'step_add' => 'Choose Add to Home Screen, then Add.',
+        'button' => 'Open the app',
+    ],
     'android' => [
         'title' => 'Android',
         'about' => 'The Android version is downloaded straight from this page.',

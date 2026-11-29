@@ -16,7 +16,14 @@ class BillingController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        return response()->json($this->invoices->listing($request->user()));
+        $listing = $this->invoices->listing($request->user());
+        $unpaid = $listing['total_outstanding'];
+
+        return response()->json([
+            // the due is what the balance does not cover, never below zero
+            'total_outstanding' => max(0, round($unpaid - $listing['client_balance'], 2)),
+            'total_invoices' => $unpaid,
+        ] + $listing);
     }
 
     public function show(Request $request, string $uuid): JsonResponse

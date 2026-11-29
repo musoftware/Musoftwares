@@ -12,8 +12,10 @@ use App\Models\PaymentLink;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\MobileSignIn;
+use App\Support\SiteNav;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -177,6 +179,33 @@ class MobileAppApiTest extends TestCase
 
         $this->assertSame('paid', $invoice->refresh()->status);
         $this->assertEquals(70, (float) $client->refresh()->user_balance);
+    }
+
+    public function test_the_due_is_the_unpaid_invoices_minus_the_balance_and_never_below_zero(): void
+    {
+        $partly = $this->client(['name' => 'Partly']);
+        $partly->add_balance(30, 'Cash', 'received');
+        $this->invoice($partly, 100);
+        $covered = $this->client(['name' => 'Covered']);
+        $covered->add_balance(500, 'Cash', 'received');
+        $this->invoice($covered, 100);
+        $indebt = $this->client(['name' => 'Indebt']);
+        $indebt->add_balance(-40, 'Work', 'used');
+        $headers = $this->bearer($this->admin());
+
+        $this->getJson("/api/mobile/admin/clients/{$partly->id}", $headers)->assertOk()
+            ->assertJsonPath('owed.invoices', 100)->assertJsonPath('owed.balance', 30)->assertJsonPath('owed.due', 70)
+            ->assertJsonPath('dues.0.amount', 70);
+        $this->getJson("/api/mobile/admin/clients/{$covered->id}", $headers)->assertOk()
+            ->assertJsonPath('owed.due', 0)->assertJsonPath('dues', []);
+        $this->getJson('/api/mobile/admin/overview', $headers)->assertOk()
+            ->assertJsonPath('dues.0.amount', 110)->assertJsonPath('clients_with_dues', 2);
+        $names = $this->getJson('/api/mobile/admin/clients?filter=due&sort=name', $headers)->assertOk()->json('rows.*.name');
+        $this->assertSame(['Indebt', 'Partly'], $names);
+
+        $this->getJson('/api/mobile/invoices', $this->bearer($partly))->assertOk()
+            ->assertJsonPath('total_outstanding', 70)->assertJsonPath('total_invoices', 100);
+        $this->getJson('/api/mobile/invoices', $this->bearer($covered))->assertOk()->assertJsonPath('total_outstanding', 0);
     }
 
     public function test_long_histories_come_in_pages_without_gaps_or_repeats(): void
@@ -351,9 +380,46 @@ class MobileAppApiTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/\p{Arabic}/u', $data['links'][0]['title']);
     }
 
+    public function test_the_web_app_sign_in_returns_to_this_site_only(): void
+    {
+        $user = $this->client();
+        $challenge = MobileSignIn::challengeOf(Str::random(64));
+
+        $this->actingAs($user)->get('/mobile/connect?web=1&challenge='.$challenge)->assertOk()->assertSee('name="web"', false);
+        $location = $this->actingAs($user)->post('/mobile/connect', ['challenge' => $challenge, 'web' => '1'])->assertRedirect()->headers->get('Location');
+
+        $this->assertStringStartsWith(url('webapp').'/?code=', $location);
+    }
+
+    public function test_the_iphone_card_offers_the_web_app_until_testflight_is_set(): void
+    {
+        $folder = 'webapp-test-'.Str::random(8);
+        File::makeDirectory(public_path($folder));
+        File::put(public_path($folder.'/index.html'), 'app');
+
+        try {
+            config(['mobile_app.web_app' => $folder, 'mobile_app.testflight_url' => null]);
+            $this->get('/download-app?lang=en')->assertOk()->assertSee('Add to Home Screen')->assertSee(url($folder).'/', false);
+
+            config(['mobile_app.testflight_url' => 'https://testflight.apple.com/join/abc123']);
+            $this->get('/download-app?lang=en')->assertOk()->assertDontSee('Add to Home Screen')->assertSee('testflight.apple.com/join/abc123', false);
+        } finally {
+            File::deleteDirectory(public_path($folder));
+        }
+    }
+
+    public function test_every_footer_offers_the_app(): void
+    {
+        $this->get('/download-app?lang=en')->assertOk()->assertSee('Download the app')
+            ->assertSee('href="/download-app#ios"', false)->assertSee('href="/download-app#android"', false)
+            ->assertSee('id="ios"', false)->assertSee('id="android"', false);
+
+        $this->assertSame(['/download-app#ios', '/download-app#android'], array_column(SiteNav::footer()['app']['links'], 'url'));
+    }
+
     public function test_the_download_page_offers_only_what_exists(): void
     {
-        config(['mobile_app.testflight_url' => null, 'mobile_app.android_apk' => 'uploads/app/missing.apk']);
+        config(['mobile_app.testflight_url' => null, 'mobile_app.android_apk' => 'uploads/app/missing.apk', 'mobile_app.web_app' => 'no-web-app']);
         $this->get('/download-app')->assertOk()->assertDontSee('missing.apk')->assertDontSee('testflight.apple.com');
 
         config(['mobile_app.testflight_url' => 'https://testflight.apple.com/join/abc123']);

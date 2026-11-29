@@ -7,6 +7,14 @@
             <div class="lg:col-span-4">
                 <p class="text-[18px] font-bold text-[#1d1d1f]">{{ $footer['brand'] }}</p>
                 <p class="mt-3 leading-[1.9]">{{ $footer['tagline'] }}</p>
+                <p class="mt-6 text-[14px] font-semibold text-[#1d1d1f]">{{ $footer['app']['title'] }}</p>
+                <div class="mt-3 flex flex-wrap gap-3">
+                    @foreach ($footer['app']['links'] as $link)
+                        <a href="{{ $link['url'] }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#1d1d1f] px-5 text-[14px] font-semibold text-white hover:bg-black transition-colors">
+                            <x-icon name="smartphone" class="w-4 h-4" />{{ $link['label'] }}
+                        </a>
+                    @endforeach
+                </div>
                 <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
                     @foreach ($footer['social'] as $social)
                         <a href="{{ $social['url'] }}" target="_blank" rel="noopener noreferrer" class="hover:text-[#0071e3] transition-colors">{{ $social['label'] }}</a>

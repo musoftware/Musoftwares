@@ -10,6 +10,7 @@ use App\Support\MobileAdminRows;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 
 class AdminClientController extends Controller
@@ -26,11 +27,11 @@ class AdminClientController extends Controller
 
     public function overview(): JsonResponse
     {
-        $open = ClientDues::openInvoices()->whereIn('user_id', User::query()->select('id'));
+        $owing = $this->dues->of()->filter(fn (array $owed) => $owed['lines'] !== []);
 
         return response()->json([
-            'dues' => $this->dues->totals($open),
-            'clients_with_dues' => $open->clone()->distinct()->count('user_id'),
+            'dues' => $this->dues->totals($owing),
+            'clients_with_dues' => $owing->count(),
             'clients' => User::count(),
             'currencies' => Currency::query()->orderBy('id')->get(['id', 'currency']),
         ]);
@@ -53,10 +54,10 @@ class AdminClientController extends Controller
             ->orderBy($column, $direction)
             ->when($column !== 'id', fn (Builder $query) => $query->orderBy('id'))
             ->paginate(MobileAdminRows::PER_PAGE, self::COLUMNS);
-        $dues = $this->dues->byClient($page->pluck('id')->all());
+        $dues = $this->dues->of($page->pluck('id')->all());
 
         return response()->json([
-            'rows' => $page->getCollection()->map(fn (User $user) => $this->row($user) + ['dues' => $dues->get($user->id, [])]),
+            'rows' => $page->getCollection()->map(fn (User $user) => $this->row($user) + ['dues' => $dues->get($user->id)['lines'] ?? []]),
             'total' => $page->total(),
             'next' => $page->hasMorePages() ? (string) ($page->currentPage() + 1) : null,
         ]);
@@ -67,13 +68,16 @@ class AdminClientController extends Controller
     {
         $invoices = MobileAdminRows::invoicesOf($user);
         $transactions = MobileAdminRows::transactionsOf($user);
+        $owed = $this->dues->ofClient($user);
 
         return response()->json([
             'client' => $this->row($user) + [
                 'currency' => $user->currency_id ? $user->currency_name() : null,
                 'balance' => round((float) $user->user_balance, 2),
             ],
-            'dues' => $this->dues->totals(ClientDues::openInvoices()->where('user_id', $user->id)),
+            'dues' => $owed['lines'],
+            // how the due is reached: unpaid invoices minus the balance
+            'owed' => Arr::except($owed, 'lines'),
             'invoices_count' => $invoices->clone()->count(),
             'invoices' => $invoices->limit(self::PREVIEW)->get()->map(MobileAdminRows::invoice(...)),
             'transactions_count' => $transactions->clone()->count(),
@@ -116,7 +120,7 @@ class AdminClientController extends Controller
         $customers = fn (Builder $q) => $q->whereHas('transactions')->orWhereHas('invoices');
 
         match ($filter) {
-            'due' => $query->whereIn('id', ClientDues::openInvoices()->select('user_id')),
+            'due' => $query->whereIn('id', $this->dues->of()->filter(fn (array $owed) => $owed['lines'] !== [])->keys()),
             'customers' => $query->where($customers),
             'leads' => $query->whereDoesntHave('transactions')->whereDoesntHave('invoices'),
             'blocked' => $query->where('account_status', 'blocked'),

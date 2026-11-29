@@ -5,6 +5,7 @@
 # Dependencies & build output
 /node_modules
 /public/build
+/public/webapp
 /public/hot
 /public/storage
 /public/serial-software-logos/*

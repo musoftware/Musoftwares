@@ -14,6 +14,9 @@
         <form method="POST" action="{{ route('mobile-app.approve') }}" class="mt-6">
             @csrf
             <input type="hidden" name="challenge" value="{{ $challenge }}">
+            @if ($web)
+                <input type="hidden" name="web" value="1">
+            @endif
             <button type="submit" class="w-full min-h-12 rounded-xl bg-[#0071e3] hover:bg-[#0077ed] px-6 text-sm font-semibold text-white">{{ __('mobile_app.connect.button') }}</button>
         </form>
         <p class="mt-4 text-xs leading-relaxed text-[#1d1d1f]/60">{{ __('mobile_app.connect.warning') }}</p>

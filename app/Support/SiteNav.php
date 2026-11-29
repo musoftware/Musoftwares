@@ -43,7 +43,6 @@ class SiteNav
             ['url' => '/services', 'ar' => 'الخدمات', 'en' => 'Services'],
             ['url' => '/how-we-work', 'ar' => 'طريقة شغلي', 'en' => 'How I work'],
             ['url' => '/estimator', 'ar' => 'احسب التكلفة', 'en' => 'Estimate cost'],
-            ['url' => '/download-app', 'ar' => 'تطبيق الموبايل', 'en' => 'Phone app'],
             ['url' => '/about/mahmoud-amin', 'ar' => 'عني', 'en' => 'About me'],
         ]],
         ['ar' => 'تواصل', 'en' => 'Connect', 'links' => [
@@ -59,6 +58,12 @@ class SiteNav
             ['url' => '/terms-of-service', 'ar' => 'شروط الاستخدام', 'en' => 'Terms'],
             ['url' => '/cookie-policy', 'ar' => 'سياسة الكوكيز', 'en' => 'Cookies'],
         ]],
+    ];
+
+    /** The phone app, offered as two buttons under the brand; each opens its part of the download page. */
+    private const APP = [
+        'ar' => ['title' => 'حمل التطبيق', 'ios' => 'آيفون', 'android' => 'أندرويد'],
+        'en' => ['title' => 'Download the app', 'ios' => 'iPhone', 'android' => 'Android'],
     ];
 
     private const SOCIAL = [
@@ -91,6 +96,13 @@ class SiteNav
                     'external' => str_starts_with($link['url'], 'http'),
                 ], $column['links']),
             ], self::FOOTER_COLUMNS),
+            'app' => [
+                'title' => self::APP[$lang]['title'],
+                'links' => array_map(fn (string $platform) => [
+                    'url' => '/download-app#'.$platform,
+                    'label' => self::APP[$lang][$platform],
+                ], ['ios', 'android']),
+            ],
             'social' => self::SOCIAL,
             'copyright' => '© '.date('Y').' '.self::BRAND.'. '.($isAr ? 'جميع الحقوق محفوظة. صُنع في السويس، مصر.' : 'All rights reserved. Made in Suez, Egypt.'),
             'language_switch' => self::languageSwitch(),

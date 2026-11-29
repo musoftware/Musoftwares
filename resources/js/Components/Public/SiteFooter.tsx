@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import { Smartphone } from 'lucide-react';
 import SafeLink from '@/Components/SafeLink';
 import { __ } from '@/lib/i18n';
 
@@ -7,6 +8,7 @@ export type SiteFooterData = {
     brand: string;
     tagline: string;
     columns: { title: string; links: FooterLink[] }[];
+    app: { title: string; links: { url: string; label: string }[] };
     social: { url: string; label: string }[];
     copyright: string;
     language_switch: { url: string; label: string; lang: string } | null;
@@ -27,6 +29,16 @@ export default function SiteFooter() {
                     <div className="lg:col-span-4">
                         <p className="text-[18px] font-bold text-[#1d1d1f]">{footer.brand}</p>
                         <p className="mt-3 leading-[1.9]">{footer.tagline}</p>
+                        <p className="mt-6 text-[14px] font-semibold text-[#1d1d1f]">{footer.app.title}</p>
+                        <div className="mt-3 flex flex-wrap gap-3">
+                            {/* A plain link: the download page is a Blade page. */}
+                            {footer.app.links.map((link) => (
+                                <a key={link.url} href={link.url} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#1d1d1f] px-5 text-[14px] font-semibold text-white hover:bg-black transition-colors">
+                                    <Smartphone className="w-4 h-4" aria-hidden="true" />
+                                    {link.label}
+                                </a>
+                            ))}
+                        </div>
                         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
                             {footer.social.map((social) => (
                                 <a key={social.url} href={social.url} target="_blank" rel="noopener noreferrer" className="hover:text-[#0071e3] transition-colors">
