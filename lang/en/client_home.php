@@ -74,6 +74,7 @@ return [
         'no_projects' => 'No projects yet.',
         'start_project' => 'Start a project',
         'all_projects' => 'All projects',
+        'all_subscriptions' => 'All :count',
         'subscriptions' => 'Subscriptions',
         'until' => 'until :date',
         'shortcuts' => 'Shortcuts',

@@ -21,6 +21,9 @@ class ClientHomeService
 {
     private const RENEWAL_WARNING_DAYS = 14;
 
+    /** Any more than this and the dashboard turns into a scrolling list of renewal dates. */
+    private const SUBSCRIPTIONS_SHOWN = 5;
+
     public function __construct(
         private readonly LoyaltyService $loyalty,
         private readonly MonthlyLeaderboardService $leaderboard,
@@ -29,7 +32,12 @@ class ClientHomeService
     public function build(User $user): array
     {
         $invoices = $this->unpaidInvoices($user);
-        $subscriptions = UserSubscription::where('user_id', $user->id)->where('status', 'active')->orderBy('expires_at')->get();
+        // The free tools are gone from the site, so their subscriptions are noise on this page.
+        $subscriptions = UserSubscription::where('user_id', $user->id)
+            ->where('status', 'active')
+            ->where('object', 'not like', 'tool-%')
+            ->orderBy('expires_at')
+            ->get();
 
         return [
             'money' => $this->money($user, $invoices, $subscriptions),
@@ -133,10 +141,13 @@ class ClientHomeService
                 'url' => url('/projects/'.$p->id),
             ])->all(),
             'projects_count' => Project::where('user_id', $user->id)->where('archived', 0)->count(),
-            'subscriptions' => $subscriptions->map(fn (UserSubscription $s) => [
+            // The ones renewing soonest; the rest are a count and a link, so the page stays short.
+            'subscriptions' => $subscriptions->take(self::SUBSCRIPTIONS_SHOWN)->map(fn (UserSubscription $s) => [
                 'name' => $this->systemName($s->object),
                 'expires_at' => $s->expires_at?->toDateString(),
-            ])->all(),
+            ])->values()->all(),
+            'subscriptions_count' => $subscriptions->count(),
+            'subscriptions_url' => url('/subscriptions/manage'),
         ];
     }
 

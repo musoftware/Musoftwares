@@ -33,6 +33,8 @@ type HomeData = {
         projects: { id: number; name: string; progress: number; url: string }[];
         projects_count: number;
         subscriptions: { name: string; expires_at: string | null }[];
+        subscriptions_count: number;
+        subscriptions_url: string;
     };
     rewards: {
         tier: string;
@@ -283,12 +285,19 @@ function ServicesCard({ services, formatDate }: { services: HomeData['services']
 
             {services.subscriptions.length > 0 && (
                 <>
-                    <h3 className="mb-2 mt-5 text-sm font-bold text-[#1d1d1f]/70 dark:text-zinc-300">{__('client_home.services.subscriptions')}</h3>
+                    <div className="mb-2 mt-5 flex items-center justify-between gap-3">
+                        <h3 className="text-sm font-bold text-[#1d1d1f]/70 dark:text-zinc-300">{__('client_home.services.subscriptions')}</h3>
+                        {services.subscriptions_count > services.subscriptions.length && (
+                            <TextLink href={services.subscriptions_url}>
+                                {__('client_home.services.all_subscriptions', { count: services.subscriptions_count })}
+                            </TextLink>
+                        )}
+                    </div>
                     <ul className="divide-y divide-black/5 text-sm dark:divide-white/10">
                         {services.subscriptions.map((s, i) => (
                             <li key={i} className="flex items-center justify-between gap-3 py-2">
-                                <span className="font-medium">{s.name}</span>
-                                {s.expires_at && <span className="text-[#1d1d1f]/60 dark:text-zinc-400">{__('client_home.services.until', { date: formatDate(s.expires_at) })}</span>}
+                                <span className="min-w-0 truncate font-medium">{s.name}</span>
+                                {s.expires_at && <span className="shrink-0 text-[#1d1d1f]/60 dark:text-zinc-400">{__('client_home.services.until', { date: formatDate(s.expires_at) })}</span>}
                             </li>
                         ))}
                     </ul>

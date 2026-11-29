@@ -74,6 +74,7 @@ return [
         'no_projects' => 'لسه مفيش مشاريع.',
         'start_project' => 'ابدأ مشروع',
         'all_projects' => 'كل المشاريع',
+        'all_subscriptions' => 'الكل (:count)',
         'subscriptions' => 'الاشتراكات',
         'until' => 'حتى :date',
         'shortcuts' => 'اختصارات',
