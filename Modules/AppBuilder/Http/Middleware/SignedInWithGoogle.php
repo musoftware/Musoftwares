@@ -16,8 +16,7 @@ class SignedInWithGoogle
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $user = $request->user();
-        if ($user !== null && ($user->provider_id !== null || $user->isAdmin())) {
+        if (self::allows($request->user())) {
             return $next($request);
         }
 
@@ -35,6 +34,11 @@ class SignedInWithGoogle
         return $request->isMethod('GET')
             ? response()->view('appbuilder::google-sign-in', ['googleUrl' => $google])
             : redirect()->route('builder.index');
+    }
+
+    public static function allows(?\App\Models\User $user): bool
+    {
+        return $user !== null && ($user->provider_id !== null || $user->isAdmin());
     }
 
     /** The page itself when one was opened; for the chat's own calls, the chat they came from (or the start page). */

@@ -15,6 +15,8 @@ class AdminDataAccessLogger
         'admin/kyc*',
         'admin/guest-tickets*',
         'admin/privacy-requests*',
+        // the same client data, read from the phone app
+        'api/mobile/admin/clients*',
     ];
 
     public static function observeResponse(Request $request, Response $response): void

@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CurrenciesExchange;
 use App\Models\Currency;
 use App\Models\Invoice;
+use App\Models\User;
 use App\Support\InvoiceSummary;
 use App\Support\PaymentResultPage;
 use Carbon\Carbon;
@@ -27,8 +28,16 @@ class InvoiceController extends Controller
      */
     public function index(Request $request)
     {
-        $user = Auth::user();
+        return Inertia::render('Client/Billing/Invoices', $this->listing(Auth::user()));
+    }
 
+    /**
+     * The same list for the web page and the mobile app.
+     *
+     * @return array<string, mixed>
+     */
+    public function listing(User $user): array
+    {
         $walletCurrencyId = $user->currency_id;
         if (! $walletCurrencyId) {
             throw new \Exception("User {$user->id} is missing a currency configuration.");
@@ -86,13 +95,13 @@ class InvoiceController extends Controller
 
         $totalOutstanding = round((float) $user->unpaid_invoices_amount(true), 2);
 
-        return Inertia::render('Client/Billing/Invoices', [
+        return [
             'invoices' => $invoices,
             'unpaid_invoices' => $unpaidInvoices,
             'total_outstanding' => $totalOutstanding,
             'client_balance' => round((float) $user->balance(), 2),
             'wallet_currency' => $walletCurrency,
-        ]);
+        ];
     }
 
     /**
@@ -137,7 +146,7 @@ class InvoiceController extends Controller
      * Display-only conversion: a missing rate (already logged by CurrenciesExchange) becomes null
      * so the invoice list still renders. Money-moving code must call RateToday directly and fail.
      */
-    private function walletAmountOrNull(float $amount, $fromCurrencyId, $walletCurrencyId): ?float
+    public function walletAmountOrNull(float $amount, $fromCurrencyId, $walletCurrencyId): ?float
     {
         try {
             return round((float) CurrenciesExchange::RateToday($amount, $fromCurrencyId, $walletCurrencyId), 2);

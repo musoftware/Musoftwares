@@ -12,6 +12,14 @@ return [
         'title' => 'White Label Software: Sell Our Programs Under Your Brand',
         'description' => 'Add our programs to your website with one line of code, under your name and your prices. Earn 30% of every sale plus your markup, for 1,000 EGP a month.',
     ],
+    'download_app' => [
+        'title' => 'Download the Musoftwares app for iPhone and Android',
+        'description' => 'Follow and pay your invoices and talk to the AI engineer from your phone. iPhone through TestFlight, Android as a direct download.',
+    ],
+    'connect_app' => [
+        'title' => 'Sign in to the app',
+        'description' => 'Sign the Musoftwares phone app in with your account.',
+    ],
     'how_we_work' => [
         'title' => 'How We Work: Custom Systems, Prices and Support',
         'description' => 'We learn how your business runs and build the system for it. Prices from the cost estimator, a free month of support and two free changes, then monthly or per-change support.',

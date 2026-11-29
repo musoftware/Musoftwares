@@ -75,6 +75,14 @@ class PaymentLinkController extends Controller
 
     public function store(Request $request)
     {
+        $this->createLink($request);
+
+        return redirect()->back()->with('success', __('admin.payment_link_created', ['default' => 'Payment link created successfully.']));
+    }
+
+    /** Validates and saves a new link for the signed-in admin; the web page and the mobile app share it. */
+    public function createLink(Request $request): PaymentLink
+    {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string|max:5000',
@@ -84,7 +92,7 @@ class PaymentLinkController extends Controller
             'expires_at' => 'nullable|date|after:now',
         ]);
 
-        PaymentLink::create([
+        return PaymentLink::create([
             'user_id' => Auth::id(),
             'client_id' => $validated['client_id'] ?? null,
             'title' => $validated['title'],
@@ -94,8 +102,6 @@ class PaymentLinkController extends Controller
             'status' => PaymentLink::STATUS_PENDING,
             'expires_at' => $validated['expires_at'] ?? null,
         ]);
-
-        return redirect()->back()->with('success', __('admin.payment_link_created', ['default' => 'Payment link created successfully.']));
     }
 
     public function update(Request $request, PaymentLink $paymentLink)

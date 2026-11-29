@@ -154,11 +154,14 @@ class FinancialController extends Controller
             'amount' => 'required|numeric|min:5',
         ]);
 
-        $user = $request->user();
-        $wallet = ['id' => null, 'balance' => (float) $user->user_balance, 'currency' => $user->currency_name()];
+        return Inertia::location($this->depositUrl($request->user(), (float) $request->amount));
+    }
 
-        $paymentUrl = KashierCheckoutBuilder::make()
-            ->forAmount((float) $request->amount, $wallet['currency'])
+    /** The gateway page that adds this amount, in the user's own currency, to the wallet. */
+    public function depositUrl(User $user, float $amount): string
+    {
+        return KashierCheckoutBuilder::make()
+            ->forAmount($amount, $user->currency_name())
             ->forUser($user->id, $user->name, $user->email)
             ->withSource('balance-recharge', 'deposit_')
             ->withRoutes(
@@ -167,8 +170,6 @@ class FinancialController extends Controller
                 webhook: route('financial.add-balance.webhook')
             )
             ->build();
-
-        return Inertia::location($paymentUrl);
     }
 
     public function success(Request $request)

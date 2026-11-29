@@ -19,7 +19,8 @@ class BuilderReferral
     /** The referrer's user id from the referral link the visitor opened (`/r/{code}?to=ai` or `/ai?ref=code`). */
     public function referrerFor(Request $request): ?int
     {
-        $code = (string) ($request->query('ref') ?: $request->session()->get('referral', ''));
+        $remembered = $request->hasSession() ? $request->session()->get('referral', '') : '';
+        $code = (string) ($request->query('ref') ?: $remembered);
         $referral = $code !== '' ? UserReferral::resolveRef($code) : null;
 
         // a referrer opening their own link earns nothing from themselves

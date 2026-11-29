@@ -293,5 +293,5 @@ Route::middleware(['web', 'auth:web,sanctum'])->prefix('portal')->group(function
     Route::post('/tickets', [\App\Http\Controllers\Api\ClientPortal\SupportDeskController::class, 'store'])->name('api.portal.tickets.store');
 });
 
-
-
+// The phone app (Musoftwares for iPhone and Android)
+require __DIR__.'/mobile.php';

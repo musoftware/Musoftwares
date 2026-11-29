@@ -1,0 +1,52 @@
+<?php
+
+// /download-app and the "sign the app in" page.
+return [
+    'title' => 'Musoftwares on your phone',
+    'intro' => 'Follow your invoices, pay them and talk to the AI engineer. It uses the same account as the website.',
+    'soon' => 'This version is coming soon.',
+    'ios' => [
+        'title' => 'iPhone',
+        'about' => 'The iPhone version is installed through TestFlight, the official Apple app for trying new apps.',
+        'step_testflight' => 'Install TestFlight from the App Store.',
+        'step_invite' => 'Come back to this page on your iPhone and press the button below.',
+        'step_install' => 'In TestFlight, press Install.',
+        'button' => 'Open in TestFlight',
+    ],
+    'android' => [
+        'title' => 'Android',
+        'about' => 'The Android version is downloaded straight from this page.',
+        'step_download' => 'Press the button below to download the file.',
+        'step_allow' => 'Open the file. If the phone asks, allow your browser to install apps.',
+        'step_install' => 'Press Install, then open the app and sign in.',
+        'button' => 'Download for Android',
+        'file' => 'APK file, :size MB, updated :date',
+    ],
+    'inside' => [
+        'title' => 'What is inside',
+        'invoices' => ['title' => 'Invoices', 'body' => 'What you still owe, what you paid, and each invoice as a PDF.'],
+        'payment' => ['title' => 'Payment', 'body' => 'Pay from your balance or by card, and add money to your balance.'],
+        'ai' => ['title' => 'AI engineer', 'body' => 'Describe the program you need, get a price, and follow the work.'],
+    ],
+    // the full ready message copied from the invite tab
+    'invite' => [
+        'message_site' => 'I work with Musoftware for my business software.
+
+They build websites, apps and systems that fit your business, and you follow your project and invoices from your account.
+
+Sign up with this link:
+:url',
+        'message_ai' => 'Need a program, website or app?
+
+Tell your idea to the Musoftware AI engineer. It asks about the details, gives you a price, and starts the work when you agree.
+
+Start here:
+:url',
+    ],
+    'connect' => [
+        'title' => 'Sign in to the app',
+        'body' => 'The Musoftwares app on this phone will open with this account:',
+        'button' => 'Continue to the app',
+        'warning' => 'Press the button only if you asked to sign in from the app just now.',
+    ],
+];

@@ -143,6 +143,13 @@ Route::get('/install-app', function () {
     return Inertia\Inertia::render('PWA/InstallGuide');
 })->name('install-app');
 
+// The phone app: where to download it, and signing it in with a website session (Google included)
+Route::get('/download-app', [\App\Http\Controllers\MobileAppController::class, 'download'])->name('download-app');
+Route::middleware(['auth', 'throttle:20,1'])->prefix('mobile')->name('mobile-app.')->group(function () {
+    Route::get('/connect', [\App\Http\Controllers\MobileAppController::class, 'connect'])->name('connect');
+    Route::post('/connect', [\App\Http\Controllers\MobileAppController::class, 'approve'])->name('approve');
+});
+
 
 
 // How we work: custom systems built around the business, the two ways to work with us, prices and

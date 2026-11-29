@@ -160,11 +160,25 @@ class SocialLoginController extends Controller
      */
     private function rememberGoogle(User $user, array $googleUser): void
     {
+        $this->verifyByGoogle($user, $googleUser);
+
         $googleId = (string) ($googleUser['sub'] ?? '');
         if ($googleId === '' || $user->provider_id !== null) {
             return;
         }
 
         $user->forceFill(['provider_id' => $googleId])->save();
+    }
+
+    /** Google already proved this address, so the account's own email needs no second proof. */
+    private function verifyByGoogle(User $user, array $googleUser): void
+    {
+        $proven = filter_var($googleUser['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN)
+            && strcasecmp(trim($googleUser['email'] ?? ''), (string) $user->email) === 0;
+        if (! $proven || $user->email_verified_at !== null) {
+            return;
+        }
+
+        $user->forceFill(['email_verified_at' => now()])->save();
     }
 }

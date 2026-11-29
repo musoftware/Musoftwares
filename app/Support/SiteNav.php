@@ -43,6 +43,7 @@ class SiteNav
             ['url' => '/services', 'ar' => 'الخدمات', 'en' => 'Services'],
             ['url' => '/how-we-work', 'ar' => 'طريقة شغلي', 'en' => 'How I work'],
             ['url' => '/estimator', 'ar' => 'احسب التكلفة', 'en' => 'Estimate cost'],
+            ['url' => '/download-app', 'ar' => 'تطبيق الموبايل', 'en' => 'Phone app'],
             ['url' => '/about/mahmoud-amin', 'ar' => 'عني', 'en' => 'About me'],
         ]],
         ['ar' => 'تواصل', 'en' => 'Connect', 'links' => [

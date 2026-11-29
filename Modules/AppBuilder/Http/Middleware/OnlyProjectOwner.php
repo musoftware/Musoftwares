@@ -22,6 +22,10 @@ class OnlyProjectOwner
 
     public static function rememberStarter(Request $request, BuilderProject $project): void
     {
+        // the mobile app has no session: its chats belong to the signed-in account from the first line
+        if (! $request->hasSession()) {
+            return;
+        }
         $started = array_slice([...(array) $request->session()->get(self::SESSION_KEY, []), $project->uuid], -self::REMEMBERED);
         $request->session()->put(self::SESSION_KEY, $started);
     }

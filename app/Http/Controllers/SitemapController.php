@@ -73,6 +73,7 @@ class SitemapController extends Controller
             'micro-services.index' => '0.8',
             'portfolio' => '0.8',
             'how-we-work' => '0.9',
+            'download-app' => '0.6',
             'white-label' => '0.7',
             'company.about' => '0.7',
             'company.careers' => '0.7',

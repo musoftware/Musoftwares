@@ -1,0 +1,59 @@
+<?php
+
+use App\Http\Controllers\Admin\InvoiceController as AdminInvoiceController;
+use App\Http\Controllers\Api\Mobile\AdminClientController;
+use App\Http\Controllers\Api\Mobile\AdminMoneyController;
+use App\Http\Controllers\Api\Mobile\AiProjectsController;
+use App\Http\Controllers\Api\Mobile\AuthController;
+use App\Http\Controllers\Api\Mobile\BillingController;
+use App\Http\Controllers\Api\Mobile\ReferralApiController;
+use App\Http\Controllers\Billing\InvoiceController;
+use App\Http\Middleware\MobileApp;
+use App\Http\Middleware\MobileBuilderAccess;
+use Illuminate\Support\Facades\Route;
+use Modules\AppBuilder\Http\Controllers\BuilderChatController;
+use Modules\AppBuilder\Http\Controllers\BuilderPaymentController;
+
+// Loaded inside the /api prefix. The app signs in with a Sanctum token; it has no session and no CSRF.
+Route::prefix('mobile')->name('mobile.')->middleware(['force.json', MobileApp::class])->group(function () {
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:20,1')->name('login');
+    Route::post('token', [AuthController::class, 'exchange'])->middleware('throttle:20,1')->name('token');
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('me', [AuthController::class, 'me'])->name('me');
+        Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+        Route::get('referral', ReferralApiController::class)->middleware(['verified', 'throttle:30,1'])->name('referral');
+
+        Route::middleware('verified')->group(function () {
+            Route::get('invoices', [BillingController::class, 'index'])->name('invoices.index');
+            Route::get('invoices/{uuid}', [BillingController::class, 'show'])->name('invoices.show');
+            Route::post('invoices/{uuid}/pay', [InvoiceController::class, 'processPayment'])->middleware('throttle:10,1')->name('invoices.pay');
+            Route::get('invoices/{uuid}/pdf', [InvoiceController::class, 'downloadPdf'])->middleware('throttle:20,1')->name('invoices.pdf');
+            Route::post('wallet/top-up', [BillingController::class, 'topUp'])->middleware('throttle:10,1')->name('wallet.top-up');
+        });
+
+        // The same AI chat as /ai, with the same rule: a Google account or an admin
+        Route::prefix('ai/projects')->name('ai.')->middleware(MobileBuilderAccess::class)->whereUuid('project')->group(function () {
+            Route::get('/', AiProjectsController::class)->name('index');
+            Route::post('/', [BuilderChatController::class, 'start'])->middleware('throttle:10,1')->name('start');
+            Route::get('{project}', [BuilderChatController::class, 'state'])->middleware('throttle:60,1')->name('state');
+            Route::post('{project}/messages', [BuilderChatController::class, 'send'])->middleware('throttle:15,1')->name('send');
+            Route::post('{project}/pay', [BuilderPaymentController::class, 'pay'])->middleware('throttle:10,1')->name('pay');
+            Route::post('{project}/pay/wallet', [BuilderPaymentController::class, 'payWithWallet'])->middleware('throttle:10,1')->name('pay.wallet');
+        });
+
+        Route::prefix('admin')->name('admin.')->middleware(['verified', 'admin'])->group(function () {
+            Route::get('overview', [AdminClientController::class, 'overview'])->name('overview');
+            Route::get('clients', [AdminClientController::class, 'index'])->name('clients.index');
+            Route::get('clients/{user}', [AdminClientController::class, 'show'])->name('clients.show');
+            Route::get('clients/{user}/invoices', [AdminClientController::class, 'invoices'])->name('clients.invoices.index');
+            Route::get('clients/{user}/transactions', [AdminClientController::class, 'transactions'])->name('clients.transactions.index');
+            Route::post('clients/{user}/invoices', [AdminMoneyController::class, 'createInvoice'])->name('clients.invoices.store');
+            Route::post('clients/{user}/payments', [AdminMoneyController::class, 'receive'])->name('clients.payments.store');
+            Route::get('payment-links', [AdminMoneyController::class, 'links'])->name('payment-links.index');
+            Route::post('payment-links', [AdminMoneyController::class, 'createLink'])->name('payment-links.store');
+            Route::post('payment-links/{paymentLink}/cancel', [AdminMoneyController::class, 'cancelLink'])->name('payment-links.cancel');
+            Route::post('invoices/{invoice}/share-link', [AdminInvoiceController::class, 'shareLink'])->name('invoices.share-link');
+        });
+    });
+});

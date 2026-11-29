@@ -1,0 +1,17 @@
+[debug] [2026-11-11T00:44:00.167Z] ----------------------------------------------------------------------
+[debug] [2026-11-11T00:44:00.169Z] Command:       C:\Program Files\nodejs\node.exe C:\Program Files\nodejs\node_modules\firebase-tools\lib\bin\firebase.js apps:list WEB --project musoftware-c0696
+[debug] [2026-11-11T00:44:00.170Z] CLI Version:   15.32.1
+[debug] [2026-11-11T00:44:00.170Z] Platform:      win32
+[debug] [2026-11-11T00:44:00.170Z] Node Version:  v22.22.2
+[debug] [2026-11-11T00:44:00.170Z] Detected Agent: antigravity
+[debug] [2026-11-11T00:44:00.170Z] Time:          Wed Nov 11 2026 02:44:00 GMT+0200 (Eastern European Standard Time)
+[debug] [2026-11-11T00:44:00.171Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-11-11T00:44:00.181Z] >>> [apiv2][query] GET https://firebase-public.firebaseio.com/cli.json [none]
+[debug] [2026-11-11T00:44:00.252Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-11-11T00:44:00.252Z] > authorizing via signed-in user (mahmoudmn810@gmail.com)
+[debug] [2026-11-11T00:44:00.255Z] Checked if tokens are valid: false, expires at: 1794353117847
+[debug] [2026-11-11T00:44:00.255Z] Checked if tokens are valid: false, expires at: 1794353117847
+[debug] [2026-11-11T00:44:00.255Z] > refreshing access token with scopes: []
+[debug] [2026-11-11T00:44:00.256Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-11-11T00:44:00.256Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
