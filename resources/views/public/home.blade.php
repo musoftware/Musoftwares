@@ -23,15 +23,26 @@
             <h1 class="mt-5 text-[22px] font-bold text-[#1d1d1f]">{{ $t('محمود أمين', 'Mahmoud Amin') }}</h1>
             <p class="mt-1 text-[16px] text-[#515154]">{{ $t('مبرمج — السويس، مصر', 'Developer — Suez, Egypt') }}</p>
             <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-                <a href="/start-project" style="background-color: #0071e3; color: #ffffff;" class="{{ $primaryButton }}">{{ $t('ابدأ مشروعك', 'Start your project') }}</a>
+                <a href="/ai" style="background-color: #0071e3; color: #ffffff;" class="{{ $primaryButton }}">{{ $t('ناقش مشروعك مع الـ AI', 'Discuss your project with AI') }}</a>
                 <a href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" class="{{ $secondaryButton }}">{{ $t('كلمني على واتساب', 'Message me on WhatsApp') }}</a>
+            </div>
+            <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-6 text-[13px] text-[#86868b]">
+                <span class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#0071e3] text-white text-[11px] font-bold shrink-0">1</span>
+                    {{ $t('اتكلم مع الـ AI وجهّز تفاصيل مشروعك', 'Chat with AI and prepare your project details') }}
+                </span>
+                <span class="hidden sm:block text-[#d2d2d7]">→</span>
+                <span class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#1d1d1f] text-white text-[11px] font-bold shrink-0">2</span>
+                    {{ $t('إحنا نراجعها معاك ونبدأ', 'We review it with you and start') }}
+                </span>
             </div>
         </div>
     </section>
 
     {{-- Work --}}
     @if (! empty($clientWork))
-        <section class="px-4 sm:px-8 pb-20 bg-white">
+        <section id="work" class="px-4 sm:px-8 pb-20 bg-white">
             <div class="max-w-[1180px] mx-auto">
                 <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     @foreach ($clientWork as $project)

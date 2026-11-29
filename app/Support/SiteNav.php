@@ -37,37 +37,26 @@ class SiteNav
     ];
 
     private const FOOTER_COLUMNS = [
-        ['ar' => 'المنتجات', 'en' => 'Products', 'links' => [
-            ['url' => '/services#programs', 'ar' => 'برامج للكمبيوتر', 'en' => 'Computer programs'],
-            ['url' => '/services#systems', 'ar' => 'أنظمة إدارة الأعمال', 'en' => 'Business systems'],
-            ['url' => '/how-we-work', 'ar' => 'أنظمة على مقاسك', 'en' => 'Custom systems'],
-            ['url' => '/services#services', 'ar' => 'خدمات مواقع وتسويق', 'en' => 'Websites and marketing services'],
-            ['url' => '/marketplace/catalog', 'store' => 'marketplace', 'ar' => 'سوق الخدمات', 'en' => 'services marketplace'],
-            ['url' => '/store', 'store' => 'shop', 'ar' => 'متجر المنتجات', 'en' => 'online shop'],
-            ['url' => '/estimator', 'ar' => 'احسب تكلفة مشروعك', 'en' => 'Estimate your project'],
-            ['url' => '/services/tools', 'ar' => 'أدوات مجانية', 'en' => 'Free tools'],
+        ['ar' => 'تصفح', 'en' => 'Navigate', 'links' => [
+            ['url' => '/', 'ar' => 'الرئيسية', 'en' => 'Home'],
+            ['url' => '/portfolio', 'ar' => 'أعمالي', 'en' => 'My work'],
+            ['url' => '/services', 'ar' => 'الخدمات', 'en' => 'Services'],
+            ['url' => '/how-we-work', 'ar' => 'طريقة شغلي', 'en' => 'How I work'],
+            ['url' => '/estimator', 'ar' => 'احسب التكلفة', 'en' => 'Estimate cost'],
+            ['url' => '/about/mahmoud-amin', 'ar' => 'عني', 'en' => 'About me'],
         ]],
-        ['ar' => 'موسوفت', 'en' => 'Musoftware', 'links' => [
-            ['url' => '/about/mahmoud-amin', 'ar' => 'من نحن', 'en' => 'About us'],
-            ['url' => '/portfolio', 'ar' => 'أعمالنا', 'en' => 'Our work'],
-            ['url' => '/how-we-work', 'ar' => 'كيف نعمل', 'en' => 'How we work'],
-            ['url' => '/blog', 'ar' => 'المدونة', 'en' => 'Blog'],
-            ['url' => '/compare/laravel-vs-nodejs', 'ar' => 'المقارنات والمقالات', 'en' => 'Comparisons and articles'],
-            ['url' => '/library', 'ar' => 'المكتبة الرقمية', 'en' => 'Digital library'],
-            ['url' => '/listing', 'ar' => 'لوحة الوظائف', 'en' => 'Job board'],
-            ['url' => '/company/careers', 'ar' => 'وظائف في موسوفت', 'en' => 'Careers at Musoftware'],
-        ]],
-        ['ar' => 'تواصل معنا', 'en' => 'Contact', 'links' => [
-            ['url' => self::WHATSAPP_URL, 'ar' => 'واتساب مباشر', 'en' => 'WhatsApp direct'],
+        ['ar' => 'تواصل', 'en' => 'Connect', 'links' => [
+            ['url' => self::WHATSAPP_URL, 'ar' => 'واتساب', 'en' => 'WhatsApp'],
             ['url' => 'mailto:admin@musoftwares.com', 'ar' => 'admin@musoftwares.com', 'en' => 'admin@musoftwares.com'],
-            ['url' => '/company/contact', 'ar' => 'صفحة التواصل', 'en' => 'Contact page'],
-            ['url' => '/start-project', 'ar' => 'ابدأ مشروع مخصص', 'en' => 'Start a custom project'],
+            ['url' => 'https://www.linkedin.com/in/musoftwareuno/', 'ar' => 'LinkedIn', 'en' => 'LinkedIn'],
+            ['url' => 'https://github.com/musoftware', 'ar' => 'GitHub', 'en' => 'GitHub'],
+            ['url' => 'https://www.facebook.com/musoftwares.com.page/', 'ar' => 'Facebook', 'en' => 'Facebook'],
+            ['url' => 'https://x.com/MusoftwareUno', 'ar' => 'X', 'en' => 'X'],
         ]],
         ['ar' => 'قانوني', 'en' => 'Legal', 'links' => [
-            ['url' => '/privacy-policy', 'ar' => 'سياسة الخصوصية وحماية البيانات', 'en' => 'Privacy & Data Protection'],
-            ['url' => '/terms-of-service', 'ar' => 'شروط الاستخدام', 'en' => 'Terms of service'],
-            ['url' => '/cookie-policy', 'ar' => 'سياسة ملفات الارتباط', 'en' => 'Cookie policy'],
-            ['url' => '/privacy-policy#dpo', 'ar' => 'مسؤول حماية البيانات (DPO)', 'en' => 'Data Protection Officer (DPO)'],
+            ['url' => '/privacy-policy', 'ar' => 'الخصوصية', 'en' => 'Privacy'],
+            ['url' => '/terms-of-service', 'ar' => 'شروط الاستخدام', 'en' => 'Terms'],
+            ['url' => '/cookie-policy', 'ar' => 'سياسة الكوكيز', 'en' => 'Cookies'],
         ]],
     ];
 

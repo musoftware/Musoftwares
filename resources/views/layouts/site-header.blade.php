@@ -1,13 +1,8 @@
-{{-- One header for every public page. "Our services" opens a nested menu (groups, then links) and
-     "Our stores" opens picture cards of the stores we built. The data comes from App\Support\SiteNav. --}}
 @php
     $isAr = app()->getLocale() === 'ar';
-    $nav = \App\Support\SiteNav::links();
-    $linkClass = fn (array $link) => $link['active'] ? 'text-[#0071e3] font-semibold' : 'text-[#1d1d1f]/75 hover:text-[#0071e3]';
-    $megaActive = collect($nav['mega'])->contains('active', true);
-    $storesActive = collect($nav['stores'])->contains('active', true);
-    $openGroup = collect($nav['mega'])->firstWhere('active', true)['key'] ?? $nav['mega'][0]['key'];
-    $menuButton = fn (bool $active) => 'list-none cursor-pointer flex items-center gap-1 py-2 transition-colors [&::-webkit-details-marker]:hidden '.($active ? 'text-[#0071e3] font-semibold' : 'text-[#1d1d1f]/75 hover:text-[#0071e3]');
+    $t = fn (string $ar, string $en) => $isAr ? $ar : $en;
+    $langSwitch = \App\Support\SiteNav::languageSwitch();
+    $linkClass = fn (string ...$patterns) => request()->is(...$patterns) ? 'text-[#0071e3] font-semibold' : 'text-[#1d1d1f]/70 hover:text-[#0071e3]';
 @endphp
 <header class="sticky top-0 z-50 w-full bg-white/90 backdrop-blur-md border-b border-black/5">
     <div class="max-w-[1240px] mx-auto flex items-center justify-between gap-4 px-4 sm:px-8 h-16">
@@ -17,197 +12,52 @@
             <span class="text-[20px] font-bold tracking-tight text-[#1d1d1f]">Musoftware</span>
         </a>
 
-        <nav class="hidden lg:flex items-center gap-4 xl:gap-7 whitespace-nowrap text-[14px] font-medium" aria-label="{{ $isAr ? 'القائمة الرئيسية' : 'Main menu' }}">
-            <details id="mega-menu" class="group" data-site-menu>
-                <summary class="{{ $menuButton($megaActive) }}">
-                    {{ $nav['labels']['services'] }}
-                    <svg class="w-3.5 h-3.5 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </summary>
-                <div class="absolute inset-x-0 top-full bg-white border-b border-black/10 shadow-lg max-h-[calc(100vh-4rem)] overflow-y-auto whitespace-normal">
-                    <div class="max-w-[1240px] mx-auto px-8 py-6">
-                        <div class="flex items-center justify-between gap-6 rounded-xl bg-[#f5f5f7] px-5 py-4">
-                            <p class="max-w-[760px] text-[14px] font-normal leading-relaxed text-[#1d1d1f]">{{ $nav['intro']['text'] }}</p>
-                            <a href="{{ $nav['intro']['url'] }}" style="background-color: #0071e3; color: #ffffff;" class="shrink-0 inline-flex items-center min-h-[44px] px-5 rounded-lg text-[14px] font-semibold hover:bg-[#0077ed] transition-colors">{{ $nav['intro']['cta'] }}</a>
-                        </div>
-                        <div class="mt-5 grid grid-cols-[250px_1fr] gap-8">
-                            <div role="tablist" aria-orientation="vertical" aria-label="{{ $nav['labels']['services'] }}" class="border-e border-black/5 pe-4">
-                                @foreach ($nav['mega'] as $group)
-                                    <button type="button" role="tab" id="mega-tab-{{ $group['key'] }}" data-mega-tab="{{ $group['key'] }}" aria-controls="mega-panel-{{ $group['key'] }}" aria-selected="{{ $group['key'] === $openGroup ? 'true' : 'false' }}" class="w-full min-h-[44px] flex items-center justify-between gap-2 px-3 rounded-lg text-start text-[14px] font-medium text-[#1d1d1f]/80 hover:bg-[#f5f5f7] aria-selected:bg-[#f5f5f7] aria-selected:text-[#0071e3] aria-selected:font-semibold transition-colors">
-                                        {{ $group['title'] }}
-                                        <svg class="w-4 h-4 shrink-0 rtl:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7.5 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                    </button>
-                                @endforeach
-                            </div>
-                            <div>
-                                @foreach ($nav['mega'] as $group)
-                                    <div role="tabpanel" id="mega-panel-{{ $group['key'] }}" data-mega-panel="{{ $group['key'] }}" aria-labelledby="mega-tab-{{ $group['key'] }}" @if ($group['key'] !== $openGroup) hidden @endif>
-                                        <p class="pb-2 text-[13px] font-semibold text-[#1d1d1f]/60">{{ $group['title'] }}</p>
-                                        <div class="columns-2 xl:columns-3 gap-6">
-                                            @foreach ($group['links'] as $link)
-                                                <a href="{{ $link['url'] }}" class="block break-inside-avoid py-2 text-[14px] font-normal leading-snug transition-colors {{ $linkClass($link) }}">{{ $link['label'] }}</a>
-                                            @endforeach
-                                        </div>
-                                        @if ($group['more'])
-                                            <a href="{{ $group['more']['url'] }}" class="inline-block mt-3 text-[14px] font-semibold text-[#0071e3] hover:underline">{{ $group['more']['label'] }}</a>
-                                        @endif
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </details>
-            <details id="stores-menu" class="group" data-site-menu>
-                <summary class="{{ $menuButton($storesActive) }}">
-                    {{ $nav['labels']['stores'] }}
-                    <svg class="w-3.5 h-3.5 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </summary>
-                <div class="absolute inset-x-0 top-full bg-white border-b border-black/10 shadow-lg max-h-[calc(100vh-4rem)] overflow-y-auto whitespace-normal">
-                    <div class="max-w-[1240px] mx-auto px-8 py-6">
-                        <div class="grid grid-cols-4 gap-6">
-                            @foreach ($nav['stores'] as $store)
-                                <a href="{{ $store['url'] }}" class="group/store block">
-                                    <img src="{{ $store['image'] }}" alt="" width="640" height="400" loading="lazy" class="w-full aspect-[16/10] object-cover rounded-xl border border-black/5 bg-[#f5f5f7] transition-opacity group-hover/store:opacity-90">
-                                    <span class="block pt-3 text-[16px] font-semibold {{ $store['active'] ? 'text-[#0071e3]' : 'text-[#1d1d1f] group-hover/store:text-[#0071e3]' }}">{{ $store['name'] }}</span>
-                                    <span class="block pt-1 text-[13px] font-normal leading-relaxed text-[#1d1d1f]/65">{{ $store['line'] }}</span>
-                                </a>
-                            @endforeach
-                        </div>
-                        <p class="mt-6 border-t border-black/5 pt-4 text-[14px] font-normal text-[#1d1d1f]/75">
-                            {{ $nav['labels']['stores_note'] }}
-                            <a href="{{ $nav['labels']['contact_url'] }}" class="font-semibold text-[#0071e3] hover:underline">{{ $nav['labels']['stores_cta'] }}</a>
-                        </p>
-                    </div>
-                </div>
-            </details>
-            @foreach ($nav['main'] as $link)
-                <a href="{{ $link['url'] }}" class="transition-colors {{ $linkClass($link) }}">{{ $link['label'] }}</a>
-            @endforeach
+        <nav class="hidden lg:flex items-center gap-6 text-[14px] font-medium" aria-label="{{ $t('القائمة', 'Main menu') }}">
+            <a href="/#work" class="{{ $linkClass('/') }}">{{ $t('أعمالي', 'My work') }}</a>
+            <a href="/services" class="{{ $linkClass('services', 'services/*') }}">{{ $t('الخدمات', 'Services') }}</a>
+            <a href="/how-we-work" class="{{ $linkClass('how-we-work') }}">{{ $t('طريقة شغلي', 'How I work') }}</a>
+            <a href="/about/mahmoud-amin" class="{{ $linkClass('about/*') }}">{{ $t('عني', 'About me') }}</a>
         </nav>
 
-        <div class="flex items-center gap-2 sm:gap-4 shrink-0">
-            @if ($nav['language_switch'])
-                <a href="{{ $nav['language_switch']['url'] }}" lang="{{ $nav['language_switch']['lang'] }}" hreflang="{{ $nav['language_switch']['lang'] }}" class="hidden lg:inline-flex items-center gap-1.5 min-h-[44px] px-2 text-[14px] font-medium text-[#1d1d1f]/75 hover:text-[#0071e3] transition-colors">
+        <div class="flex items-center gap-2 shrink-0">
+            @if ($langSwitch)
+                <a href="{{ $langSwitch['url'] }}" lang="{{ $langSwitch['lang'] }}" hreflang="{{ $langSwitch['lang'] }}" class="hidden lg:inline-flex items-center gap-1 p-2 text-[14px] text-[#1d1d1f]/70 hover:text-[#0071e3] transition-colors">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
-                    {{ $nav['language_switch']['label'] }}
+                    {{ $langSwitch['label'] }}
                 </a>
             @endif
-            <a href="https://wa.me/201015218548" target="_blank" rel="noopener noreferrer" class="hidden lg:inline-flex p-2 text-[#1d1d1f]/70 hover:text-[#25D366] transition-colors" title="{{ $isAr ? 'تواصل معنا على واتساب' : 'Chat with us on WhatsApp' }}" aria-label="WhatsApp">
-                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
-            </a>
 
             @auth
-                @php
-                    $userBal = (float) auth()->user()->available_balance();
-                    $formattedBal = \App\Helpers\FinanceHelper::instance()->format_money($userBal, auth()->user()->currency_id ?: 1);
-                @endphp
-                <a href="{{ Route::has('billing.invoices.index') ? route('billing.invoices.index') : url('/dashboard') }}" class="hidden xl:inline-flex text-[13px] font-medium text-[#1d1d1f]/70 hover:text-[#0071e3] transition-colors" title="{{ $isAr ? 'رصيد المحفظة' : 'Wallet balance' }}">
-                    <span dir="ltr" class="font-mono">{{ $formattedBal }}</span>
-                </a>
-                <a href="/dashboard" class="hidden lg:inline-flex items-center gap-1.5 text-[14px] font-medium text-[#1d1d1f] hover:text-[#0071e3] transition-colors">
-                    {{ $isAr ? 'لوحة التحكم' : 'Dashboard' }}
-                    <svg class="w-4 h-4 rtl:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10h12m-5-5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </a>
+                <a href="/dashboard" class="hidden lg:inline-flex items-center justify-center px-4 py-2 rounded-lg border border-black/15 text-[14px] font-medium text-[#1d1d1f] hover:bg-[#f5f5f7] transition-colors">{{ $t('لوحة التحكم', 'Dashboard') }}</a>
             @else
-                <a href="/login" class="hidden lg:inline-flex text-[14px] font-medium text-[#1d1d1f]/75 hover:text-[#0071e3] transition-colors">{{ $isAr ? 'تسجيل الدخول' : 'Sign in' }}</a>
+                <a href="/login/google" class="hidden lg:inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-black/15 text-[14px] font-medium text-[#1d1d1f] hover:bg-[#f5f5f7] transition-colors">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                    {{ $t('دخول بـ Google', 'Sign in with Google') }}
+                </a>
+                <a href="/login" style="background-color: #0071e3; color: #ffffff;" class="hidden lg:inline-flex items-center justify-center px-4 py-2 rounded-lg text-[14px] font-medium hover:bg-[#0077ed] transition-colors">{{ $t('دخول', 'Sign in') }}</a>
             @endauth
 
-            <a href="/company/contact" style="background-color: #0071e3; color: #ffffff;" class="hidden sm:inline-flex lg:hidden xl:inline-flex items-center justify-center px-5 py-2 rounded-lg text-[14px] font-medium shadow-sm hover:bg-[#0077ed] transition-colors">{{ $isAr ? 'تواصل معنا' : 'Contact us' }}</a>
-
-            <button type="button" onclick="this.setAttribute('aria-expanded', document.getElementById('site-mobile-menu').classList.toggle('hidden') ? 'false' : 'true')" aria-expanded="false" aria-controls="site-mobile-menu" class="lg:hidden p-2 text-[#1d1d1f] hover:text-[#0071e3] transition-colors" aria-label="{{ $isAr ? 'القائمة' : 'Menu' }}">
+            <button type="button" onclick="this.setAttribute('aria-expanded', document.getElementById('site-mobile-menu').classList.toggle('hidden') ? 'false' : 'true')" aria-expanded="false" aria-controls="site-mobile-menu" class="lg:hidden p-2 text-[#1d1d1f] hover:text-[#0071e3] transition-colors" aria-label="{{ $t('القائمة', 'Menu') }}">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
         </div>
     </div>
 
-    <div id="site-mobile-menu" class="hidden lg:hidden border-t border-black/5 bg-white px-5 py-4 text-[15px] font-medium text-[#1d1d1f] max-h-[calc(100vh-4rem)] overflow-y-auto">
-        @if ($nav['language_switch'])
-            <a href="{{ $nav['language_switch']['url'] }}" lang="{{ $nav['language_switch']['lang'] }}" hreflang="{{ $nav['language_switch']['lang'] }}" class="mb-3 flex items-center gap-2 min-h-[48px] border-b border-black/5 text-[15px] font-semibold text-[#1d1d1f] hover:text-[#0071e3]">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
-                {{ $nav['language_switch']['label'] }}
-            </a>
+    <div id="site-mobile-menu" class="hidden lg:hidden border-t border-black/5 bg-white px-5 py-3 text-[15px] font-medium text-[#1d1d1f]">
+        <a href="/#work" class="flex items-center min-h-[48px] border-b border-black/5">{{ $t('أعمالي', 'My work') }}</a>
+        <a href="/services" class="flex items-center min-h-[48px] border-b border-black/5">{{ $t('الخدمات', 'Services') }}</a>
+        <a href="/how-we-work" class="flex items-center min-h-[48px] border-b border-black/5">{{ $t('طريقة شغلي', 'How I work') }}</a>
+        <a href="/about/mahmoud-amin" class="flex items-center min-h-[48px] border-b border-black/5">{{ $t('عني', 'About me') }}</a>
+        @if ($langSwitch)
+            <a href="{{ $langSwitch['url'] }}" lang="{{ $langSwitch['lang'] }}" class="flex items-center min-h-[48px] border-b border-black/5">{{ $langSwitch['label'] }}</a>
         @endif
-        <div class="rounded-xl bg-[#f5f5f7] p-4">
-            <p class="text-[14px] font-normal leading-relaxed">{{ $nav['intro']['text'] }}</p>
-            <a href="{{ $nav['intro']['url'] }}" style="background-color: #0071e3; color: #ffffff;" class="mt-3 flex items-center justify-center min-h-[44px] rounded-lg text-[14px] font-semibold">{{ $nav['intro']['cta'] }}</a>
-        </div>
-
-        <p class="pt-5 pb-1 text-[13px] font-semibold text-[#1d1d1f]/60">{{ $nav['labels']['services'] }}</p>
-        @foreach ($nav['mega'] as $group)
-            <details class="group border-b border-black/5" @if ($group['active']) open @endif>
-                <summary class="min-h-[48px] cursor-pointer list-none flex items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
-                    {{ $group['title'] }}
-                    <svg class="w-4 h-4 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </summary>
-                <div class="pb-2 ps-3">
-                    @foreach ($group['links'] as $link)
-                        <a href="{{ $link['url'] }}" class="flex items-center min-h-[44px] text-[14px] {{ $linkClass($link) }}">{{ $link['label'] }}</a>
-                    @endforeach
-                    @if ($group['more'])
-                        <a href="{{ $group['more']['url'] }}" class="flex items-center min-h-[44px] text-[14px] font-semibold text-[#0071e3]">{{ $group['more']['label'] }}</a>
-                    @endif
-                </div>
-            </details>
-        @endforeach
-
-        <p class="pt-5 pb-1 text-[13px] font-semibold text-[#1d1d1f]/60">{{ $nav['labels']['stores'] }}</p>
-        @foreach ($nav['stores'] as $store)
-            <a href="{{ $store['url'] }}" class="flex items-center gap-3 py-2.5 border-b border-black/5">
-                <img src="{{ $store['image'] }}" alt="" width="80" height="50" loading="lazy" class="w-20 h-[50px] shrink-0 object-cover rounded-lg border border-black/5 bg-[#f5f5f7]">
-                <span class="min-w-0">
-                    <span class="block text-[15px] font-semibold {{ $store['active'] ? 'text-[#0071e3]' : 'text-[#1d1d1f]' }}">{{ $store['name'] }}</span>
-                    <span class="block text-[13px] font-normal leading-snug text-[#1d1d1f]/65">{{ $store['line'] }}</span>
-                </span>
-            </a>
-        @endforeach
-
-        <div class="pt-3">
-            @foreach ($nav['main'] as $link)
-                <a href="{{ $link['url'] }}" class="flex items-center min-h-[48px] border-b border-black/5 {{ $linkClass($link) }}">{{ $link['label'] }}</a>
-            @endforeach
-        </div>
-        <div class="pt-4 flex items-center gap-3">
+        <div class="pt-3 flex gap-2">
             @auth
-                <a href="/dashboard" class="flex-1 text-center py-2.5 rounded-lg border border-black/10 text-sm font-semibold hover:bg-[#f5f5f7] transition-colors">{{ $isAr ? 'لوحة التحكم' : 'Dashboard' }}</a>
+                <a href="/dashboard" class="flex-1 text-center py-2.5 rounded-lg border border-black/15 text-sm font-semibold hover:bg-[#f5f5f7] transition-colors">{{ $t('لوحة التحكم', 'Dashboard') }}</a>
             @else
-                <a href="/login" class="flex-1 text-center py-2.5 rounded-lg border border-black/10 text-sm font-semibold hover:bg-[#f5f5f7] transition-colors">{{ $isAr ? 'تسجيل الدخول' : 'Sign in' }}</a>
+                <a href="/login/google" class="flex-1 text-center py-2.5 rounded-lg border border-black/15 text-sm font-semibold hover:bg-[#f5f5f7] transition-colors">Google</a>
+                <a href="/login" style="background-color: #0071e3; color: #ffffff;" class="flex-1 text-center py-2.5 rounded-lg text-sm font-semibold hover:bg-[#0077ed] transition-colors">{{ $t('دخول', 'Sign in') }}</a>
             @endauth
-            <a href="/company/contact" style="background-color: #0071e3; color: #ffffff;" class="flex-1 text-center py-2.5 rounded-lg text-sm font-semibold hover:bg-[#0077ed] transition-colors">{{ $isAr ? 'تواصل معنا' : 'Contact us' }}</a>
         </div>
     </div>
-
-    <script>
-        (function () {
-            var menus = Array.prototype.slice.call(document.querySelectorAll('[data-site-menu]'));
-            var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-mega-tab]'));
-
-            function showGroup(key) {
-                tabs.forEach(function (tab) { tab.setAttribute('aria-selected', tab.dataset.megaTab === key ? 'true' : 'false'); });
-                document.querySelectorAll('[data-mega-panel]').forEach(function (panel) { panel.hidden = panel.dataset.megaPanel !== key; });
-            }
-
-            tabs.forEach(function (tab) {
-                ['click', 'focus', 'mouseenter'].forEach(function (name) {
-                    tab.addEventListener(name, function () { showGroup(tab.dataset.megaTab); });
-                });
-            });
-            menus.forEach(function (menu) {
-                menu.addEventListener('toggle', function () {
-                    if (!menu.open) return;
-                    menus.forEach(function (other) { if (other !== menu) other.open = false; });
-                });
-            });
-            document.addEventListener('click', function (event) {
-                menus.forEach(function (menu) { if (menu.open && !menu.contains(event.target)) menu.open = false; });
-            });
-            document.addEventListener('keydown', function (event) {
-                if (event.key !== 'Escape') return;
-                menus.forEach(function (menu) {
-                    if (!menu.open) return;
-                    menu.open = false;
-                    menu.querySelector('summary').focus();
-                });
-            });
-        })();
-    </script>
 </header>

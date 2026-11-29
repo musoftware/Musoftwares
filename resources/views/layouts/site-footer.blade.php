@@ -13,7 +13,7 @@
                     @endforeach
                 </div>
             </div>
-            <div class="lg:col-span-8 grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div class="lg:col-span-8 grid grid-cols-2 md:grid-cols-3 gap-8">
                 @foreach ($footer['columns'] as $column)
                     <div>
                         <h3 class="text-[14px] font-semibold text-[#1d1d1f]">{{ $column['title'] }}</h3>
