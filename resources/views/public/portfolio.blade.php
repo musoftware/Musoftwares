@@ -21,7 +21,7 @@
 >
     
     <!-- Page Header -->
-    <div class="max-w-[1024px] mx-auto px-6 text-center space-y-4 mb-16 apple-reveal">
+    <div class="site-shell px-6 text-center space-y-4 mb-16 apple-reveal">
         <span class="text-[14px] font-semibold text-[#86868b] tracking-tight block">
             {{ $locale === 'ar' ? 'سجل الأعمال والأنظمة المنفذة' : 'PROVEN PRODUCTION ARCHIVE' }}
         </span>
@@ -36,7 +36,7 @@
     </div>
 
     <!-- Category Filter Tabs & Search Bar -->
-    <div class="max-w-[1140px] mx-auto px-4 mb-12 space-y-6">
+    <div class="site-shell px-4 mb-12 space-y-6">
         <div class="flex flex-col lg:flex-row items-center justify-between gap-4 border-b border-black/[0.08] pb-6">
             
             <!-- Category Pills with Interactive Mouse Scroll Container -->
@@ -75,7 +75,7 @@
     </div>
 
     <!-- Portfolio Bento Grid -->
-    <div class="max-w-[1140px] mx-auto px-4">
+    <div class="site-shell px-4">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             
             @foreach($projects as $slug => $proj)

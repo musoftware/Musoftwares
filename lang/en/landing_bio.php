@@ -1,6 +1,15 @@
 <?php
 
 return [
+    'page_title_a' => 'About',
+    'page_title_b' => 'Mahmoud',
+    'page_lead' => 'The path here, what I work with, and how I like to work.',
+
+    'nav_story' => 'My story',
+    'nav_experience' => 'Experience',
+    'nav_skills' => 'Skills',
+    'nav_why' => 'Why work with me',
+
     'name' => 'Mahmoud Amin',
     'role' => 'Developer',
     'location' => 'Suez, Egypt',
@@ -34,43 +43,103 @@ return [
     'skill_4_title' => 'Integrations and automation',
     'skill_4_body' => 'WhatsApp, SMS, payment gateways, chatbots and e-invoicing. Repetitive work that used to take hours starts happening on its own.',
 
-    'journey_title' => 'The journey',
-    'journey_lead' => 'From the first small program to the systems I deliver today.',
+    'story_title' => 'My story',
+    'experience_title' => 'Experience',
+    'education_title' => 'Education and certificates',
 
-    'milestone_1_year' => '2021 – now',
-    'milestone_1_role' => 'Musoftware',
-    'milestone_1_org' => 'What I do today',
-    'milestone_1_desc' => 'I build management systems, websites, stores and POS software for business owners in Egypt, wired to WhatsApp and online payments. Each system is made to fit its owner, not a ready-made copy forced onto them.',
 
-    'milestone_2_year' => '2026',
-    'milestone_2_role' => 'Accounting and trading systems',
-    'milestone_2_org' => 'Financial work',
-    'milestone_2_desc' => 'A double-entry accounting system that records every move as it happens, trading programs for gold and currencies that run on their own in Python, and an SMS payment gateway for WordPress stores.',
 
-    'milestone_3_year' => '2021 – 2022',
-    'milestone_3_role' => 'Marketing automation',
-    'milestone_3_org' => 'AmcTasks and AmcTurbo',
-    'milestone_3_desc' => 'A platform that handles repetitive marketing work on its own, and a light, fast version of it for people who wanted something simple without the complexity.',
 
-    'milestone_4_year' => '2020 – 2021',
-    'milestone_4_role' => 'Chatbots',
-    'milestone_4_org' => 'AmcFounder',
-    'milestone_4_desc' => 'A tool that lets you build a chatbot by dragging and dropping, without writing a line of code, running on Telegram, Messenger and Viber at the same time.',
 
-    'milestone_5_year' => '2018 – 2020',
-    'milestone_5_role' => 'My first online platform',
-    'milestone_5_org' => 'AMC Academy',
-    'milestone_5_desc' => 'A full platform with a tool that produced Android apps on its own and a push notification system. It was the first thing I built that many people used at once, and it taught me how to make a server hold up.',
 
-    'milestone_6_year' => '2016 – 2018',
-    'milestone_6_role' => 'Desktop software',
-    'milestone_6_org' => 'AM Internet Control',
-    'milestone_6_desc' => 'A desktop program working across Facebook, Instagram and YouTube at the same time. It taught me how to make a program do many things at once without freezing.',
 
-    'milestone_7_year' => '2014 – 2016',
-    'milestone_7_role' => 'My first programs',
-    'milestone_7_org' => 'Facebook Control',
-    'milestone_7_desc' => 'Programs that pulled data from Facebook and managed many accounts together. This is where I learned how to keep a program running 24 hours a day without stopping.',
+
+
+    /* Each role: when, what it was, where, and the concrete things that came out of it. */
+    'roles' => [
+        [
+            'year' => '2021 – now',
+            'title' => 'Independent developer',
+            'org' => 'Musoftware',
+            'place' => 'Suez, Egypt · Remote',
+            'points' => [
+                'Built accounting, stock and invoicing systems for shops and companies in Egypt, each one shaped around its owner.',
+                'Wired client systems to WhatsApp, online payments and e-invoicing.',
+                'Delivered sites and stores still running today: Acel Bay, Alsawan Foods, Kbdny, the food testing lab.',
+                'Built POS software that runs without internet and talks to the printer, barcode scanner and cash drawer.',
+            ],
+        ],
+        [
+            'year' => '2026',
+            'title' => 'Accounting and trading systems',
+            'org' => 'Financial work',
+            'place' => 'Remote',
+            'points' => [
+                'A double-entry accounting system that records every move as it happens, where closed periods cannot be edited.',
+                'Trading programs for gold and currencies that run on their own in Python.',
+                'An SMS payment gateway for WordPress and WooCommerce stores.',
+            ],
+        ],
+        [
+            'year' => '2021 – 2022',
+            'title' => 'Marketing automation',
+            'org' => 'AmcTasks and AmcTurbo',
+            'place' => 'Remote',
+            'points' => [
+                'A platform that handles repetitive marketing work on its own, bringing the academy and the chatbots into one place.',
+                'A light, fast version of it for people who wanted something simple.',
+            ],
+        ],
+        [
+            'year' => '2020 – 2021',
+            'title' => 'Chatbots',
+            'org' => 'AmcFounder',
+            'place' => 'Remote',
+            'points' => [
+                'A tool that builds a chatbot by dragging and dropping, without writing a line of code.',
+                'Running on Telegram, Messenger and Viber at once, with external webhook bridges.',
+            ],
+        ],
+        [
+            'year' => '2018 – 2020',
+            'title' => 'Platform developer',
+            'org' => 'AMC Academy',
+            'place' => 'Remote',
+            'points' => [
+                'A full SaaS platform in CodeIgniter, the first thing I built that many people used at the same time.',
+                'An engine that produced an Android app on its own for each client.',
+                'A push notification system, a custom script runner and audience targeting.',
+            ],
+        ],
+        [
+            'year' => '2016 – 2018',
+            'title' => 'Desktop software and automation',
+            'org' => 'AM Internet Control',
+            'place' => 'Suez, Egypt',
+            'points' => [
+                'A desktop program working across Facebook, Instagram and YouTube at the same time without freezing.',
+                'Managing many sessions and accounts together, efficiently.',
+            ],
+        ],
+        [
+            'year' => '2014 – 2016',
+            'title' => 'My first programs',
+            'org' => 'Facebook Control',
+            'place' => 'Suez, Egypt',
+            'points' => [
+                'Programs that pulled data from the Facebook API and managed many accounts together.',
+                'Automated sign-in and session handling, and data processing that ran 24 hours a day without stopping.',
+            ],
+        ],
+    ],
+
+    /* Grouped so a technical reader can scan it, instead of one long list of words. */
+    'stacks' => [
+        ['label' => 'Backend and databases', 'items' => ['PHP', 'Laravel', 'CodeIgniter', 'Node.js', 'Python', 'MySQL', 'PostgreSQL', 'Redis', 'REST APIs']],
+        ['label' => 'Frontend', 'items' => ['React', 'TypeScript', 'Inertia.js', 'Tailwind CSS', 'Blade']],
+        ['label' => 'Desktop software', 'items' => ['C# / .NET', 'Electron', 'SQLite', 'POS systems', 'Offline-first']],
+        ['label' => 'Integrations and ops', 'items' => ['WhatsApp Cloud API', 'Meta Graph API', 'Payment gateways', 'SMS gateways', 'Git', 'Linux VPS']],
+    ],
 
     'why_title' => 'Why work with me',
 

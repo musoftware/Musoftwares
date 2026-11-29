@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" data-theme="light" data-theme-fixed="true" class="light">
 <head>
+    {{-- Arms the scroll reveal before the first paint. Without it the hidden state never applies,
+         so a browser that does not reach this line still shows every section. --}}
+    <script>if ('IntersectionObserver' in window) document.documentElement.classList.add('js-reveal');</script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -248,18 +251,22 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const reveals = document.querySelectorAll('.apple-reveal');
-            if ('IntersectionObserver' in window) {
+            const revealAll = () => reveals.forEach(el => el.classList.add('is-revealed'));
+
+            if (!('IntersectionObserver' in window)) {
+                revealAll();
+            } else {
                 const observer = new IntersectionObserver((entries) => {
                     entries.forEach(entry => {
-                        if (entry.isIntersecting) {
-                            entry.target.classList.add('is-revealed');
-                        }
+                        if (!entry.isIntersecting) return;
+                        entry.target.classList.add('is-revealed');
+                        observer.unobserve(entry.target);
                     });
                 }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
 
                 reveals.forEach(el => observer.observe(el));
-            } else {
-                reveals.forEach(el => el.classList.add('is-revealed'));
+                // Nothing stays invisible because an observer never fired.
+                setTimeout(revealAll, 3000);
             }
 
             // Universal Mouse Proximity & Drag Horizontal Scroll Handler for Blade Views

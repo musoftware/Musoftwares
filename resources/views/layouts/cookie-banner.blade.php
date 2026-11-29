@@ -13,7 +13,7 @@
         'fixed inset-x-0 bottom-0 z-[99990] w-full max-h-[85vh] overflow-y-auto border-t border-black/10 bg-white/95 text-[#1d1d1f] backdrop-blur-md shadow-[0_-4px_24px_rgba(0,0,0,0.08)] focus:outline-none',
         'hidden' => $cookieChoice !== 'unset',
     ])>
-    <div class="mx-auto max-w-[1240px] px-4 py-4 sm:px-8">
+    <div class="site-shell px-4 py-4 sm:px-8">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
             <div class="min-w-0">
                 <h2 id="cookie-banner-title" class="text-[15px] font-semibold">{{ __('privacy_compliance.gate_title') }}</h2>

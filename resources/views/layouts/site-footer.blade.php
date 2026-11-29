@@ -2,7 +2,7 @@
      resources/js/Components/Public/SiteFooter.tsx renders the same markup for React pages. --}}
 @php($footer = \App\Support\SiteNav::footer())
 <footer class="w-full bg-[#f5f5f7] border-t border-black/[0.08] pt-12 pb-10 px-6 sm:px-12 text-[#515154] text-[14px]">
-    <div class="max-w-[1100px] mx-auto">
+    <div class="site-shell">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div class="lg:col-span-4">
                 <p class="text-[18px] font-bold text-[#1d1d1f]">{{ $footer['brand'] }}</p>

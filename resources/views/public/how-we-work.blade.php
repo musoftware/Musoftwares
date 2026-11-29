@@ -46,7 +46,7 @@
     </section>
 
     {{-- 2. Two ways to work with us --}}
-    <section class="max-w-[1100px] mx-auto px-4 sm:px-6 pb-16">
+    <section class="site-shell px-4 sm:px-6 pb-16">
         <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-center">{{ __('how_we_work.paths_title') }}</h2>
         <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
             @foreach ([
@@ -73,7 +73,7 @@
 
     {{-- 3. What we build --}}
     <section class="bg-white border-y border-black/5 py-16">
-        <div class="max-w-[1100px] mx-auto px-4 sm:px-6">
+        <div class="site-shell px-4 sm:px-6">
             <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-center">{{ __('custom_systems.examples_title') }}</h2>
             <p class="mt-3 text-center text-[#1d1d1f]/60">{{ __('custom_systems.examples_hint') }}</p>
             <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -107,7 +107,7 @@
 
     {{-- 5. After delivery and support --}}
     <section class="bg-white border-y border-black/5 py-16">
-        <div class="max-w-[1100px] mx-auto px-4 sm:px-6">
+        <div class="site-shell px-4 sm:px-6">
             <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-center">{{ __('how_we_work.after_title') }}</h2>
             <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 @foreach ([['free_month', 'ri-customer-service-2-line'], ['free_changes', 'ri-edit-2-line']] as [$key, $icon])
@@ -135,7 +135,7 @@
     </section>
 
     {{-- 6. Why a system made for you --}}
-    <section class="max-w-[1100px] mx-auto px-4 sm:px-6 py-16">
+    <section class="site-shell px-4 sm:px-6 py-16">
         <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-center">{{ __('custom_systems.why_title') }}</h2>
         <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
             @foreach (__('custom_systems.why') as $reason)

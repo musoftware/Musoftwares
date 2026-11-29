@@ -494,6 +494,14 @@ select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #dc26
     --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
     --motion-fast: 160ms;
     --motion-base: 240ms;
+    --site-width: 960px;
+}
+
+/* One page width for every public page. Change --site-width and the whole site follows. */
+.site-shell {
+    width: 100%;
+    max-width: var(--site-width);
+    margin-inline: auto;
 }
 
 /* Fades up into place. Set --i on each item to stagger them by 50ms. */
@@ -532,7 +540,40 @@ select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #dc26
 @keyframes calm-fade { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
 .calm-fade { animation: calm-fade var(--motion-base) var(--ease-out-strong) both; }
 
+/*
+ * Fades a section up the first time it is scrolled to. The observer in layouts/public.blade.php
+ * adds .is-revealed. The hidden state hangs off .js-reveal, which that same script sets, so the
+ * content is never left invisible when the script does not run. Stagger a group with --i.
+ */
+.js-reveal .apple-reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 500ms var(--ease-out-strong), transform 500ms var(--ease-out-strong);
+    transition-delay: calc(var(--i, 0) * 60ms);
+}
+.js-reveal .apple-reveal.is-revealed { opacity: 1; transform: none; }
+
+/*
+ * The phone menu grows to its own height instead of appearing all at once. The 0fr/1fr grid row
+ * does that without anyone measuring the content. Visibility waits for the close to finish, and
+ * keeps the links out of the tab order while the menu is shut.
+ */
+.site-menu {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--motion-base) var(--ease-out-strong);
+}
+.site-menu > div {
+    overflow: hidden;
+    visibility: hidden;
+    transition: visibility 0s linear var(--motion-base);
+}
+.site-menu.is-open { grid-template-rows: 1fr; }
+.site-menu.is-open > div { visibility: visible; transition-delay: 0s; }
+
 @media (prefers-reduced-motion: reduce) {
     .calm-rise, .calm-fill, .calm-draw, .calm-fade { animation: none; }
     .calm-press:active:not(:disabled) { transform: none; }
+    .js-reveal .apple-reveal { opacity: 1; transform: none; transition: none; }
+    .site-menu { transition: none; }
 }

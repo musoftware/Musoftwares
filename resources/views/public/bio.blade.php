@@ -1,117 +1,84 @@
 @extends('layouts.public')
 
 @php
-    $isAr = app()->getLocale() === 'ar';
-    $t = fn (string $ar, string $en) => $isAr ? $ar : $en;
     $whatsapp = \App\Support\SiteNav::whatsAppChatUrl();
 
-    $card = 'rounded-xl border border-black/[0.07] bg-white p-6';
-    $primaryButton = 'inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-[15px] font-semibold hover:bg-[#0077ed] transition-colors';
-    $secondaryButton = 'inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg border border-black/[0.12] bg-white text-[15px] font-semibold text-[#1d1d1f] hover:bg-[#f5f5f7] transition-colors';
-    $sectionTitle = 'text-[30px] sm:text-[38px] font-bold tracking-tight text-center';
-    $sectionLead = 'mt-4 mx-auto max-w-[620px] text-center text-[16px] leading-[1.8] text-[#6e6e73]';
-
-    $facts = [
-        [__('landing_bio.experience_label'), __('landing_bio.experience_value')],
-        [__('landing_bio.platforms_label'), __('landing_bio.platforms_value')],
-        [__('landing_bio.clients_label'), __('landing_bio.clients_value')],
+    $sections = [
+        ['story', __('landing_bio.nav_story')],
+        ['experience', __('landing_bio.nav_experience')],
+        ['skills', __('landing_bio.nav_skills')],
+        ['why', __('landing_bio.nav_why')],
     ];
 
-    $skills = [1, 2, 3, 4];
-    $milestones = [1, 2, 3, 4, 5, 6, 7];
-    $reasons = [1, 2, 3, 4];
-
-    $socials = [
-        ['https://www.linkedin.com/in/musoftwareuno/', 'LinkedIn'],
-        ['https://github.com/musoftware', 'GitHub'],
-        ['https://x.com/MusoftwareUno', 'X'],
-        ['https://www.facebook.com/musoftwares.com.page/', 'Facebook'],
-    ];
+    $sectionTitle = 'text-[26px] sm:text-[30px] font-bold tracking-tight';
+    $prose = 'text-[16px] leading-[1.95] text-[#4a4a4f]';
+    $primaryButton = 'calm-press inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-[15px] font-semibold hover:opacity-90';
+    $tag = 'inline-flex items-center rounded-md border border-black/[0.09] bg-white px-2.5 py-1 text-[13px] text-[#4a4a4f]';
 @endphp
 
 @section('content')
-<div class="w-full overflow-x-clip bg-[#fafafa] text-[#1d1d1f] antialiased">
+<div class="w-full overflow-x-clip bg-white text-[#1d1d1f] antialiased">
 
-    {{-- Who I am --}}
-    <section class="px-4 sm:px-8 pt-20 sm:pt-24 pb-20 bg-white">
-        <div class="max-w-[680px] mx-auto text-center">
-            <img src="{{ asset('images/mahmoud-photo.jpg') }}"
-                 alt="{{ __('landing_bio.name') }}"
-                 width="140" height="140"
-                 fetchpriority="high"
-                 class="mx-auto w-[140px] h-[140px] rounded-full object-cover object-center bg-[#f5f5f7] border-4 border-white ring-1 ring-black/[0.08] shadow-[0_6px_24px_rgba(0,0,0,0.13)]">
-
-            <h1 class="mt-7 text-[36px] sm:text-[44px] font-bold tracking-tight">{{ __('landing_bio.name') }}</h1>
-            <p class="mt-2 text-[18px] text-[#6e6e73]">{{ __('landing_bio.role') }} &middot; {{ __('landing_bio.location') }}</p>
-
-            <div class="mt-8 space-y-4 text-start text-[17px] leading-[1.9] text-[#1d1d1f]">
-                <p class="font-medium">{{ __('landing_bio.intro_1') }}</p>
-                <p class="text-[#6e6e73]">{{ __('landing_bio.intro_2') }}</p>
-                <p class="text-[#6e6e73]">{{ __('landing_bio.intro_3') }}</p>
-            </div>
-
-            <ul class="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                @foreach ($facts as [$factLabel, $factValue])
-                    <li class="rounded-xl border border-black/[0.07] bg-[#fafafa] px-4 py-5">
-                        <p class="text-[17px] font-bold">{{ $factValue }}</p>
-                        <p class="mt-0.5 text-[13px] text-[#86868b]">{{ $factLabel }}</p>
-                    </li>
-                @endforeach
-            </ul>
-
-            <div class="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[14px] text-[#6e6e73]">
-                @foreach ($socials as [$socialUrl, $socialLabel])
-                    <a href="{{ $socialUrl }}" target="_blank" rel="noopener noreferrer" class="hover:text-[#0071e3] transition-colors">{{ $socialLabel }}</a>
-                @endforeach
-            </div>
+    {{-- Jumps between the sections, so a long page stays walkable --}}
+    <nav class="sticky top-16 z-30 border-b border-black/[0.06] bg-white/90 backdrop-blur-md" aria-label="{{ __('landing_bio.nav_story') }}">
+        <div class="site-shell flex gap-6 overflow-x-auto px-4 py-2.5 text-[13px] sm:px-8">
+            @foreach ($sections as [$sectionId, $sectionLabel])
+                <a href="#{{ $sectionId }}" class="whitespace-nowrap text-[#6e6e73] transition-colors hover:text-[#0071e3]">{{ $sectionLabel }}</a>
+            @endforeach
         </div>
-    </section>
+    </nav>
 
-    {{-- How I build --}}
-    <section class="px-4 sm:px-8 py-20 sm:py-24 border-t border-black/[0.06]">
-        <div class="max-w-[720px] mx-auto">
-            <div class="{{ $card }} sm:p-10">
-                <h2 class="text-[24px] sm:text-[28px] font-bold tracking-tight leading-snug">{{ __('landing_bio.belief_title') }}</h2>
-                <p class="mt-4 text-[16px] leading-[1.9] text-[#6e6e73]">{{ __('landing_bio.belief_body') }}</p>
+    <header class="px-4 pt-16 pb-12 text-center sm:px-8">
+        <img src="{{ asset('images/mahmoud-photo.jpg') }}"
+             alt="{{ __('landing_bio.name') }}"
+             width="112" height="112"
+             fetchpriority="high"
+             class="calm-rise mx-auto h-[112px] w-[112px] rounded-full border-4 border-white bg-[#f5f5f7] object-cover object-center ring-1 ring-black/[0.08] shadow-[0_6px_24px_rgba(0,0,0,0.13)]">
+
+        <h1 class="calm-rise mt-6 text-[34px] font-bold tracking-tight sm:text-[40px]" style="--i: 1">
+            {{ __('landing_bio.page_title_a') }} <span class="text-[#0071e3]">{{ __('landing_bio.page_title_b') }}</span>
+        </h1>
+        <p class="calm-rise mt-3 text-[16px] text-[#6e6e73]" style="--i: 2">{{ __('landing_bio.page_lead') }}</p>
+    </header>
+
+    <section id="story" class="scroll-mt-28 border-t border-black/[0.06] px-4 py-14 sm:px-8">
+        <div class="site-shell max-w-[720px]">
+            <h2 class="{{ $sectionTitle }}">{{ __('landing_bio.story_title') }}</h2>
+            <div class="mt-6 space-y-5 {{ $prose }}">
+                <p>{{ __('landing_bio.intro_1') }}</p>
+                <p>{{ __('landing_bio.intro_2') }}</p>
+                <p>{{ __('landing_bio.intro_3') }}</p>
+                <p>{{ __('landing_bio.belief_body') }}</p>
             </div>
         </div>
     </section>
 
-    {{-- What I work with --}}
-    <section class="px-4 sm:px-8 pb-20 sm:pb-24">
-        <div class="max-w-[1120px] mx-auto">
-            <h2 class="{{ $sectionTitle }}">{{ __('landing_bio.skills_title') }}</h2>
-            <p class="{{ $sectionLead }}">{{ __('landing_bio.skills_lead') }}</p>
+    <section id="experience" class="scroll-mt-28 border-t border-black/[0.06] px-4 py-14 sm:px-8">
+        <div class="site-shell max-w-[760px]">
+            <h2 class="{{ $sectionTitle }}">{{ __('landing_bio.experience_title') }}</h2>
 
-            <ul class="mt-12 grid grid-cols-1 sm:grid-cols-2 gap-5">
-                @foreach ($skills as $skill)
-                    <li class="{{ $card }}">
-                        <h3 class="text-[17px] font-bold">{{ __("landing_bio.skill_{$skill}_title") }}</h3>
-                        <p class="mt-2 text-[14px] leading-[1.8] text-[#6e6e73]">{{ __("landing_bio.skill_{$skill}_body") }}</p>
-                    </li>
-                @endforeach
-            </ul>
-        </div>
-    </section>
-
-    {{-- The journey --}}
-    <section class="px-4 sm:px-8 py-20 sm:py-24 border-t border-black/[0.06]">
-        <div class="max-w-[760px] mx-auto">
-            <h2 class="{{ $sectionTitle }}">{{ __('landing_bio.journey_title') }}</h2>
-            <p class="{{ $sectionLead }}">{{ __('landing_bio.journey_lead') }}</p>
-
-            <ol class="mt-12">
-                @foreach ($milestones as $milestone)
-                    <li class="relative flex gap-5 pb-9 last:pb-0">
+            <ol class="mt-8">
+                @foreach (__('landing_bio.roles') as $role)
+                    <li class="apple-reveal relative flex gap-5 pb-9 last:pb-0" style="--i: {{ $loop->index }}">
                         @if (! $loop->last)
-                            <span class="absolute top-4 bottom-0 start-[5px] w-px bg-black/10" aria-hidden="true"></span>
+                            <span class="absolute bottom-0 top-4 start-[5px] w-px bg-black/10" aria-hidden="true"></span>
                         @endif
-                        <span class="relative z-10 mt-1.5 shrink-0 w-[11px] h-[11px] rounded-full bg-[#0071e3] ring-4 ring-[#fafafa]" aria-hidden="true"></span>
-                        <div>
-                            <p class="text-[13px] font-semibold text-[#0071e3]">{{ __("landing_bio.milestone_{$milestone}_year") }}</p>
-                            <h3 class="mt-1 text-[18px] font-bold">{{ __("landing_bio.milestone_{$milestone}_role") }}</h3>
-                            <p class="mt-0.5 text-[14px] text-[#86868b]">{{ __("landing_bio.milestone_{$milestone}_org") }}</p>
-                            <p class="mt-2.5 text-[15px] leading-[1.85] text-[#6e6e73]">{{ __("landing_bio.milestone_{$milestone}_desc") }}</p>
+                        <span class="relative z-10 mt-1.5 h-[11px] w-[11px] shrink-0 rounded-full bg-[#0071e3] ring-4 ring-white" aria-hidden="true"></span>
+                        <div class="min-w-0">
+                            <p class="text-[12px] font-semibold uppercase tracking-wide text-[#0071e3]">{{ $role['year'] }}</p>
+                            <h3 class="mt-1 text-[17px] font-bold">
+                                {{ $role['title'] }}
+                                <span class="font-normal text-[#6e6e73]">&middot; {{ $role['org'] }}</span>
+                            </h3>
+                            <p class="mt-0.5 text-[13px] text-[#86868b]">{{ $role['place'] }}</p>
+                            <ul class="mt-3 space-y-2">
+                                @foreach ($role['points'] as $point)
+                                    <li class="flex gap-2.5 text-[15px] leading-[1.8] text-[#4a4a4f]">
+                                        <span class="mt-[9px] h-[3px] w-[3px] shrink-0 rounded-full bg-[#c7c7cc]" aria-hidden="true"></span>
+                                        <span>{{ $point }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
                         </div>
                     </li>
                 @endforeach
@@ -119,35 +86,54 @@
         </div>
     </section>
 
-    {{-- Why work with me --}}
-    <section class="px-4 sm:px-8 py-20 sm:py-24 border-t border-black/[0.06]">
-        <div class="max-w-[1120px] mx-auto">
-            <h2 class="{{ $sectionTitle }}">{{ __('landing_bio.why_title') }}</h2>
+    <section id="skills" class="scroll-mt-28 border-t border-black/[0.06] px-4 py-14 sm:px-8">
+        <div class="site-shell max-w-[760px]">
+            <h2 class="{{ $sectionTitle }}">{{ __('landing_bio.skills_title') }}</h2>
+            <p class="mt-3 text-[15px] text-[#6e6e73]">{{ __('landing_bio.skills_lead') }}</p>
 
-            <ul class="mt-12 grid grid-cols-1 sm:grid-cols-2 gap-5">
-                @foreach ($reasons as $reason)
-                    <li class="{{ $card }}">
-                        <h3 class="text-[17px] font-bold">{{ __("landing_bio.why_{$reason}_title") }}</h3>
-                        <p class="mt-2 text-[14px] leading-[1.8] text-[#6e6e73]">{{ __("landing_bio.why_{$reason}_body") }}</p>
-                    </li>
+            <div class="mt-8 space-y-6">
+                @foreach (__('landing_bio.stacks') as $stack)
+                    <div class="apple-reveal" style="--i: {{ $loop->index }}">
+                        <p class="text-[12px] font-semibold uppercase tracking-wide text-[#86868b]">{{ $stack['label'] }}</p>
+                        <ul class="mt-2.5 flex flex-wrap gap-2">
+                            @foreach ($stack['items'] as $item)
+                                <li class="{{ $tag }}">{{ $item }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
                 @endforeach
-            </ul>
+            </div>
         </div>
     </section>
 
-    {{-- Next step --}}
-    <section class="px-4 sm:px-8 py-20 sm:py-24 bg-white border-t border-black/[0.06]">
-        <div class="max-w-[520px] mx-auto text-center">
-            <h2 class="{{ $sectionTitle }}">{{ __('landing_bio.cta_title') }}</h2>
-            <p class="{{ $sectionLead }}">{{ __('landing_bio.cta_body') }}</p>
+    <section id="why" class="scroll-mt-28 border-t border-black/[0.06] px-4 py-14 sm:px-8">
+        <div class="site-shell max-w-[760px]">
+            <h2 class="{{ $sectionTitle }}">{{ __('landing_bio.why_title') }}</h2>
 
-            <div class="mt-10 space-y-3">
-                <a href="/ai" style="background-color: #0071e3; color: #ffffff;" class="{{ $primaryButton }} w-full">{{ __('landing_bio.cta_ai') }}</a>
-                <a href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" style="background-color: #25D366; color: #ffffff;" class="inline-flex w-full items-center justify-center gap-2 px-6 py-3 rounded-lg text-[15px] font-semibold hover:opacity-90 transition-opacity">
-                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654z"/></svg>
+            <div class="mt-8 grid gap-7 sm:grid-cols-2">
+                @foreach ([1, 2, 3, 4] as $reason)
+                    <div class="apple-reveal" style="--i: {{ $loop->index }}">
+                        <h3 class="text-[16px] font-bold">{{ __("landing_bio.why_{$reason}_title") }}</h3>
+                        <p class="mt-2 text-[15px] leading-[1.8] text-[#6e6e73]">{{ __("landing_bio.why_{$reason}_body") }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <section class="border-t border-black/[0.06] px-4 py-16 text-center sm:px-8">
+        <div class="site-shell max-w-[520px]">
+            <h2 class="{{ $sectionTitle }}">{{ __('landing_bio.cta_title') }}</h2>
+            <p class="mt-3 text-[16px] leading-[1.8] text-[#6e6e73]">{{ __('landing_bio.cta_body') }}</p>
+            <div class="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+                <a href="/ai" style="background-color: #0071e3; color: #ffffff;" class="{{ $primaryButton }}">
+                    <x-icon name="sparkles" class="w-5 h-5" />
+                    {{ __('landing_bio.cta_ai') }}
+                </a>
+                <a href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" style="background-color: #25D366; color: #ffffff;" class="{{ $primaryButton }}">
+                    <x-icon name="message-circle" class="w-5 h-5" />
                     {{ __('landing_bio.cta_whatsapp') }}
                 </a>
-                <a href="{{ route('portfolio') }}" class="{{ $secondaryButton }} w-full">{{ __('landing_bio.cta_work') }}</a>
             </div>
         </div>
     </section>
