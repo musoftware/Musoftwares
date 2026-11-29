@@ -107,8 +107,8 @@
                 <ul class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     @foreach ($clientWork as $project)
                         @php($projectMetrics = $isAr ? ($project['metrics_ar'] ?? []) : ($project['metrics'] ?? []))
-                        <li class="apple-reveal flex flex-col overflow-hidden rounded-xl border border-black/[0.07] bg-white" style="--i: {{ $loop->index }}">
-                            <a href="/portfolio/{{ $project['slug'] }}" class="group block">
+                        <li class="apple-reveal calm-lift flex flex-col overflow-hidden rounded-xl border border-black/[0.07] bg-white" style="--i: {{ $loop->index }}">
+                            <a href="/portfolio/{{ $project['slug'] }}" class="group block rounded-xl">
                                 <img src="{{ $project['img'] }}" alt="{{ $isAr ? $project['title_ar'] : $project['title_en'] }}" loading="lazy" class="w-full aspect-[16/10] object-cover object-top bg-[#f5f5f7]">
                                 <div class="p-5">
                                     <h3 class="text-[16px] font-bold leading-snug group-hover:text-[#0071e3] transition-colors">{{ $isAr ? $project['title_ar'] : $project['title_en'] }}</h3>
@@ -120,7 +120,7 @@
                             </a>
                             @if (! empty($project['live_url']))
                                 <p class="mt-auto px-5 pb-5">
-                                    <a href="{{ $project['live_url'] }}" target="_blank" rel="noopener noreferrer" class="text-[13px] font-semibold text-[#6e6e73] hover:text-[#0071e3] transition-colors">{{ $t('شوفه شغال', 'See it live') }} &#8599;</a>
+                                    <a href="{{ $project['live_url'] }}" target="_blank" rel="noopener noreferrer" class="group inline-flex items-center gap-1 text-[13px] font-semibold text-[#6e6e73] hover:text-[#0071e3] transition-colors">{{ $t('شوفه شغال', 'See it live') }}<x-icon name="arrow-up-right" class="calm-nudge w-3.5 h-3.5" /></a>
                                 </p>
                             @endif
                         </li>

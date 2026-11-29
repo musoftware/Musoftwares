@@ -265,8 +265,6 @@
                 }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
 
                 reveals.forEach(el => observer.observe(el));
-                // Nothing stays invisible because an observer never fired.
-                setTimeout(revealAll, 3000);
             }
 
             // Universal Mouse Proximity & Drag Horizontal Scroll Handler for Blade Views

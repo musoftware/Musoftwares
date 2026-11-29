@@ -497,6 +497,36 @@ select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #dc26
     --site-width: 960px;
 }
 
+/*
+ * A card the whole of which is a link lifts a little under the pointer, so it reads as one
+ * target rather than a box with a link in it. Only on a real pointer: on a touch screen the
+ * lift fires on tap and lingers.
+ */
+@media (hover: hover) and (pointer: fine) {
+    .calm-lift {
+        transition: transform var(--motion-base) var(--ease-out-strong), box-shadow var(--motion-base) var(--ease-out-strong);
+    }
+    .calm-lift:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px -10px rgb(0 0 0 / 0.18);
+    }
+    /* Arrows and chevrons step toward where they point. */
+    .calm-nudge { transition: transform var(--motion-fast) var(--ease-out-strong); }
+    .group:hover .calm-nudge { transform: translateX(2px) translateY(-2px); }
+    [dir="rtl"] .group:hover .calm-nudge { transform: translateX(-2px) translateY(-2px); }
+}
+
+/* Keyboard users get the same edge everywhere instead of the browser default. */
+.calm-press:focus-visible, .calm-lift:focus-visible {
+    outline: 2px solid #0071e3;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .calm-lift:hover { transform: none; }
+    .group:hover .calm-nudge { transform: none; }
+}
+
 /* One page width for every public page. Change --site-width and the whole site follows. */
 .site-shell {
     width: 100%;
@@ -552,6 +582,14 @@ select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #dc26
     transition-delay: calc(var(--i, 0) * 60ms);
 }
 .js-reveal .apple-reveal.is-revealed { opacity: 1; transform: none; }
+
+/* A card that both reveals and lifts needs one transition covering all three; the shorthand
+   does not merge, so the last rule to match would otherwise drop the other's properties. */
+.js-reveal .apple-reveal.calm-lift {
+    transition: opacity 500ms var(--ease-out-strong),
+                transform var(--motion-base) var(--ease-out-strong),
+                box-shadow var(--motion-base) var(--ease-out-strong);
+}
 
 /*
  * The phone menu grows to its own height instead of appearing all at once. The 0fr/1fr grid row
