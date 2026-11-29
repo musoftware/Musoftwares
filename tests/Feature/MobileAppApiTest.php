@@ -3,20 +3,25 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\Api\Mobile\AdminClientController;
+use App\Jobs\SendFcmNotificationJob;
 use App\Models\AdminSettings;
+use App\Models\AppCheckin;
 use App\Models\CurrenciesExchange;
 use App\Models\Currency;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
+use App\Models\LoyaltyRule;
 use App\Models\PaymentLink;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\DailyGift;
 use App\Services\MobileSignIn;
 use App\Support\SiteNav;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Modules\AppBuilder\Models\BuilderProject;
@@ -206,6 +211,89 @@ class MobileAppApiTest extends TestCase
         $this->getJson('/api/mobile/invoices', $this->bearer($partly))->assertOk()
             ->assertJsonPath('total_outstanding', 70)->assertJsonPath('total_invoices', 100);
         $this->getJson('/api/mobile/invoices', $this->bearer($covered))->assertOk()->assertJsonPath('total_outstanding', 0);
+    }
+
+    public function test_the_client_list_starts_with_customers_ordered_by_id(): void
+    {
+        $headers = $this->bearer($this->admin());
+        $first = $this->client();
+        $this->client();
+        $second = $this->client();
+        $this->invoice($second, 5);
+        $this->invoice($first, 5);
+
+        $ids = $this->getJson('/api/mobile/admin/clients?filter=customers&sort=oldest', $headers)->assertOk()->json('rows.*.id');
+
+        $this->assertSame([$first->id, $second->id], $ids);
+    }
+
+    public function test_the_admin_reads_everything_in_the_business_currency(): void
+    {
+        $dollar = $this->client(['name' => 'Dollar']);
+        $pound = $this->client(['name' => 'Pound', 'currency_id' => 2]);
+        $dollar->add_balance(40, 'Cash', 'received');
+        $this->invoice($dollar, 100);
+        Invoice::create(['uuid' => (string) Str::uuid(), 'user_id' => $pound->id, 'currency_id' => 2, 'status' => 'unpaid']);
+        InvoiceItem::create(['invoice_id' => Invoice::where('user_id', $pound->id)->value('id'), 'item_title' => 'Work', 'qty' => 1, 'amount' => 500]);
+        Invoice::where('user_id', $pound->id)->first()->save();
+        AdminSettings::SetValue('business_currency', '2');
+        $headers = $this->bearer($this->admin());
+
+        // (100 - 40) USD at 50 = 3000 EGP, plus 500 EGP
+        $this->getJson('/api/mobile/admin/overview', $headers)->assertOk()
+            ->assertJsonCount(1, 'dues')->assertJsonPath('dues.0.currency', 'EGP')->assertJsonPath('dues.0.amount', 3500);
+        $this->getJson("/api/mobile/admin/clients/{$dollar->id}", $headers)->assertOk()
+            ->assertJsonPath('owed.invoices', 5000)->assertJsonPath('owed.balance', 2000)->assertJsonPath('owed.due', 3000)
+            ->assertJsonPath('owed.due_client', 60)->assertJsonPath('client.currency', 'USD')
+            ->assertJsonPath('invoices.0.currency', 'USD')->assertJsonPath('invoices.0.remaining', 100)
+            ->assertJsonPath('invoices.0.business.currency', 'EGP')->assertJsonPath('invoices.0.business.amount', 5000)
+            ->assertJsonPath('transactions.0.currency', 'EGP')->assertJsonPath('transactions.0.amount', 2000);
+    }
+
+    public function test_suspended_invoices_are_not_owed(): void
+    {
+        $client = $this->client();
+        $this->invoice($client, 100);
+        $this->invoice($client, 900)->forceFill(['is_suspended' => true])->saveQuietly();
+        $headers = $this->bearer($this->admin());
+
+        $this->getJson('/api/mobile/admin/overview', $headers)->assertOk()->assertJsonPath('dues.0.amount', 100);
+        $this->getJson("/api/mobile/admin/clients/{$client->id}", $headers)->assertOk()
+            ->assertJsonPath('owed.due', 100)->assertJsonPath('invoices.0.status', 'suspended')->assertJsonPath('invoices.0.remaining', 0);
+    }
+
+    public function test_the_reminder_message_says_what_is_owed_and_how_to_pay_in_both_languages(): void
+    {
+        $client = $this->client(['name' => 'Nile Co']);
+        $client->add_balance(30, 'Cash', 'received');
+        $invoice = $this->invoice($client, 100);
+        $headers = $this->bearer($this->admin());
+
+        $data = $this->getJson("/api/mobile/admin/clients/{$client->id}/reminder", $headers)->assertOk()->assertJsonPath('due', 70)->json();
+
+        foreach (['ar', 'en'] as $locale) {
+            $this->assertStringContainsString('Nile Co', $data['messages'][$locale]);
+            $this->assertStringContainsString('#'.$invoice->id, $data['messages'][$locale]);
+            $this->assertStringContainsString('70 USD', $data['messages'][$locale]);
+            $this->assertStringContainsString('30 USD', $data['messages'][$locale]);
+            $this->assertMatchesRegularExpression('#https?://\S+#', $data['messages'][$locale]);
+        }
+        $this->assertStringContainsString('Amount to pay', $data['messages']['en']);
+        $this->getJson("/api/mobile/admin/clients/{$client->id}/reminder", $this->bearer($this->client()))->assertForbidden();
+    }
+
+    public function test_clients_can_be_ordered_by_the_biggest_due(): void
+    {
+        $small = $this->client();
+        $this->client();
+        $big = $this->client();
+        $this->invoice($small, 10);
+        $this->invoice($big, 90);
+
+        $response = $this->getJson('/api/mobile/admin/clients?sort=due&filter=customers', $this->bearer($this->admin()))->assertOk();
+
+        $this->assertSame([$big->id, $small->id], $response->json('rows.*.id'));
+        $response->assertJsonPath('total', 2);
     }
 
     public function test_long_histories_come_in_pages_without_gaps_or_repeats(): void
@@ -406,6 +494,75 @@ class MobileAppApiTest extends TestCase
         } finally {
             File::deleteDirectory(public_path($folder));
         }
+    }
+
+    public function test_a_phone_gets_notifications_only_for_the_account_signed_in_on_it(): void
+    {
+        $first = $this->client();
+        $second = $this->client();
+        $headers = $this->bearer($first);
+        $this->postJson('/api/mobile/devices', ['token' => 'phone-token'], $headers)->assertOk();
+        $this->assertSame(['phone-token'], $first->deviceTokens()->pluck('token')->all());
+
+        $this->postJson('/api/mobile/devices', ['token' => 'phone-token'], $this->bearer($second))->assertOk();
+        $this->assertSame([], $first->deviceTokens()->pluck('token')->all());
+        $this->assertNull($first->refresh()->fcm_token);
+        $this->assertSame(['phone-token'], $second->deviceTokens()->pluck('token')->all());
+
+        $this->postJson('/api/mobile/logout', ['device_token' => 'phone-token'], $this->bearer($second))->assertOk();
+        $this->assertSame([], $second->deviceTokens()->pluck('token')->all());
+        $this->assertNull($second->refresh()->fcm_token);
+    }
+
+    public function test_the_daily_gift_counts_days_in_a_row_once_a_day(): void
+    {
+        $user = $this->client();
+        $headers = $this->bearer($user);
+        $this->travelTo(now()->setTime(12, 0));
+
+        $this->getJson('/api/mobile/daily', $headers)->assertOk()->assertJsonPath('checked_today', false)->assertJsonPath('surprise', null);
+        $this->postJson('/api/mobile/daily', [], $headers)->assertOk()->assertJsonPath('streak', 1)->assertJsonPath('points_now', null);
+        $this->postJson('/api/mobile/daily', [], $headers)->assertOk()->assertJsonPath('streak', 1);
+        $this->assertSame(1, AppCheckin::count());
+        $this->assertNotSame('', $this->getJson('/api/mobile/daily', $headers)->json('surprise.text'));
+
+        $this->travel(1)->days();
+        $this->getJson('/api/mobile/daily', $headers)->assertOk()->assertJsonPath('streak', 1)->assertJsonPath('checked_today', false);
+        $this->postJson('/api/mobile/daily', [], $headers)->assertOk()->assertJsonPath('streak', 2);
+
+        $this->travel(3)->days();
+        $this->postJson('/api/mobile/daily', [], $headers)->assertOk()->assertJsonPath('streak', 1);
+    }
+
+    public function test_points_are_given_only_when_the_owner_made_a_rule(): void
+    {
+        LoyaltyRule::create(['event_type' => DailyGift::EVENT, 'base_points' => 5, 'is_active' => true]);
+        $user = $this->client();
+        $headers = $this->bearer($user);
+
+        // a new account may already have welcome points, so only the change counts
+        $before = (int) $user->refresh()->loyalty_points_balance;
+        $this->postJson('/api/mobile/daily', [], $headers)->assertOk()->assertJsonPath('points_now', 5)->assertJsonPath('points_balance', $before + 5);
+        $this->postJson('/api/mobile/daily', [], $headers)->assertOk()->assertJsonPath('points_balance', $before + 5);
+    }
+
+    public function test_the_evening_reminder_goes_only_to_a_streak_that_ends_tonight(): void
+    {
+        Queue::fake();
+        $this->travelTo(now()->setTime(12, 0));
+        $atRisk = $this->client();
+        $done = $this->client();
+        $gone = $this->client();
+        foreach ([[$atRisk, 1, 3], [$done, 1, 3], [$done, 0, 4], [$gone, 4, 9]] as [$user, $ago, $streak]) {
+            AppCheckin::create(['user_id' => $user->id, 'day' => DailyGift::day($ago), 'streak' => $streak]);
+        }
+        foreach ([$atRisk, $done, $gone] as $user) {
+            $user->deviceTokens()->create(['token' => 'phone-'.$user->id]);
+        }
+
+        $this->assertSame(0, $this->artisan('mobile:daily-reminder'));
+
+        Queue::assertPushed(SendFcmNotificationJob::class, 1);
     }
 
     public function test_every_footer_offers_the_app(): void

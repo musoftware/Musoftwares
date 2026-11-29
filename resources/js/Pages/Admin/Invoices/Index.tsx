@@ -166,7 +166,8 @@ export default function Index({ invoices, currentTab, filters = {}, stats, proje
     const selectedTotalAmount = useMemo(() => {
         return invoices.data
             .filter((inv: any) => selectedInvoices[inv.id])
-            .reduce((sum: number, inv: any) => sum + (Number(inv.unpaid_amount) || Number(inv.amount) || 0), 0);
+            // in the business currency: the invoices may be in different currencies
+            .reduce((sum: number, inv: any) => sum + Number((Number(inv.unpaid_amount) > 0 ? inv.business_unpaid_amount : inv.business_amount) ?? 0), 0);
     }, [selectedInvoices, invoices.data]);
 
     const handleFilter = (overrides: Record<string, any> = {}) => {
@@ -1080,7 +1081,7 @@ export default function Index({ invoices, currentTab, filters = {}, stats, proje
                                                 </span>
                                                 <span className="text-xs text-red-600 font-bold">
                                                     {__('admin.remaining_due')}: {formatCurrency(
-                                                        invoices.data.reduce((sum: number, inv: any) => sum + (Number(inv.unpaid_amount) || 0), 0),
+                                                        invoices.data.reduce((sum: number, inv: any) => sum + Number(inv.business_unpaid_amount ?? 0), 0),
                                                         invoices.data[0]?.business_currency || invoices.data[0]?.currency
                                                     )}
                                                 </span>

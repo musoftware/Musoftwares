@@ -253,3 +253,9 @@ Schedule::command(CreateEncryptedBackupCommand::class, [
     ->timezone('Africa/Cairo')
     ->when(fn () => AdminSettings::GetValue('encrypted_backups_enabled', '1') === '1')
     ->withoutOverlapping(30);
+
+// One evening reminder to phone app users whose daily streak ends tonight
+Schedule::command(\App\Console\Commands\SendDailyGiftReminder::class)
+    ->dailyAt('19:00')
+    ->timezone('Africa/Cairo')
+    ->withoutOverlapping(5);

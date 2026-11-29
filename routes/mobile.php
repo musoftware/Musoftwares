@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Mobile\AdminMoneyController;
 use App\Http\Controllers\Api\Mobile\AiProjectsController;
 use App\Http\Controllers\Api\Mobile\AuthController;
 use App\Http\Controllers\Api\Mobile\BillingController;
+use App\Http\Controllers\Api\Mobile\DailyGiftController;
 use App\Http\Controllers\Api\Mobile\ReferralApiController;
 use App\Http\Controllers\Billing\InvoiceController;
 use App\Http\Middleware\MobileApp;
@@ -22,6 +23,11 @@ Route::prefix('mobile')->name('mobile.')->middleware(['force.json', MobileApp::c
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('me', [AuthController::class, 'me'])->name('me');
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+        Route::middleware(['verified', 'throttle:30,1'])->group(function () {
+            Route::get('daily', [DailyGiftController::class, 'show'])->name('daily.show');
+            Route::post('daily', [DailyGiftController::class, 'open'])->name('daily.open');
+        });
+        Route::post('devices', [AuthController::class, 'device'])->middleware('throttle:20,1')->name('devices');
         Route::get('referral', ReferralApiController::class)->middleware(['verified', 'throttle:30,1'])->name('referral');
 
         Route::middleware('verified')->group(function () {
@@ -47,6 +53,7 @@ Route::prefix('mobile')->name('mobile.')->middleware(['force.json', MobileApp::c
             Route::get('clients', [AdminClientController::class, 'index'])->name('clients.index');
             Route::get('clients/{user}', [AdminClientController::class, 'show'])->name('clients.show');
             Route::get('clients/{user}/invoices', [AdminClientController::class, 'invoices'])->name('clients.invoices.index');
+            Route::get('clients/{user}/reminder', [AdminClientController::class, 'reminder'])->middleware('throttle:60,1')->name('clients.reminder');
             Route::get('clients/{user}/transactions', [AdminClientController::class, 'transactions'])->name('clients.transactions.index');
             Route::post('clients/{user}/invoices', [AdminMoneyController::class, 'createInvoice'])->name('clients.invoices.store');
             Route::post('clients/{user}/payments', [AdminMoneyController::class, 'receive'])->name('clients.payments.store');

@@ -4881,6 +4881,38 @@
         "cta_title": "Tell us how your business works",
         "cta_text": "One short conversation is enough to know what you need and what it will cost."
     },
+    "daily_gift": {
+        "reminder": {
+            "title": "Your gift for today is waiting",
+            "body": "You are :streak days in a row. Open the app to keep it."
+        },
+        "tips": [
+            "Answer a new customer within the first hour. The chance to sell is far higher.",
+            "Write down what you agreed with a customer before you start, even in a short message.",
+            "Back up your business data today, and try restoring it once.",
+            "Ask your last buyer what they liked most, and use their words.",
+            "Check what customers owe you every week. Late money grows when ignored.",
+            "Use a different password for each account and turn on two-step sign-in for email.",
+            "One real photo of your product beats ten from the internet.",
+            "Put your WhatsApp number where it is easy to see.",
+            "Record each expense when it happens. You will forget by month end.",
+            "If you repeat the same task every day, a program can probably do it.",
+            "Know which product earns the most, not just which sells the most.",
+            "An old customer costs less than a new one. Message one today.",
+            "Cut steps from ordering. Every extra step loses people.",
+            "Try your website on a customer phone, not only on your computer."
+        ],
+        "jokes": [
+            "A programmer was told: buy bread, and if there are eggs get six. They came back with six loaves.",
+            "They said the program has a bug. The programmer said it is a feature without a button yet.",
+            "The most dangerous sentence at work: it is only a small change.",
+            "Programmers do not sleep. They restart.",
+            "Why does the code work? Do not ask, or it may stop.",
+            "The client wants it exactly like Facebook, only simpler, and by tomorrow.",
+            "A file named final-final-2 means a third final is coming.",
+            "Coffee does not fix bugs. It helps you find them faster."
+        ]
+    },
     "dashboard": {
         "search": "Search...",
         "notifications": "Notifications",
@@ -18104,6 +18136,16 @@
         "invite": {
             "message_site": "I work with Musoftware for my business software.\n\nThey build websites, apps and systems that fit your business, and you follow your project and invoices from your account.\n\nSign up with this link:\n:url",
             "message_ai": "Need a program, website or app?\n\nTell your idea to the Musoftware AI engineer. It asks about the details, gives you a price, and starts the work when you agree.\n\nStart here:\n:url"
+        },
+        "reminder": {
+            "hello": "Hello :name,",
+            "invoices": "Open invoices:",
+            "invoice": "- Invoice #:number :title: :amount",
+            "more": "- and :count more invoices",
+            "balance": "Your balance (already taken off): :amount",
+            "due": "Amount to pay: :amount",
+            "pay": "You can pay here: :url",
+            "thanks": "Thank you, :brand"
         },
         "connect": {
             "title": "Sign in to the app",

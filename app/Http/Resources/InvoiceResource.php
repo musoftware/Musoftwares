@@ -4,11 +4,13 @@ namespace App\Http\Resources;
 
 use App\Exceptions\MissingExchangeRateException;
 use App\Helpers\FinanceHelper;
+use App\Helpers\TextHelper;
 use App\Models\AdminSettings;
 use App\Models\CurrenciesExchange;
 use App\Models\Currency;
 use App\Models\Earning;
 use App\Models\Invoice;
+use App\Support\BusinessMoney;
 use App\Traits\ConvertsCurrency;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -16,6 +18,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin Invoice
+ *
  * @property Invoice $resource
  */
 class InvoiceResource extends JsonResource
@@ -53,6 +56,8 @@ class InvoiceResource extends JsonResource
             'currency' => Currency::findCached($currencyId)?->currency,
             'currency_symbol' => Currency::findCached($currencyId)?->symbol,
             'business_amount' => $this->business_total(),
+            // totals over several invoices add this one, never amounts of different currencies
+            'business_unpaid_amount' => app(BusinessMoney::class)->convert($unpaidTotal, $currencyId, app(BusinessMoney::class)->id()),
             'business_currency' => Currency::findCached(AdminSettings::GetValue('business_currency', 2))?->currency,
             'status' => $this->status,
             'is_suspended' => (bool) ($this->is_suspended ?? false),
@@ -69,7 +74,7 @@ class InvoiceResource extends JsonResource
             'timer_metrics' => $this->calculateTimerMetrics(),
             'revenue' => $this->revenue(),
             'cost' => $this->cost ?? 0,
- 
+
             // Reference Data
             'currencies' => (object) Currency::cachedAll()->pluck('currency', 'id')->toArray(),
 
@@ -280,7 +285,7 @@ class InvoiceResource extends JsonResource
         return [
             'total_seconds' => $totalSeconds,
             'total_hours' => round($totalHours, 2),
-            'total_timer_str' => \App\Helpers\TextHelper::secondsToTime($totalSeconds),
+            'total_timer_str' => TextHelper::secondsToTime($totalSeconds),
             'full_real_value' => round($fullRealValue, 2),
             'full_real_value_str' => FinanceHelper::instance()->format_money($fullRealValue, $currencyId),
             'billed_amount' => round($billedAmount, 2),

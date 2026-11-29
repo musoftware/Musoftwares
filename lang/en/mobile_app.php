@@ -51,6 +51,17 @@ Tell your idea to the Musoftware AI engineer. It asks about the details, gives y
 Start here:
 :url',
     ],
+    // the payment reminder an admin sends a client
+    'reminder' => [
+        'hello' => 'Hello :name,',
+        'invoices' => 'Open invoices:',
+        'invoice' => '- Invoice #:number :title: :amount',
+        'more' => '- and :count more invoices',
+        'balance' => 'Your balance (already taken off): :amount',
+        'due' => 'Amount to pay: :amount',
+        'pay' => 'You can pay here: :url',
+        'thanks' => 'Thank you, :brand',
+    ],
     'connect' => [
         'title' => 'Sign in to the app',
         'body' => 'The Musoftwares app on this phone will open with this account:',

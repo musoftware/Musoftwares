@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-use App\Models\Currency;
 use App\Models\Invoice;
 use App\Models\PaymentLink;
 use App\Models\Transaction;
@@ -53,15 +52,22 @@ class MobileAdminRows
     /** @return array<string, mixed> */
     public static function invoice(Invoice $invoice): array
     {
-        $open = in_array($invoice->status, ['unpaid', 'partially_paid'], true);
+        // a suspended invoice is not owed, so it has nothing to share or collect
+        $open = in_array($invoice->status, ['unpaid', 'partially_paid'], true) && ! $invoice->is_suspended;
+        $money = app(BusinessMoney::class);
+        $shown = (float) ($open ? $invoice->unpaid_total() : $invoice->total());
+        $other = (int) $invoice->currency_id !== $money->id();
 
         return [
             'id' => $invoice->id,
             'title' => $invoice->items->first()?->item_title,
-            'status' => $invoice->status,
+            'status' => $invoice->is_suspended ? 'suspended' : $invoice->status,
+            // an invoice keeps its own currency, which is what gets shared and paid
             'total' => round((float) $invoice->total(), 2),
             'remaining' => $open ? round((float) $invoice->unpaid_total(), 2) : 0,
-            'currency' => Currency::resolve($invoice->currency_id)?->currency,
+            'currency' => $money->code($invoice->currency_id),
+            // the same amount in the business currency, when it differs
+            'business' => $other ? $money->show($shown, $invoice->currency_id) : null,
             'date' => $invoice->created_at?->format('Y-m-d'),
         ];
     }
@@ -72,8 +78,7 @@ class MobileAdminRows
         return [
             'id' => $entry->id,
             'type' => $entry->type,
-            'amount' => round((float) $entry->amount, 2),
-            'currency' => Currency::resolve($entry->currency_id)?->currency,
+            ...app(BusinessMoney::class)->show((float) $entry->amount, $entry->currency_id),
             'reason' => $entry->reason,
             'date' => $entry->created_at?->format('Y-m-d'),
         ];

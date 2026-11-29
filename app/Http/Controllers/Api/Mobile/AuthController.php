@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Mobile;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\DeviceTokenController;
+use App\Models\DeviceToken;
 use App\Models\User;
 use App\Services\MobileSignIn;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -64,11 +66,36 @@ class AuthController extends Controller
         return response()->json(['user' => $this->profile($request->user())]);
     }
 
+    /** The phone's notification token. A phone that changes account stops getting the old account's notices. */
+    public function device(Request $request, DeviceTokenController $web): JsonResponse
+    {
+        $input = $request->validate(['token' => ['required', 'string', 'max:500']]);
+        $this->forgetDevice($input['token'], keep: $request->user()->id);
+
+        return $web->store($request);
+    }
+
     public function logout(Request $request): JsonResponse
     {
+        $token = $request->input('device_token');
+        if (is_string($token) && $token !== '') {
+            $this->forgetDevice($token, only: $request->user()->id);
+        }
         $request->user()->currentAccessToken()->delete();
 
         return response()->json(['ok' => true]);
+    }
+
+    private function forgetDevice(string $token, ?int $keep = null, ?int $only = null): void
+    {
+        DeviceToken::where('token', $token)
+            ->when($keep, fn ($query) => $query->where('user_id', '!=', $keep))
+            ->when($only, fn ($query) => $query->where('user_id', $only))
+            ->delete();
+        User::where('fcm_token', $token)
+            ->when($keep, fn ($query) => $query->whereKeyNot($keep))
+            ->when($only, fn ($query) => $query->whereKey($only))
+            ->update(['fcm_token' => null]);
     }
 
     private function signedIn(User $user, string $device): JsonResponse
