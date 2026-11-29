@@ -53,6 +53,9 @@ class SiteNav
             ['url' => '/how-we-work', 'ar' => 'كيف نعمل', 'en' => 'How we work'],
             ['url' => '/blog', 'ar' => 'المدونة', 'en' => 'Blog'],
             ['url' => '/compare/laravel-vs-nodejs', 'ar' => 'المقارنات والمقالات', 'en' => 'Comparisons and articles'],
+            ['url' => '/library', 'ar' => 'المكتبة الرقمية', 'en' => 'Digital library'],
+            ['url' => '/listing', 'ar' => 'لوحة الوظائف', 'en' => 'Job board'],
+            ['url' => '/company/careers', 'ar' => 'وظائف في موسوفت', 'en' => 'Careers at Musoftware'],
         ]],
         ['ar' => 'تواصل معنا', 'en' => 'Contact', 'links' => [
             ['url' => self::WHATSAPP_URL, 'ar' => 'واتساب مباشر', 'en' => 'WhatsApp direct'],

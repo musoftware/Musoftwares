@@ -35,27 +35,7 @@ class SiteMegaMenu
     ];
 
     /** Groups that come after the products and tools. */
-    private const STATIC_GROUPS = [
-        ['key' => 'account', 'ar' => 'من حسابك', 'en' => 'In your account', 'links' => [
-            ['url' => '/marketplace/services/create', 'ar' => 'اعرض خدمتك للبيع', 'en' => 'Sell your service'],
-            ['url' => '/marketplace/orders', 'ar' => 'طلباتي', 'en' => 'My orders'],
-            ['url' => '/sms-payment-gateway', 'ar' => 'بوابة الدفع', 'en' => 'Payment gateway'],
-            ['url' => '/whatsapp-sender', 'ar' => 'إرسال واتساب', 'en' => 'WhatsApp sender'],
-            ['url' => '/my-licenses', 'ar' => 'تراخيص برامجي', 'en' => 'My licenses'],
-            ['url' => '/subscriptions/plans', 'ar' => 'خطط الاشتراك', 'en' => 'Subscription plans'],
-            ['url' => '/referrals', 'ar' => 'اكسب من الإحالات', 'en' => 'Earn from referrals'],
-            ['url' => '/tickets', 'ar' => 'الدعم الفني', 'en' => 'Support tickets'],
-        ]],
-        ['key' => 'company', 'ar' => 'عن موسوفت', 'en' => 'About Musoftware', 'links' => [
-            ['url' => '/about/mahmoud-amin', 'ar' => 'من نحن', 'en' => 'About us'],
-            ['url' => '/company/contact', 'ar' => 'تواصل معنا', 'en' => 'Contact us'],
-            ['url' => '/blog', 'ar' => 'المدونة', 'en' => 'Blog'],
-            ['url' => '/library', 'ar' => 'المكتبة الرقمية', 'en' => 'Digital library'],
-            ['url' => '/compare/laravel-vs-nodejs', 'ar' => 'المقارنات والمقالات', 'en' => 'Comparisons and articles'],
-            ['url' => '/listing', 'ar' => 'لوحة الوظائف', 'en' => 'Job board'],
-            ['url' => '/company/careers', 'ar' => 'وظائف في موسوفت', 'en' => 'Careers at Musoftware'],
-        ]],
-    ];
+    private const STATIC_GROUPS = [];
 
     /** @return list<array{key: string, title: string, url: ?string, active: bool, links: list<array{url: string, label: string, active: bool}>, more: ?array{url: string, label: string}}> */
     public static function groups(string $lang): array

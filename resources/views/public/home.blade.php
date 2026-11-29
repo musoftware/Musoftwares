@@ -114,65 +114,27 @@
         </section>
     @endif
 
-    {{-- 3. Ready programs as samples: pick your business and see one --}}
-    <section id="pick-your-business" class="px-4 sm:px-8 py-14 sm:py-20 bg-white">
-        <div class="max-w-[1180px] mx-auto" data-business-switcher>
-                <h2 class="text-[28px] sm:text-[38px] font-bold tracking-tight text-center">{{ $t('عندنا برامج جاهزة لنشاطات كتير', 'We have ready programs for many businesses') }}</h2>
-                <p class="mt-3 text-[16px] text-[#515154] text-center">{{ $t('اختار نشاطك وشوف البرنامج. تقدر تبدأ بيه، ونعدّله على مقاس شغلك.', 'Pick your business and see the program. You can start with it, and we adjust it to fit your work.') }}</p>
-
-                @if ($featuredProducts->isNotEmpty())
-
-                <div class="mt-8 grid grid-cols-3 lg:grid-cols-6 gap-3" role="tablist" aria-label="{{ $t('نوع النشاط', 'Type of business') }}">
-                    @foreach ($featuredProducts as $i => $product)
-                        <button type="button" role="tab" id="biz-tab-{{ $i }}" aria-controls="biz-panel-{{ $i }}" aria-selected="{{ $i === 0 ? 'true' : 'false' }}" data-index="{{ $i }}"
-                                class="biz-tab rounded-xl border bg-white border-black/10 px-3 py-4 flex flex-col items-center gap-2 transition-colors hover:border-[#0071e3] aria-selected:border-[#0071e3] aria-selected:bg-[#eef5fe]">
-                            <img src="{{ $product->imageUrl() }}" alt="" class="w-9 h-9 object-contain">
-                            <span class="text-[14px] font-semibold text-center leading-snug">{{ $businessType[$product->slug] ?? $product->localized('name') }}</span>
-                        </button>
-                    @endforeach
-                </div>
-
-                <div class="mt-8 max-w-[860px] mx-auto">
-                    @foreach ($featuredProducts as $i => $product)
-                        @php $shots = $product->galleryUrlsFor(); @endphp
-                        <div id="biz-panel-{{ $i }}" role="tabpanel" aria-labelledby="biz-tab-{{ $i }}" data-index="{{ $i }}" @if ($i !== 0) hidden @endif>
-                            <div class="rounded-xl border border-black/10 bg-white shadow-lg overflow-hidden">
-                                <div class="flex items-center gap-1.5 px-4 h-8 bg-[#f5f5f7] border-b border-black/10" aria-hidden="true">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-[#d2d2d7]"></span><span class="w-2.5 h-2.5 rounded-full bg-[#d2d2d7]"></span><span class="w-2.5 h-2.5 rounded-full bg-[#d2d2d7]"></span>
-                                </div>
-                                @if (! empty($shots))
-                                    <img src="{{ $shots[0] }}" alt="{{ $product->localized('name') }}" class="w-full aspect-[16/10] object-cover object-top bg-[#f5f5f7]" loading="lazy">
-                                @endif
-                            </div>
-                            <div class="mt-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                                <div>
-                                    <p class="text-[18px] font-bold">{{ $product->localized('name') }}</p>
-                                    <p class="mt-1 text-[16px] font-semibold">@if ($product->hasPlans())<span class="text-[13px] font-normal text-[#86868b]">{{ __('software.from') }}</span> @endif{{ $product->money($product->startingPrice()) }} {{ $product->saleCurrency() }} <span class="text-[13px] font-normal text-[#86868b]">{{ $product->approxUsdLabel($product->startingPrice()) }} {{ $product->periodLabel() }}</span></p>
-                                </div>
-                                <a href="{{ route('website-services.show', $product->slug) }}" class="{{ $secondaryButton }} shrink-0">{{ $t('افتح صفحة البرنامج', 'Open the program page') }}</a>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-                @endif
-                <p class="mt-8 text-center"><a href="{{ route('services.index') }}" class="text-[15px] font-semibold text-[#0071e3] hover:underline">{{ $t('شوف كل البرامج الجاهزة وأسعارها', 'See all ready programs and prices') }}</a></p>
-            </div>
-        </section>
-        <script>
-            (function () {
-                var root = document.querySelector('[data-business-switcher]');
-                if (!root) return;
-                var tabs = root.querySelectorAll('.biz-tab');
-                var panels = root.querySelectorAll('[role="tabpanel"]');
-                tabs.forEach(function (tab) {
-                    tab.addEventListener('click', function () {
-                        var index = tab.getAttribute('data-index');
-                        tabs.forEach(function (other) { other.setAttribute('aria-selected', other === tab ? 'true' : 'false'); });
-                        panels.forEach(function (panel) { panel.hidden = panel.getAttribute('data-index') !== index; });
-                    });
-                });
-            })();
-        </script>
+    {{-- 3. Ready programs: plain grid, no interaction needed --}}
+    <section id="ready-programs" class="px-4 sm:px-8 py-14 sm:py-20 bg-white">
+        <div class="max-w-[1180px] mx-auto">
+            <h2 class="text-[28px] sm:text-[38px] font-bold tracking-tight text-center">{{ $t('عندنا برامج جاهزة لنشاطات كتير', 'We have ready programs for many businesses') }}</h2>
+            <p class="mt-3 text-[16px] text-[#515154] text-center">{{ $t('تقدر تبدأ بأي برنامج منهم، ونعدّله على مقاس شغلك.', 'You can start with any of them and we adjust it to fit your business.') }}</p>
+            @if ($featuredProducts->isNotEmpty())
+            <ul class="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                @foreach ($featuredProducts as $product)
+                <li>
+                    <a href="{{ route('website-services.show', $product->slug) }}" class="group flex flex-col items-center gap-3 rounded-2xl border border-black/10 bg-[#f5f5f7] p-5 text-center hover:border-[#0071e3] hover:bg-[#eef5fe] transition-colors h-full">
+                        <img src="{{ $product->imageUrl() }}" alt="" class="w-10 h-10 object-contain">
+                        <span class="text-[14px] font-semibold leading-snug group-hover:text-[#0071e3]">{{ $businessType[$product->slug] ?? $product->localized('name') }}</span>
+                        <span class="text-[13px] text-[#86868b] mt-auto">@if ($product->hasPlans()){{ $t('من', 'from') }} @endif{{ $product->money($product->startingPrice()) }}</span>
+                    </a>
+                </li>
+                @endforeach
+            </ul>
+            @endif
+            <p class="mt-8 text-center"><a href="{{ route('services.index') }}" class="text-[15px] font-semibold text-[#0071e3] hover:underline">{{ $t('شوف كل البرامج الجاهزة وأسعارها', 'See all ready programs and prices') }}</a></p>
+        </div>
+    </section>
 
     {{-- 4. How it works --}}
     <section id="how-it-works" class="px-4 sm:px-8 py-14 sm:py-20 bg-[#f5f5f7]">
@@ -191,15 +153,7 @@
         </div>
     </section>
 
-    {{-- 5. Founder, short --}}
-    <section class="px-4 sm:px-8 py-12 sm:py-16 bg-white">
-        <div class="max-w-[820px] mx-auto text-center">
-            <p class="text-[20px] sm:text-[24px] leading-[1.7] font-semibold">{{ $t('محمود أمين، مؤسس موسوفت ومصمم الأنظمة، من السويس. بيبني أنظمة من أكتر من 10 سنين، وهو اللي بيكلمك وهو اللي بيبرمج.', 'Mahmoud Amin, Musoftware\'s founder and system designer, from Suez. He has built systems for more than 10 years, and he is the one who talks to you and programs.') }}</p>
-            <a href="/about/mahmoud-amin" class="mt-4 inline-flex text-[15px] font-semibold text-[#0071e3] hover:underline">{{ $t('اقرا عنه', 'Read about him') }}</a>
-        </div>
-    </section>
-
-    {{-- 6. Questions --}}
+    {{-- 5. Questions --}}
     <section class="px-4 sm:px-8 py-14 sm:py-20 bg-[#f5f5f7]">
         <div class="max-w-[820px] mx-auto">
             <h2 class="text-[28px] sm:text-[38px] font-bold tracking-tight text-center">{{ $t('أسئلة سريعة', 'Quick questions') }}</h2>
@@ -218,9 +172,10 @@
         </div>
     </section>
 
-    {{-- 7. Next step --}}
+    {{-- 6. Next step --}}
     <section id="cta-hire" class="px-4 sm:px-8 py-16 sm:py-20 bg-[#1d1d1f] text-center text-white">
         <div class="max-w-[700px] mx-auto">
+            <p class="text-[15px] text-white/55 mb-6">{{ $t('محمود أمين، مؤسس موسوفت من السويس، بيبني أنظمة من أكتر من 10 سنين — هو اللي بيكلمك وهو اللي بيبرمج.', 'Mahmoud Amin, Musoftware\'s founder from Suez, has built systems for over 10 years — he is the one who talks to you and programs.') }} <a href="/about/mahmoud-amin" class="underline hover:text-white/80">{{ $t('اقرا عنه', 'Read about him') }}</a></p>
             <h2 class="text-[28px] sm:text-[38px] font-bold tracking-tight leading-tight">{{ $t('جاهز تبدأ؟', 'Ready to start?') }}</h2>
             <p class="mt-3 text-[16px] text-white/70">{{ $t('احكيلنا عن شغلك، ونقولك هنعمله إزاي وبكام.', 'Tell us about your business, and we tell you how we would build it and what it costs.') }}</p>
             <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
