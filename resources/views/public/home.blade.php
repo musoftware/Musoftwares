@@ -5,29 +5,6 @@
     $t = fn (string $ar, string $en) => $isAr ? $ar : $en;
     $whatsapp = \App\Support\SiteNav::whatsAppChatUrl();
 
-    $businessType = [
-        'pharmacy-system' => $t('صيدلية', 'Pharmacy'),
-        'restaurant-pos-system' => $t('مطعم أو كافيه', 'Restaurant'),
-        'dental-clinic-system' => $t('عيادة أسنان', 'Dental clinic'),
-        'shop-manager-pro' => $t('محل صغير', 'Small shop'),
-        'maps-leads-pro' => $t('تسويق وعملاء', 'Marketing'),
-        'company-website-design' => $t('موقع شركة', 'Company site'),
-    ];
-
-    $facts = [
-        [$t('بنعمله معاك', 'Built with you'), $t('وبناخد رأيك في كل خطوة', 'With your input at every step')],
-        [$t('سعر واضح', 'Clear price'), $t('تعرفه قبل ما تدفع', 'You know it before you pay')],
-        [$t('دفع آمن', 'Safe payment'), $t('عن طريق Kashier', 'Through Kashier')],
-        [$t('بتكلم المبرمج نفسه', 'You talk to the programmer'), $t('على واتساب', 'On WhatsApp')],
-    ];
-
-    $steps = [
-        [$t('احكيلنا', 'Tell us'), $t('قولنا فكرتك وعايز توصل لإيه.', 'Tell us your idea and your goal.')],
-        [$t('اعرف السعر', 'Get the price'), $t('بنقولك هيتكلف كام قبل ما نبدأ.', 'We tell you the cost before we start.')],
-        [$t('نبنيه معاك', 'We build it with you'), $t('خطوة بخطوة، وإنت متابع.', 'Step by step, with you following along.')],
-        [$t('نكبّره', 'We help it grow'), $t('بنحاول قدر الإمكان إن مشروعك ينجح.', 'We do everything we can to help it succeed.')],
-    ];
-
     $primaryButton = 'inline-flex items-center justify-center px-7 py-3.5 rounded-lg text-[15px] font-semibold hover:bg-[#0077ed] transition-colors';
     $secondaryButton = 'inline-flex items-center justify-center px-7 py-3.5 rounded-lg border border-black/15 text-[15px] font-semibold text-[#1d1d1f] hover:bg-[#f5f5f7] transition-colors';
 @endphp
@@ -47,7 +24,7 @@
                      class="w-[120px] h-[120px] rounded-full object-cover object-top border border-black/10 shadow-md">
             </div>
             <p class="text-[19px] font-semibold text-[#1d1d1f]">{{ $t('محمود أمين', 'Mahmoud Amin') }}</p>
-            <p class="text-[15px] text-[#515154] mt-1 mb-10">{{ $t('مبرمج ومؤسس Musoftware — السويس، مصر', 'Developer and founder of Musoftware — Suez, Egypt') }}</p>
+            <p class="text-[15px] text-[#515154] mt-1 mb-10">{{ $t('مبرمج — السويس، مصر', 'Developer — Suez, Egypt') }}</p>
 
             {{-- Offer --}}
             <h1 class="text-[32px] sm:text-[46px] font-bold tracking-tight leading-[1.2]">
@@ -63,22 +40,6 @@
                 <a href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" class="{{ $secondaryButton }}">{{ $t('كلمنا على واتساب', 'Message us on WhatsApp') }}</a>
             </div>
 
-            @if (! empty($clientWork))
-                <p class="mt-8 text-[15px] text-[#515154]">
-                    {{ $t('من شغلنا لعملاء:', 'From our client work:') }}
-                    <a href="/portfolio/{{ $clientWork[0]['slug'] }}" class="font-semibold text-[#0071e3] hover:underline">{{ $isAr ? $clientWork[0]['title_ar'] : $clientWork[0]['title_en'] }}</a>
-                </p>
-            @endif
-        </div>
-
-        {{-- Trust bar --}}
-        <div class="max-w-[1180px] mx-auto mt-16 sm:mt-24 grid grid-cols-1 sm:grid-cols-4 border-t border-black/10">
-            @foreach ($facts as [$factTitle, $factLine])
-                <div class="py-6 sm:px-5 sm:border-e last:border-e-0 border-black/10">
-                    <p class="text-[17px] font-bold">{{ $factTitle }}</p>
-                    <p class="mt-1 text-[14px] text-[#515154]">{{ $factLine }}</p>
-                </div>
-            @endforeach
         </div>
     </section>
 
@@ -107,49 +68,10 @@
         </section>
     @endif
 
-    {{-- 3. Ready programs: plain grid, no interaction needed --}}
-    <section id="ready-programs" class="px-4 sm:px-8 py-14 sm:py-20 bg-white border-t border-black/5">
-        <div class="max-w-[1180px] mx-auto">
-            <h2 class="text-[28px] sm:text-[38px] font-bold tracking-tight text-center">{{ $t('عندنا برامج جاهزة لنشاطات كتير', 'We have ready programs for many businesses') }}</h2>
-            <p class="mt-3 text-[16px] text-[#515154] text-center">{{ $t('تقدر تبدأ بأي برنامج منهم، ونعدّله على مقاس شغلك.', 'You can start with any of them and we adjust it to fit your business.') }}</p>
-            @if ($featuredProducts->isNotEmpty())
-            <ul class="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-                @foreach ($featuredProducts as $product)
-                <li>
-                    <a href="{{ route('website-services.show', $product->slug) }}" class="group flex flex-col items-center gap-3 rounded-2xl border border-black/10 bg-[#f5f5f7] p-5 text-center hover:border-[#0071e3] hover:bg-[#eef5fe] transition-colors h-full">
-                        <img src="{{ $product->imageUrl() }}" alt="" class="w-10 h-10 object-contain">
-                        <span class="text-[14px] font-semibold leading-snug group-hover:text-[#0071e3]">{{ $businessType[$product->slug] ?? $product->localized('name') }}</span>
-                        <span class="text-[13px] text-[#86868b] mt-auto">@if ($product->hasPlans()){{ $t('من', 'from') }} @endif{{ $product->money($product->startingPrice()) }}</span>
-                    </a>
-                </li>
-                @endforeach
-            </ul>
-            @endif
-            <p class="mt-8 text-center"><a href="{{ route('services.index') }}" class="text-[15px] font-semibold text-[#0071e3] hover:underline">{{ $t('شوف كل البرامج الجاهزة وأسعارها', 'See all ready programs and prices') }}</a></p>
-        </div>
-    </section>
-
-    {{-- 4. How it works --}}
-    <section id="how-it-works" class="px-4 sm:px-8 py-14 sm:py-20 bg-white border-t border-black/5">
-        <div class="max-w-[1180px] mx-auto">
-            <h2 class="text-[28px] sm:text-[38px] font-bold tracking-tight text-center">{{ $t('تبدأ إزاي؟', 'How do you start?') }}</h2>
-            <ol class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-5">
-                @foreach ($steps as $i => [$stepTitle, $stepLine])
-                    <li class="rounded-2xl bg-white border border-black/5 p-6">
-                        <span class="text-[28px] font-bold text-[#0071e3] leading-none">{{ $i + 1 }}</span>
-                        <h3 class="mt-3 text-[18px] font-bold">{{ $stepTitle }}</h3>
-                        <p class="mt-1 text-[14px] text-[#515154]">{{ $stepLine }}</p>
-                    </li>
-                @endforeach
-            </ol>
-            <p class="mt-8 text-center"><a href="/how-we-work{{ $isAr ? '?lang=ar' : '' }}" class="text-sm font-semibold text-[#0071e3] hover:underline">{{ $t('الأسعار والدعم بعد التسليم بالتفصيل', 'Prices and support after delivery in detail') }}</a></p>
-        </div>
-    </section>
-
-    {{-- 5. Next step --}}
+    {{-- 3. Next step --}}
     <section id="cta-hire" class="px-4 sm:px-8 py-16 sm:py-20 bg-[#1d1d1f] text-center text-white">
         <div class="max-w-[700px] mx-auto">
-            <p class="text-[15px] text-white/55 mb-6">{{ $t('محمود أمين مبرمج موسوفت من السويس، بيبني أنظمة من أكتر من 10 سنين — هو اللي بيكلمك وهو اللي بيبرمج.', 'Mahmoud Amin, Musoftware\'s developer from Suez, has built systems for over 10 years — he is the one who talks to you and builds it.') }} <a href="/about/mahmoud-amin" class="underline hover:text-white/80">{{ $t('اقرا عنه', 'Read about him') }}</a></p>
+            <p class="text-[15px] text-white/55 mb-6">{{ $t('محمود أمين مبرمج من السويس، بيبني برامج ومواقع من أكتر من 10 سنين — هو اللي بيكلمك وهو اللي بيبرمج.', 'Mahmoud Amin, a developer from Suez, has been building software for over 10 years — he is the one who talks to you and builds it.') }} <a href="/about/mahmoud-amin" class="underline hover:text-white/80">{{ $t('اقرا عنه', 'Read about him') }}</a></p>
             <h2 class="text-[28px] sm:text-[38px] font-bold tracking-tight leading-tight">{{ $t('جاهز تبدأ؟', 'Ready to start?') }}</h2>
             <p class="mt-3 text-[16px] text-white/70">{{ $t('احكيلنا عن شغلك، ونقولك هنعمله إزاي وبكام.', 'Tell us about your business, and we tell you how we would build it and what it costs.') }}</p>
             <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
