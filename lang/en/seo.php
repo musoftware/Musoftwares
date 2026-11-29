@@ -21,8 +21,8 @@ return [
         'description' => 'Musoftware is a software studio in Suez, Egypt. We build business systems, ERP, WhatsApp integrations and websites, and you talk to the programmer directly.',
     ],
     'bio' => [
-        'title' => 'Mahmoud Amin, Founder and Lead Programmer',
-        'description' => 'Who Mahmoud Amin is, the projects he built, and how he works with clients as the founder and lead programmer of Musoftware in Suez, Egypt.',
+        'title' => 'Mahmoud Amin, a developer from Suez',
+        'description' => 'A developer from Suez writing software since 2014. Accounting and business systems, websites and platforms, POS software, and integrations with WhatsApp and online payments.',
     ],
     'careers' => [
         'title' => 'Careers at Musoftware',

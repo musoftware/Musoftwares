@@ -25,9 +25,9 @@
 
     $steps = [
         ['مجاني · ٣٠ دقيقة', 'Free · 30 min', 'ناقش فكرتك مع الـ AI', 'Discuss your idea with AI', 'تدخل على المساعد وتحكيله شغلك بيعمل إيه. هو بيسألك كل الأسئلة اللي محتاجها، وتبعتلي لينك المناقشة.', 'You tell the assistant what your business does. It asks every question we need, then you send me the link.'],
-        ['يومين لـ ٣', '2-3 days', 'العرض والخطة', 'Proposal and plan', 'بنراجع المناقشة سوا، وأبعتلك عرض سعر فيه الخطوات والمدة والتكلفة، من غير مفاجآت.', 'We review it together and I send a proposal with the steps, the timeline and the cost. No surprises.'],
+        ['يومين لـ ٣', '2-3 days', 'العرض والخطة', 'Proposal and plan', 'براجع المناقشة وأبعتلك عرض سعر فيه الخطوات والمدة والتكلفة، من غير مفاجآت.', 'I read the discussion and send you a proposal with the steps, the timeline and the cost. No surprises.'],
         ['مرحلة البناء', 'Build phase', 'بنبنيه وإنت شايف', 'We build it while you watch', 'بشتغل على دفعات، وكل أسبوع تشوف اللي خلص وتقول رأيك. مفيش صندوق مقفول.', 'I work in cycles. Every week you see what is done and give feedback. No black box.'],
-        ['التسليم + ٣٠ يوم', 'Launch + 30 days', 'التسليم والدعم', 'Delivery and support', 'بنصّبه ونجربه سوا، وبعدها ٣٠ يوم إصلاح أي مشكلة من غير فلوس زيادة.', 'We install and test it together, then 30 days of bug fixes at no extra cost.'],
+        ['التسليم + ٣٠ يوم', 'Launch + 30 days', 'التسليم والدعم', 'Delivery and support', 'بركّبه وبسلّمه أونلاين، وبعدها ٣٠ يوم إصلاح أي مشكلة من غير فلوس زيادة.', 'I set it up and hand it over online, then 30 days of bug fixes at no extra cost.'],
     ];
 
     $facts = [

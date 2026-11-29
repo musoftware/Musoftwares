@@ -11,10 +11,10 @@ return [
 
     'how_title' => 'How we work',
     'steps' => [
-        ['title' => 'We understand your work', 'text' => 'We talk with you and your team, see how your work runs today step by step, and where time and effort are lost.'],
+        ['title' => 'Discuss your project with the AI', 'text' => 'The assistant asks every question that matters: how your work runs, who uses it, and where your time goes. In your own time, with no meetings.'],
+        ['title' => 'Send us the discussion', 'text' => 'You send the link, we read it, and if anything is missing we ask you on WhatsApp.'],
         ['title' => 'A clear plan and price', 'text' => 'You get a written plan: the screens, the reports, what each person can do, the timeline and one fixed price.'],
-        ['title' => 'We build in stages you can see', 'text' => 'Every week or two you try what is ready and tell us what to change, before we move on.'],
-        ['title' => 'Training, launch and support', 'text' => 'We move your data, train your team, and stay with you after launch for fixes and new needs.'],
+        ['title' => 'We build and deliver online', 'text' => 'Every week you try what is ready and tell us what to change. Everything is remote: setup, training and support.'],
     ],
 
     'examples_title' => 'What we can build for you',

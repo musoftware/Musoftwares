@@ -14,8 +14,8 @@ return [
     ],
     'custom' => [
         'title' => 'A custom project',
-        'text' => 'A system or website built around how your business works.',
-        'steps' => ['Tell us what you need, or start with the cost estimator.', 'You get a clear plan, timeline and price.', 'We build in stages and you try each stage.', 'We deliver, move your data and train your team.'],
+        'text' => 'A system or website built around how your business works. All of it remote.',
+        'steps' => ['Discuss your project with the AI; it asks everything we need to know.', 'Send us the discussion link and we read it.', 'You get a clear plan, timeline and price.', 'We build in stages while you try each one, and deliver and support online.'],
         'action' => 'Start your project',
     ],
 
