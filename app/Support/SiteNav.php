@@ -91,8 +91,8 @@ class SiteNav
         return [
             'brand' => self::BRAND,
             'tagline' => $isAr
-                ? 'شركة برمجة في السويس، مصر، بيديرها محمود أمين. بنعملك البرنامج أو الموقع أو التطبيق اللي شغلك محتاجه، خطوة بخطوة معاك.'
-                : 'A software company in Suez, Egypt, run by Mahmoud Amin. We build the program, website or app your business needs, step by step with you.',
+                ? 'شركة برمجة في السويس، مصر. محمود أمين مبرمجها — هو اللي بيبني وهو اللي بيكلم العملاء.'
+                : 'A software company in Suez, Egypt. Mahmoud Amin is the developer — he builds it and he talks to clients.',
             'columns' => array_map(fn (array $column) => [
                 'title' => $column[$lang],
                 'links' => array_map(fn (array $link) => [

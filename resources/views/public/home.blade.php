@@ -36,35 +36,35 @@
 <div class="w-full overflow-x-clip bg-white text-[#1d1d1f] antialiased">
 
     {{-- 1. Hero: founder photo + name first, then the offer --}}
-    <section class="px-4 sm:px-8 pt-14 sm:pt-20 pb-4 bg-white">
+    <section class="px-4 sm:px-8 pt-20 sm:pt-28 pb-4 bg-white">
         <div class="max-w-[640px] mx-auto text-center">
             {{-- Founder photo and identity --}}
-            <div class="mb-5 flex justify-center">
+            <div class="mb-6 flex justify-center">
                 <img src="{{ asset('images/mahmoud-photo.jpg') }}"
                      alt="{{ $t('محمود أمين', 'Mahmoud Amin') }}"
-                     width="96" height="96"
+                     width="120" height="120"
                      fetchpriority="high"
-                     class="w-24 h-24 rounded-full object-cover object-top border border-black/10 shadow-sm">
+                     class="w-[120px] h-[120px] rounded-full object-cover object-top border border-black/10 shadow-md">
             </div>
-            <p class="text-[17px] font-semibold text-[#1d1d1f]">{{ $t('محمود أمين', 'Mahmoud Amin') }}</p>
-            <p class="text-[14px] text-[#515154] mt-0.5 mb-7">{{ $t('مؤسس Musoftware — السويس، مصر', 'Founder of Musoftware — Suez, Egypt') }}</p>
+            <p class="text-[19px] font-semibold text-[#1d1d1f]">{{ $t('محمود أمين', 'Mahmoud Amin') }}</p>
+            <p class="text-[15px] text-[#515154] mt-1 mb-10">{{ $t('مبرمج ومؤسس Musoftware — السويس، مصر', 'Developer and founder of Musoftware — Suez, Egypt') }}</p>
 
             {{-- Offer --}}
-            <h1 class="text-[32px] sm:text-[44px] font-bold tracking-tight leading-[1.25]">
+            <h1 class="text-[32px] sm:text-[46px] font-bold tracking-tight leading-[1.2]">
                 {{ $t('بنعملك البرنامج أو الموقع أو التطبيق اللي شغلك محتاجه', 'We build the program, website or app your business needs') }}
             </h1>
-            <p class="mt-5 text-[18px] leading-[1.7] text-[#515154]">
+            <p class="mt-6 text-[18px] leading-[1.75] text-[#515154]">
                 {{ $t('قولنا شغلك بيعمل إيه، وإحنا نبنيه معاك خطوة بخطوة، بسعر تعرفه قبل ما نبدأ.', 'Tell us what your business does, and we build it with you step by step, at a price you know before we start.') }}
             </p>
 
             {{-- CTAs --}}
-            <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+            <div class="mt-10 flex flex-col sm:flex-row gap-3 justify-center">
                 <a href="/start-project" style="background-color: #0071e3; color: #ffffff;" class="{{ $primaryButton }}">{{ $t('ابدأ مشروعك', 'Start your project') }}</a>
                 <a href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" class="{{ $secondaryButton }}">{{ $t('كلمنا على واتساب', 'Message us on WhatsApp') }}</a>
             </div>
 
             @if (! empty($clientWork))
-                <p class="mt-6 text-[15px] text-[#515154]">
+                <p class="mt-8 text-[15px] text-[#515154]">
                     {{ $t('من شغلنا لعملاء:', 'From our client work:') }}
                     <a href="/portfolio/{{ $clientWork[0]['slug'] }}" class="font-semibold text-[#0071e3] hover:underline">{{ $isAr ? $clientWork[0]['title_ar'] : $clientWork[0]['title_en'] }}</a>
                 </p>
@@ -72,9 +72,9 @@
         </div>
 
         {{-- Trust bar --}}
-        <div class="max-w-[1180px] mx-auto mt-12 sm:mt-16 grid grid-cols-1 sm:grid-cols-4 border-t border-black/10">
+        <div class="max-w-[1180px] mx-auto mt-16 sm:mt-24 grid grid-cols-1 sm:grid-cols-4 border-t border-black/10">
             @foreach ($facts as [$factTitle, $factLine])
-                <div class="py-5 sm:px-5 sm:border-e last:border-e-0 border-black/10">
+                <div class="py-6 sm:px-5 sm:border-e last:border-e-0 border-black/10">
                     <p class="text-[17px] font-bold">{{ $factTitle }}</p>
                     <p class="mt-1 text-[14px] text-[#515154]">{{ $factLine }}</p>
                 </div>
@@ -149,7 +149,7 @@
     {{-- 5. Next step --}}
     <section id="cta-hire" class="px-4 sm:px-8 py-16 sm:py-20 bg-[#1d1d1f] text-center text-white">
         <div class="max-w-[700px] mx-auto">
-            <p class="text-[15px] text-white/55 mb-6">{{ $t('محمود أمين، مؤسس موسوفت من السويس، بيبني أنظمة من أكتر من 10 سنين — هو اللي بيكلمك وهو اللي بيبرمج.', 'Mahmoud Amin, Musoftware\'s founder from Suez, has built systems for over 10 years — he is the one who talks to you and programs.') }} <a href="/about/mahmoud-amin" class="underline hover:text-white/80">{{ $t('اقرا عنه', 'Read about him') }}</a></p>
+            <p class="text-[15px] text-white/55 mb-6">{{ $t('محمود أمين مبرمج موسوفت من السويس، بيبني أنظمة من أكتر من 10 سنين — هو اللي بيكلمك وهو اللي بيبرمج.', 'Mahmoud Amin, Musoftware\'s developer from Suez, has built systems for over 10 years — he is the one who talks to you and builds it.') }} <a href="/about/mahmoud-amin" class="underline hover:text-white/80">{{ $t('اقرا عنه', 'Read about him') }}</a></p>
             <h2 class="text-[28px] sm:text-[38px] font-bold tracking-tight leading-tight">{{ $t('جاهز تبدأ؟', 'Ready to start?') }}</h2>
             <p class="mt-3 text-[16px] text-white/70">{{ $t('احكيلنا عن شغلك، ونقولك هنعمله إزاي وبكام.', 'Tell us about your business, and we tell you how we would build it and what it costs.') }}</p>
             <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
