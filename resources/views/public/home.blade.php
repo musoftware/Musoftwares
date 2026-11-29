@@ -35,43 +35,43 @@
 @section('content')
 <div class="w-full overflow-x-clip bg-white text-[#1d1d1f] antialiased">
 
-    {{-- 1. Hero: what we do in one sentence, one main step, and a real program as the picture --}}
-    <section class="px-4 sm:px-8 pt-12 sm:pt-16 bg-white">
-        <div class="max-w-[1180px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div class="lg:col-span-6 text-start">
-                <p class="text-[14px] font-semibold text-[#0071e3] mb-4">{{ $t('موسوفت، شركة برمجة مصرية في السويس', 'Musoftware, an Egyptian software company in Suez') }}</p>
-                <h1 class="text-[34px] sm:text-[46px] lg:text-[52px] font-bold tracking-tight leading-[1.25]">
-                    {{ $t('بنعملك البرنامج أو الموقع أو التطبيق اللي شغلك محتاجه', 'We build the program, website or app your business needs') }}
-                </h1>
-                <p class="mt-5 text-[18px] sm:text-[20px] leading-[1.7] text-[#515154] max-w-[520px]">
-                    {{ $t('قولنا شغلك بيعمل إيه، وإحنا نبنيه معاك خطوة بخطوة، بسعر تعرفه قبل ما نبدأ.', 'Tell us what your business does, and we build it with you step by step, at a price you know before we start.') }}
-                </p>
-                <div class="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-3">
-                    <a href="/start-project" style="background-color: #0071e3; color: #ffffff;" class="{{ $primaryButton }}">{{ $t('ابدأ مشروعك', 'Start your project') }}</a>
-                    <a href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" class="{{ $secondaryButton }}">{{ $t('كلمنا على واتساب', 'Message us on WhatsApp') }}</a>
-                </div>
-                @if (! empty($clientWork))
-                    {{-- A real client project right under the main message, so the promise has proof next to it --}}
-                    <p class="mt-6 text-[15px] text-[#515154]">
-                        {{ $t('من شغلنا لعملاء:', 'From our client work:') }}
-                        <a href="/portfolio/{{ $clientWork[0]['slug'] }}" class="font-semibold text-[#0071e3] hover:underline">{{ $isAr ? $clientWork[0]['title_ar'] : $clientWork[0]['title_en'] }}</a>
-                    </p>
-                @endif
+    {{-- 1. Hero: founder photo + name first, then the offer --}}
+    <section class="px-4 sm:px-8 pt-14 sm:pt-20 pb-4 bg-white">
+        <div class="max-w-[640px] mx-auto text-center">
+            {{-- Founder photo and identity --}}
+            <div class="mb-5 flex justify-center">
+                <img src="{{ asset('images/mahmoud-photo.jpg') }}"
+                     alt="{{ $t('محمود أمين', 'Mahmoud Amin') }}"
+                     width="96" height="96"
+                     fetchpriority="high"
+                     class="w-24 h-24 rounded-full object-cover object-top border border-black/10 shadow-sm">
+            </div>
+            <p class="text-[17px] font-semibold text-[#1d1d1f]">{{ $t('محمود أمين', 'Mahmoud Amin') }}</p>
+            <p class="text-[14px] text-[#515154] mt-0.5 mb-7">{{ $t('مؤسس Musoftware — السويس، مصر', 'Founder of Musoftware — Suez, Egypt') }}</p>
+
+            {{-- Offer --}}
+            <h1 class="text-[32px] sm:text-[44px] font-bold tracking-tight leading-[1.25]">
+                {{ $t('بنعملك البرنامج أو الموقع أو التطبيق اللي شغلك محتاجه', 'We build the program, website or app your business needs') }}
+            </h1>
+            <p class="mt-5 text-[18px] leading-[1.7] text-[#515154]">
+                {{ $t('قولنا شغلك بيعمل إيه، وإحنا نبنيه معاك خطوة بخطوة، بسعر تعرفه قبل ما نبدأ.', 'Tell us what your business does, and we build it with you step by step, at a price you know before we start.') }}
+            </p>
+
+            {{-- CTAs --}}
+            <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+                <a href="/start-project" style="background-color: #0071e3; color: #ffffff;" class="{{ $primaryButton }}">{{ $t('ابدأ مشروعك', 'Start your project') }}</a>
+                <a href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" class="{{ $secondaryButton }}">{{ $t('كلمنا على واتساب', 'Message us on WhatsApp') }}</a>
             </div>
 
-            @if ($heroShot)
-                <div class="lg:col-span-6">
-                    <figure class="rounded-xl border border-black/10 bg-white shadow-xl overflow-hidden">
-                        <div class="flex items-center gap-1.5 px-4 h-8 bg-[#f5f5f7] border-b border-black/10" aria-hidden="true">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#d2d2d7]"></span><span class="w-2.5 h-2.5 rounded-full bg-[#d2d2d7]"></span><span class="w-2.5 h-2.5 rounded-full bg-[#d2d2d7]"></span>
-                        </div>
-                        <img src="{{ $heroShot['image'] }}" alt="{{ $heroShot['product']->localized('name') }}" fetchpriority="high" class="w-full aspect-[16/10] object-cover object-top bg-[#f5f5f7]">
-                    </figure>
-                    <p class="mt-3 text-[13px] text-[#86868b] text-center">{{ $t('من برامجنا', 'One of our programs') }}: {{ $heroShot['product']->localized('name') }}</p>
-                </div>
+            @if (! empty($clientWork))
+                <p class="mt-6 text-[15px] text-[#515154]">
+                    {{ $t('من شغلنا لعملاء:', 'From our client work:') }}
+                    <a href="/portfolio/{{ $clientWork[0]['slug'] }}" class="font-semibold text-[#0071e3] hover:underline">{{ $isAr ? $clientWork[0]['title_ar'] : $clientWork[0]['title_en'] }}</a>
+                </p>
             @endif
         </div>
 
+        {{-- Trust bar --}}
         <div class="max-w-[1180px] mx-auto mt-12 sm:mt-16 grid grid-cols-1 sm:grid-cols-4 border-t border-black/10">
             @foreach ($facts as [$factTitle, $factLine])
                 <div class="py-5 sm:px-5 sm:border-e last:border-e-0 border-black/10">
