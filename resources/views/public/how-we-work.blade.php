@@ -40,7 +40,7 @@
         <h1 class="mt-5 text-3xl sm:text-5xl font-bold tracking-tight leading-tight">{{ __('custom_systems.title') }}</h1>
         <p class="mt-5 text-base sm:text-lg text-[#1d1d1f]/60 leading-relaxed">{{ __('custom_systems.subtitle') }}</p>
         <div class="mt-8 flex flex-wrap justify-center gap-3">
-            <a href="/start-project{{ $q }}" class="inline-flex h-12 items-center rounded-full bg-[#0071e3] px-7 text-[15px] font-semibold text-white hover:bg-[#0077ed]">{{ __('custom_systems.start') }}</a>
+            <a href="/ai" class="inline-flex h-12 items-center rounded-full bg-[#0071e3] px-7 text-[15px] font-semibold text-white hover:bg-[#0077ed]">{{ __('custom_systems.start') }}</a>
             <a href="/estimator{{ $q }}" class="inline-flex h-12 items-center rounded-full bg-white border border-black/10 px-6 text-[15px] font-semibold hover:bg-[#f5f5f7]">{{ __('custom_systems.estimate') }}</a>
         </div>
     </section>
@@ -50,7 +50,7 @@
         <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-center">{{ __('how_we_work.paths_title') }}</h2>
         <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
             @foreach ([
-                ['title' => __('how_we_work.custom.title'), 'text' => __('how_we_work.custom.text'), 'steps' => array_map(fn ($s) => $s['title'].': '.$s['text'], __('custom_systems.steps')), 'href' => '/start-project'.$q, 'action' => __('how_we_work.custom.action'), 'icon' => 'ri-tools-line'],
+                ['title' => __('how_we_work.custom.title'), 'text' => __('how_we_work.custom.text'), 'steps' => array_map(fn ($s) => $s['title'].': '.$s['text'], __('custom_systems.steps')), 'href' => '/ai'.$q, 'action' => __('how_we_work.custom.action'), 'icon' => 'ri-tools-line'],
                 ['title' => __('how_we_work.ready.title'), 'text' => __('how_we_work.ready.text'), 'steps' => __('how_we_work.ready.steps'), 'href' => '/services'.$q.'#systems', 'action' => __('how_we_work.ready.action'), 'icon' => 'ri-shopping-bag-3-line'],
             ] as $path)
                 <div class="bg-white border border-black/5 rounded-[24px] p-6 sm:p-8 shadow-sm flex flex-col">
@@ -169,7 +169,7 @@
         <h2 class="text-2xl sm:text-4xl font-bold tracking-tight">{{ __('custom_systems.cta_title') }}</h2>
         <p class="mt-3 text-white/70">{{ __('custom_systems.cta_text') }}</p>
         <div class="mt-8 flex flex-wrap justify-center gap-3">
-            <a href="/start-project{{ $q }}" class="inline-flex h-12 items-center rounded-full bg-white px-7 text-[15px] font-semibold text-[#1d1d1f] hover:bg-[#f5f5f7]">{{ __('custom_systems.start') }}</a>
+            <a href="/ai" class="inline-flex h-12 items-center rounded-full bg-white px-7 text-[15px] font-semibold text-[#1d1d1f] hover:bg-[#f5f5f7]">{{ __('custom_systems.start') }}</a>
             <a href="{{ \App\Support\SiteNav::WHATSAPP_URL }}" target="_blank" rel="noopener noreferrer" class="inline-flex h-12 items-center gap-2 rounded-full border border-white/30 px-7 text-[15px] font-semibold text-white hover:bg-white/10">
                 <i class="ri-whatsapp-line" aria-hidden="true"></i>{{ __('custom_systems.whatsapp') }}
             </a>

@@ -60,7 +60,7 @@
         </div>
 
         <div class="text-center pt-4">
-            <a href="/start-project" class="px-8 py-3.5 bg-[#0071e3] hover:bg-[#0077ed] text-white font-semibold text-xs uppercase tracking-wider rounded-[980px] shadow-sm transition-all">
+            <a href="/ai" class="px-8 py-3.5 bg-[#0071e3] hover:bg-[#0077ed] text-white font-semibold text-xs uppercase tracking-wider rounded-[980px] shadow-sm transition-all">
                 {{ __('general.start_a_project') }} ➔
             </a>
         </div>

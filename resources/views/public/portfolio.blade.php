@@ -173,7 +173,7 @@
                     : 'From custom web and mobile apps to multi-agent WhatsApp automation and FinTech systems, get a finished program. Source code comes with websites and web systems.' }}
             </p>
             <div class="flex items-center justify-center gap-4 pt-2">
-                <a href="/start-project" class="apple-pill-btn apple-pill-primary text-[14px] px-6 py-2.5 shadow-sm">
+                <a href="/ai" class="apple-pill-btn apple-pill-primary text-[14px] px-6 py-2.5 shadow-sm">
                     {{ $locale === 'ar' ? 'بدء معالج المواصفات' : 'Start Project Wizard' }}
                 </a>
                 <a href="https://wa.me/201015218548" target="_blank" rel="noopener noreferrer" class="apple-pill-btn apple-pill-secondary text-[14px] px-6 py-2.5">

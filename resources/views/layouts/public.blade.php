@@ -238,7 +238,11 @@
         @include('layouts.site-footer')
     @endif
 
-    @include('layouts.cookie-banner')
+    {{-- Error pages render outside the "web" middleware group, so they have no session and no CSRF
+         token. Saving a choice there always fails, so the banner waits for a page that can save it. --}}
+    @if (session()->isStarted())
+        @include('layouts.cookie-banner')
+    @endif
 
     <!-- Apple Smooth Scroll Reveal Script -->
     <script>

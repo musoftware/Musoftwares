@@ -187,10 +187,10 @@ Route::get('/custom-solutions', [HomeController::class, 'customSolutions'])->nam
 Route::get('/compare/laravel-vs-nodejs', [HomeController::class, 'compare'])->name('compare.laravel-vs-nodejs');
 Route::get('/compare/{slug}', [HomeController::class, 'compare'])->name('compare.show');
 
-// System Architecture Wizard & Onboarding
-Route::get('/start-project', [HomeController::class, 'startProject'])->name('start-project');
-Route::get('/build', [HomeController::class, 'startProject'])->name('build');
-Route::get('/wizard', [HomeController::class, 'startProject'])->name('wizard');
+// Starting a project begins with the AI builder chat, which collects the details we need.
+Route::redirect('/start-project', '/ai', 301)->name('start-project');
+Route::redirect('/build', '/ai', 301)->name('build');
+Route::redirect('/wizard', '/ai', 301)->name('wizard');
 Route::get('/system-builder', [HomeController::class, 'startProject'])->name('system-builder');
 
 // Leadership Bio

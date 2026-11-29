@@ -149,8 +149,8 @@ class SiteNav
 
         return [
             'all_url' => '/services',
-            'labels' => self::LABELS[$lang] + ['contact_url' => '/start-project'],
-            'intro' => self::INTRO[$lang] + ['url' => '/start-project'],
+            'labels' => self::LABELS[$lang] + ['contact_url' => '/ai'],
+            'intro' => self::INTRO[$lang] + ['url' => '/ai'],
             'main' => array_map($shape, self::MAIN),
             'mega' => SiteMegaMenu::groups($lang),
             'stores' => SiteStores::cards($lang),

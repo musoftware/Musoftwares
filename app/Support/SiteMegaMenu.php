@@ -21,7 +21,7 @@ class SiteMegaMenu
     private const MAX_LINKS = 10;
 
     private const CUSTOM = ['key' => 'custom', 'ar' => 'برمجة على مقاس شغلك', 'en' => 'Software made for your business', 'links' => [
-        ['url' => '/start-project', 'ar' => 'ابدأ مشروعك خطوة بخطوة', 'en' => 'Start your project step by step'],
+        ['url' => '/ai', 'ar' => 'ابدأ مشروعك خطوة بخطوة', 'en' => 'Start your project step by step'],
         ['url' => '/estimator', 'ar' => 'احسب التكلفة', 'en' => 'Cost estimator'],
         ['url' => '/how-we-work', 'ar' => 'إزاي بنشتغل', 'en' => 'How we work'],
         ['url' => '/portfolio', 'ar' => 'أعمالنا', 'en' => 'Our work'],

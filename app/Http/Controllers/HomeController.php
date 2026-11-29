@@ -176,20 +176,6 @@ class HomeController extends Controller
         return view('public.bio', PageSeo::for('bio'));
     }
 
-    public function startProject()
-    {
-        return Inertia::render('Public/Wizard/SystemBuilder', [
-            'canLogin' => Route::has('login'),
-            'canRegister' => Route::has('register'),
-        ])->withViewData([
-            'meta' => [
-                ...PageSeo::for('start_project'),
-                'image' => asset('images/default-meta.png'),
-                'url' => url()->current(),
-            ],
-        ]);
-    }
-
     public function companyCareers()
     {
         return view('public.careers', PageSeo::for('careers'));

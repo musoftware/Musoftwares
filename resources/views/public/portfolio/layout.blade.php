@@ -66,7 +66,7 @@
                         </a>
                     @endif
 
-                    <a href="/start-project" class="apple-pill-btn apple-pill-secondary text-[13px] px-5 py-2 flex items-center">
+                    <a href="/ai" class="apple-pill-btn apple-pill-secondary text-[13px] px-5 py-2 flex items-center">
                         {{ $isAr ? 'عايز حاجة زي دي؟ ابدأ مشروعك' : 'Want one like this? Start your project' }}
                     </a>
 
@@ -170,7 +170,7 @@
             </div>
 
             <div class="flex flex-col sm:flex-row gap-3 shrink-0">
-                <a href="/start-project" class="apple-pill-btn apple-pill-primary text-[13px] px-6 py-2.5 text-center shadow-sm">
+                <a href="/ai" class="apple-pill-btn apple-pill-primary text-[13px] px-6 py-2.5 text-center shadow-sm">
                     {{ $isAr ? 'ابدأ مشروعك' : 'Start your project' }}
                 </a>
                 <a href="{{ \App\Support\SiteNav::whatsAppChatUrl() }}" target="_blank" rel="noopener noreferrer" class="apple-pill-btn apple-pill-secondary text-[13px] px-6 py-2.5 text-center">

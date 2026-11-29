@@ -5,61 +5,201 @@
     $t = fn (string $ar, string $en) => $isAr ? $ar : $en;
     $whatsapp = \App\Support\SiteNav::whatsAppChatUrl();
 
-    $primaryButton = 'inline-flex items-center justify-center px-7 py-3.5 rounded-lg text-[15px] font-semibold hover:bg-[#0077ed] transition-colors';
-    $secondaryButton = 'inline-flex items-center justify-center px-7 py-3.5 rounded-lg border border-black/15 text-[15px] font-semibold text-[#1d1d1f] hover:bg-[#f5f5f7] transition-colors';
+    $card = 'rounded-xl border border-black/[0.07] bg-white p-6';
+    $pill = 'inline-flex items-center rounded-full bg-[#eef5fe] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#0071e3]';
+    $primaryButton = 'inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-[15px] font-semibold hover:bg-[#0077ed] transition-colors';
+    $secondaryButton = 'inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg border border-black/[0.12] bg-white text-[15px] font-semibold text-[#1d1d1f] hover:bg-[#f5f5f7] transition-colors';
+    $sectionTitle = 'text-[30px] sm:text-[38px] font-bold tracking-tight text-center';
+    $sectionLead = 'mt-4 mx-auto max-w-[620px] text-center text-[16px] leading-[1.8] text-[#6e6e73]';
+
+    $icon = fn (string $path) => '<svg class="w-5 h-5 text-[#0071e3]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.$path.'</svg>';
+
+    $services = [
+        ['<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 15h3"/>', 'أنظمة إدارة الأعمال', 'Business systems', 'حسابات ومخازن وفواتير ومرتبات. كل حركة بتتسجل، والتقارير بتطلع صح.', 'Accounting, stock, invoicing and payroll. Every move is recorded and the reports add up.'],
+        ['<path d="M3 9h18M9 21V9"/><rect x="3" y="4" width="18" height="17" rx="2"/>', 'مواقع وتطبيقات ويب', 'Websites and web apps', 'مواقع شركات ومنصات شغالة، سريعة وظاهرة في جوجل وشغالة على الموبايل.', 'Company sites and working platforms: fast, visible in Google, and built for phones.'],
+        ['<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>', 'تطبيقات موبايل', 'Mobile apps', 'تطبيقات أندرويد وآيفون متوصلة بنظامك، بتشتغل حتى لو النت قطع.', 'Android and iPhone apps wired to your system, working even when the network drops.'],
+        ['<path d="M4 7h16M4 12h16M4 17h10"/><rect x="2" y="3" width="20" height="18" rx="2"/>', 'برامج كمبيوتر وكاشير', 'Desktop and POS software', 'برنامج كاشير وشاشة مخزن شغالين أوفلاين، ومتوصلين بالطابعة وقارئ الباركود.', 'POS and stock screens that run offline and talk to your printer and barcode scanner.'],
+        ['<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>', 'متاجر إلكترونية', 'Online stores', 'متجر بيستقبل أوردرات ودفع إلكتروني، ومربوط بالمخزن والشحن.', 'A store that takes orders and online payments, linked to stock and shipping.'],
+        ['<path d="M12 2v4M12 18v4M4.9 4.9l2.9 2.9M16.2 16.2l2.9 2.9M2 12h4M18 12h4M4.9 19.1l2.9-2.9M16.2 7.8l2.9-2.9"/>', 'ربط وأتمتة', 'Integrations and automation', 'واتساب ورسائل SMS وبوابات دفع وفواتير إلكترونية، متربطة بنظامك.', 'WhatsApp, SMS, payment gateways and e-invoicing, wired into your system.'],
+    ];
+
+    $steps = [
+        ['مجاني · ٣٠ دقيقة', 'Free · 30 min', 'ناقش فكرتك مع الـ AI', 'Discuss your idea with AI', 'تدخل على المساعد وتحكيله شغلك بيعمل إيه. هو بيسألك كل الأسئلة اللي محتاجها، وتبعتلي لينك المناقشة.', 'You tell the assistant what your business does. It asks every question we need, then you send me the link.'],
+        ['يومين لـ ٣', '2-3 days', 'العرض والخطة', 'Proposal and plan', 'بنراجع المناقشة سوا، وأبعتلك عرض سعر فيه الخطوات والمدة والتكلفة، من غير مفاجآت.', 'We review it together and I send a proposal with the steps, the timeline and the cost. No surprises.'],
+        ['مرحلة البناء', 'Build phase', 'بنبنيه وإنت شايف', 'We build it while you watch', 'بشتغل على دفعات، وكل أسبوع تشوف اللي خلص وتقول رأيك. مفيش صندوق مقفول.', 'I work in cycles. Every week you see what is done and give feedback. No black box.'],
+        ['التسليم + ٣٠ يوم', 'Launch + 30 days', 'التسليم والدعم', 'Delivery and support', 'بنصّبه ونجربه سوا، وبعدها ٣٠ يوم إصلاح أي مشكلة من غير فلوس زيادة.', 'We install and test it together, then 30 days of bug fixes at no extra cost.'],
+    ];
+
+    $facts = [
+        ['<path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>', '+10 سنين', '10+ years', 'في البرمجة', 'Building software'],
+        ['<path d="M20 6 9 17l-5-5"/>', '+25 مشروع', '25+ projects', 'سلّمتها لعملاء', 'Delivered to clients'],
+        ['<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/>', 'مفيش وسطاء', 'No middlemen', 'بتكلم المبرمج نفسه', 'You talk to the developer'],
+        ['<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/>', 'السويس، مصر', 'Suez, Egypt', 'وشغل عن بُعد', 'And remote work'],
+    ];
 @endphp
 
 @section('content')
-<div class="w-full overflow-x-clip bg-white text-[#1d1d1f] antialiased">
+<div class="w-full overflow-x-clip bg-[#fafafa] text-[#1d1d1f] antialiased">
 
-    {{-- Identity --}}
-    <section class="px-4 pt-24 sm:pt-32 pb-16 bg-white text-center">
-        <div class="max-w-[480px] mx-auto">
+    {{-- Who I am --}}
+    <section class="relative px-4 sm:px-8 pt-20 sm:pt-24 pb-20 bg-white">
+        <div class="relative max-w-[680px] mx-auto text-center">
             <img src="{{ asset('images/mahmoud-photo.jpg') }}"
                  alt="{{ $t('محمود أمين', 'Mahmoud Amin') }}"
-                 width="120" height="120"
+                 width="140" height="140"
                  fetchpriority="high"
-                 class="mx-auto w-[120px] h-[120px] rounded-full object-cover object-top border border-black/10 shadow-md">
-            <h1 class="mt-5 text-[22px] font-bold text-[#1d1d1f]">{{ $t('محمود أمين', 'Mahmoud Amin') }}</h1>
-            <p class="mt-1 text-[16px] text-[#515154]">{{ $t('مبرمج — السويس، مصر', 'Developer — Suez, Egypt') }}</p>
-            <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-                <a href="/ai" style="background-color: #0071e3; color: #ffffff;" class="{{ $primaryButton }}">{{ $t('ناقش مشروعك مع الـ AI', 'Discuss your project with AI') }}</a>
-                <a href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" class="{{ $secondaryButton }}">{{ $t('كلمني على واتساب', 'Message me on WhatsApp') }}</a>
+                 class="mx-auto w-[140px] h-[140px] rounded-full object-cover object-top border-4 border-white shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
+
+            <h1 class="mt-7 text-[36px] sm:text-[44px] font-bold tracking-tight">
+                {{ $t('محمود', 'Mahmoud') }} <span class="text-[#0071e3]">{{ $t('أمين', 'Amin') }}</span>
+            </h1>
+            <p class="mt-2 text-[18px] text-[#6e6e73]">{{ $t('مبرمج أنظمة ومواقع', 'Software and web developer') }}</p>
+
+            <p class="mt-6 text-[19px] sm:text-[21px] leading-[1.6] font-medium">
+                {{ $t('بعملك البرنامج اللي شغلك محتاجه، من غير ما تشغّل فريق كامل.', 'I build the software your business needs, without hiring a full team.') }}
+            </p>
+            <p class="mt-4 text-[16px] leading-[1.8] text-[#6e6e73]">
+                {{ $t('بشتغل مع أصحاب المحلات والشركات الصغيرة في مصر من أكتر من ١٠ سنين. تحكيلي شغلك بيعمل إيه، وأبنيلك النظام اللي يشيله.', 'I have worked with shop owners and small companies in Egypt for over 10 years. You tell me what your business does, I build the system that runs it.') }}
+            </p>
+
+            <div class="mt-9 flex flex-col sm:flex-row gap-3 justify-center">
+                <a href="/ai" style="background-color: #0071e3; color: #ffffff;" class="{{ $primaryButton }}">
+                    {!! $icon('<path d="M12 2v4M12 18v4M20 12h-4M8 12H4"/><circle cx="12" cy="12" r="4"/>') !!}
+                    {{ $t('ناقش مشروعك مع الـ AI', 'Discuss your project with AI') }}
+                </a>
+                <a href="#work" class="{{ $secondaryButton }}">{{ $t('شوف شغلي', 'See my work') }}</a>
             </div>
-            <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-6 text-[13px] text-[#86868b]">
-                <span class="flex items-center gap-2">
-                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#0071e3] text-white text-[11px] font-bold shrink-0">1</span>
-                    {{ $t('اتكلم مع الـ AI وجهّز تفاصيل مشروعك', 'Chat with AI and prepare your project details') }}
-                </span>
-                <span class="hidden sm:block text-[#d2d2d7]">→</span>
-                <span class="flex items-center gap-2">
-                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#1d1d1f] text-white text-[11px] font-bold shrink-0">2</span>
-                    {{ $t('إحنا نراجعها معاك ونبدأ', 'We review it with you and start') }}
-                </span>
-            </div>
+            <p class="mt-5 text-[13px] text-[#86868b]">{{ $t('بـرد خلال ٢٤ ساعة', 'I usually reply within 24 hours') }}</p>
         </div>
     </section>
 
-    {{-- Work --}}
+    {{-- What I build --}}
+    <section id="services" class="px-4 sm:px-8 py-20 sm:py-24 border-t border-black/[0.06]">
+        <div class="max-w-[1120px] mx-auto">
+            <h2 class="{{ $sectionTitle }}">{{ $t('اللي', 'What') }} <span class="text-[#0071e3]">{{ $t('بعمله', 'I build') }}</span></h2>
+            <p class="{{ $sectionLead }}">
+                {{ $t('كل حاجة بتشتغل على السيرفر والموبايل والكمبيوتر. بختار التقنية اللي تناسب شغلك، مش اللي تناسبني.', 'Everything that runs on a server, a phone or a desktop. I pick the technology that fits your business, not the one that suits me.') }}
+            </p>
+
+            <ul class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                @foreach ($services as [$iconPath, $titleAr, $titleEn, $descAr, $descEn])
+                    <li class="{{ $card }}">
+                        <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#eef5fe]">{!! $icon($iconPath) !!}</span>
+                        <h3 class="mt-4 text-[17px] font-bold">{{ $t($titleAr, $titleEn) }}</h3>
+                        <p class="mt-2 text-[14px] leading-[1.8] text-[#6e6e73]">{{ $t($descAr, $descEn) }}</p>
+                    </li>
+                @endforeach
+            </ul>
+
+            <p class="mt-10 text-center text-[15px] text-[#6e6e73]">
+                <span class="font-bold text-[#1d1d1f]">{{ $t('مفيش وسطاء.', 'No middlemen.') }}</span>
+                {{ $t('اللي بتكلمه هو اللي بيبرمج وبيسلّم وبيتابع بعد التسليم.', 'The person you talk to is the one who writes the code, delivers it and supports it.') }}
+            </p>
+        </div>
+    </section>
+
+    {{-- Work I shipped --}}
     @if (! empty($clientWork))
-        <section id="work" class="px-4 sm:px-8 pb-20 bg-white">
-            <div class="max-w-[1180px] mx-auto">
-                <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <section id="work" class="px-4 sm:px-8 py-20 sm:py-24 border-t border-black/[0.06]">
+            <div class="max-w-[1120px] mx-auto">
+                <h2 class="{{ $sectionTitle }}">{{ $t('شغل', 'Work') }} <span class="text-[#0071e3]">{{ $t('سلّمته', 'I shipped') }}</span></h2>
+                <p class="{{ $sectionLead }}">{{ $t('مشاريع حقيقية شغالة دلوقتي. اضغط على أي واحد تشوف تفاصيله.', 'Real projects running today. Click any one to see the details.') }}</p>
+
+                <ul class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     @foreach ($clientWork as $project)
-                        <li>
-                            <a href="/portfolio/{{ $project['slug'] }}" class="group block rounded-xl overflow-hidden border border-black/8 hover:shadow-lg transition-shadow">
+                        @php($projectMetrics = $isAr ? ($project['metrics_ar'] ?? []) : ($project['metrics'] ?? []))
+                        <li class="flex flex-col overflow-hidden rounded-xl border border-black/[0.07] bg-white">
+                            <a href="/portfolio/{{ $project['slug'] }}" class="group block">
                                 <img src="{{ $project['img'] }}" alt="{{ $isAr ? $project['title_ar'] : $project['title_en'] }}" loading="lazy" class="w-full aspect-[16/10] object-cover object-top bg-[#f5f5f7]">
-                                <p class="px-4 py-3 text-[15px] font-semibold group-hover:text-[#0071e3] transition-colors">{{ $isAr ? $project['title_ar'] : $project['title_en'] }}</p>
+                                <div class="p-5">
+                                    <h3 class="text-[16px] font-bold leading-snug group-hover:text-[#0071e3] transition-colors">{{ $isAr ? $project['title_ar'] : $project['title_en'] }}</h3>
+                                    @if (! empty($projectMetrics))
+                                        <p class="mt-2 text-[13px] font-semibold text-[#0071e3]">{{ collect($projectMetrics)->take(2)->implode(' · ') }}</p>
+                                    @endif
+                                    <p class="mt-2 text-[14px] leading-[1.75] text-[#6e6e73] line-clamp-3">{{ $isAr ? $project['desc_ar'] : $project['desc_en'] }}</p>
+                                </div>
                             </a>
+                            @if (! empty($project['live_url']))
+                                <p class="mt-auto px-5 pb-5">
+                                    <a href="{{ $project['live_url'] }}" target="_blank" rel="noopener noreferrer" class="text-[13px] font-semibold text-[#6e6e73] hover:text-[#0071e3] transition-colors">{{ $t('شوفه شغال', 'See it live') }} &#8599;</a>
+                                </p>
+                            @endif
                         </li>
                     @endforeach
                 </ul>
-                <p class="mt-8 text-center">
-                    <a href="{{ route('portfolio') }}" class="text-[14px] font-semibold text-[#0071e3] hover:underline">{{ $t('شوف كل أعمالي', 'See all my work') }}</a>
+
+                <p class="mt-10 text-center">
+                    <a href="{{ route('portfolio') }}" class="{{ $secondaryButton }}">{{ $t('شوف باقي الشغل', 'See more work') }}</a>
                 </p>
             </div>
         </section>
     @endif
+
+    {{-- How I work --}}
+    <section id="how" class="px-4 sm:px-8 py-20 sm:py-24 border-t border-black/[0.06]">
+        <div class="max-w-[760px] mx-auto">
+            <h2 class="{{ $sectionTitle }}">{{ $t('إزاي', 'How') }} <span class="text-[#0071e3]">{{ $t('بشتغل', 'I work') }}</span></h2>
+            <p class="{{ $sectionLead }}">{{ $t('من أول رسالة لحد ما البرنامج يشتغل عندك. كل خطوة تعرف هتاخد قد إيه.', 'From the first message until the software runs at your place. You know how long every step takes.') }}</p>
+
+            <ol class="mt-12 space-y-0">
+                @foreach ($steps as $i => [$tagAr, $tagEn, $titleAr, $titleEn, $descAr, $descEn])
+                    <li class="relative flex gap-5 pb-10 last:pb-0">
+                        @if (! $loop->last)
+                            <span class="absolute top-9 bottom-0 start-[17px] w-px bg-black/10" aria-hidden="true"></span>
+                        @endif
+                        <span class="relative z-10 shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#0071e3]/25 bg-[#eef5fe] text-[15px] font-bold text-[#0071e3]">{{ $i + 1 }}</span>
+                        <div class="pt-1">
+                            <span class="{{ $pill }}">{{ $t($tagAr, $tagEn) }}</span>
+                            <h3 class="mt-2.5 text-[18px] font-bold">{{ $t($titleAr, $titleEn) }}</h3>
+                            <p class="mt-1.5 text-[15px] leading-[1.8] text-[#6e6e73]">{{ $t($descAr, $descEn) }}</p>
+                        </div>
+                    </li>
+                @endforeach
+            </ol>
+
+            <p class="mt-4 text-center">
+                <a href="/how-we-work" class="text-[14px] font-semibold text-[#0071e3] hover:underline">{{ $t('الأسعار والدعم بالتفصيل', 'Prices and support in detail') }}</a>
+            </p>
+        </div>
+    </section>
+
+    {{-- Facts --}}
+    <section class="px-4 sm:px-8 pb-20 sm:pb-24">
+        <ul class="max-w-[1120px] mx-auto grid grid-cols-2 lg:grid-cols-4 gap-4">
+            @foreach ($facts as [$iconPath, $titleAr, $titleEn, $lineAr, $lineEn])
+                <li class="{{ $card }} text-center">
+                    <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#eef5fe]">{!! $icon($iconPath) !!}</span>
+                    <p class="mt-3 text-[17px] font-bold">{{ $t($titleAr, $titleEn) }}</p>
+                    <p class="mt-0.5 text-[13px] text-[#86868b]">{{ $t($lineAr, $lineEn) }}</p>
+                </li>
+            @endforeach
+        </ul>
+    </section>
+
+    {{-- Talk to me --}}
+    <section id="contact" class="px-4 sm:px-8 py-20 sm:py-24 bg-white border-t border-black/[0.06]">
+        <div class="max-w-[520px] mx-auto text-center">
+            <h2 class="{{ $sectionTitle }}">{{ $t('تعالى', 'Let us') }} <span class="text-[#0071e3]">{{ $t('نتكلم', 'talk') }}</span></h2>
+            <p class="{{ $sectionLead }}">{{ $t('عندك فكرة عايز تبنيها، أو نظام شغال وفيه مشكلة؟ ابدأ بالـ AI عشان تجهّز التفاصيل، أو كلمني على طول.', 'Got an idea to build, or a running system with a problem? Start with the AI to prepare the details, or message me directly.') }}</p>
+
+            <div class="mt-10 space-y-3">
+                <a href="/ai" style="background-color: #0071e3; color: #ffffff;" class="{{ $primaryButton }} w-full">
+                    {!! $icon('<path d="M12 2v4M12 18v4M20 12h-4M8 12H4"/><circle cx="12" cy="12" r="4"/>') !!}
+                    {{ $t('ابدأ بمناقشة الـ AI', 'Start with the AI chat') }}
+                </a>
+                <a href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" style="background-color: #25D366; color: #ffffff;" class="inline-flex w-full items-center justify-center gap-2 px-6 py-3 rounded-lg text-[15px] font-semibold hover:opacity-90 transition-opacity">
+                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654z"/></svg>
+                    {{ $t('كلمني على واتساب', 'Message me on WhatsApp') }}
+                </a>
+                <a href="mailto:admin@musoftwares.com" class="{{ $secondaryButton }} w-full">admin@musoftwares.com</a>
+            </div>
+
+            <p class="mt-8 text-[14px] text-[#6e6e73]">
+                {{ $t('عايز تعرف عني أكتر؟', 'Want to know more about me?') }}
+                <a href="/about/mahmoud-amin" class="font-semibold text-[#0071e3] hover:underline">{{ $t('اقرا صفحتي', 'Read my page') }}</a>
+            </p>
+        </div>
+    </section>
 
 </div>
 @endsection
