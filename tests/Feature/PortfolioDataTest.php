@@ -57,4 +57,13 @@ class PortfolioDataTest extends TestCase
         $pageWithoutMenu = preg_replace('~<header[ >].*?</header>~s', '', $response->getContent());
         $this->assertStringNotContainsString('invoice', $pageWithoutMenu);
     }
+
+    public function test_project_page_uses_project_image_for_social_sharing(): void
+    {
+        $response = $this->get('/portfolio/tablock')->assertOk();
+        $expected = url('/images/portfolio/tablock-1.webp');
+
+        $response->assertSee('<meta property="og:image" content="'.$expected.'">', false);
+        $response->assertSee('<meta name="twitter:image" content="'.$expected.'">', false);
+    }
 }

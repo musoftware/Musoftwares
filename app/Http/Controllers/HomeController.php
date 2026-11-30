@@ -81,12 +81,19 @@ class HomeController extends Controller
             ? "public.portfolio.{$slug}" 
             : 'public.portfolio.layout';
 
+        $image = ! empty($project['img'])
+            ? (Str::startsWith($project['img'], ['http://', 'https://'])
+                ? $project['img']
+                : url($project['img']))
+            : null;
+
         return view($viewName, [
             'project' => $project,
             'slug' => $slug,
             'locale' => $locale,
             'title' => $title,
             'description' => $description,
+            'image' => $image,
         ]);
     }
 
