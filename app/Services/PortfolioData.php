@@ -1723,6 +1723,39 @@ class PortfolioData
                     'الباسوردات متخزنة كهاش PBKDF2-SHA256. وفيه ملفات سياسات ويندوز جاهزة بتمنع أدوات المطور والتصفح الخفي وصفحة الإضافات، وتقدر تثبّت الإضافة غصب من متجر كروم.',
                 ],
             ],
+
+            'nano-banana-bulk' => [
+                'slug' => 'nano-banana-bulk',
+                'title_en' => 'Nano Banana Bulk: Make a Whole List of AI Images From a Text File',
+                'title_ar' => 'Nano Banana Bulk: اعمل قايمة صور بالذكاء الاصطناعي من ملف نصي',
+                'category' => 'Desktop Apps',
+                'category_ar' => 'برامج سطح المكتب والأتمتة',
+                'desc_en' => 'A Windows program for people who need many AI images and do not want to type them one by one. You write one prompt per line in a text file, start the program, and it makes an image for each line with the Google Nano Banana image models, saving each one as a numbered JPG file. You choose the model by name in a settings file: Nano Banana, Nano Banana Pro or Imagen. The requests go through a small PHP proxy on a server, so it also works from places where the Google image API is blocked.',
+                'desc_ar' => 'برنامج ويندوز للي محتاج صور كتير بالذكاء الاصطناعي ومش عايز يكتبها واحدة واحدة. بتكتب وصف كل صورة في سطر في ملف نصي، وتشغّل البرنامج، فيعمل صورة لكل سطر بموديلات Nano Banana من جوجل، وبيحفظ كل صورة كملف JPG مترقم. بتختار الموديل بالاسم من ملف الإعدادات: Nano Banana أو Nano Banana Pro أو Imagen. والطلبات بتعدي على بروكسي PHP صغير على سيرفر، فبيشتغل كمان من الأماكن اللي واجهة الصور بتاعة جوجل محجوبة فيها.',
+                'img' => '/images/portfolio/nano-banana-bulk-1.webp',
+                // pictures made by the program itself from its sample prompts
+                'gallery' => ['/images/portfolio/nano-banana-bulk-1.webp', '/images/portfolio/nano-banana-bulk-2.webp', '/images/portfolio/nano-banana-bulk-3.webp', '/images/portfolio/nano-banana-bulk-4.webp'],
+                'techs' => ['Python', 'Requests', 'Pillow', 'PHP proxy', 'Google Gemini image models', 'PyInstaller'],
+                'live_url' => null,
+                'metrics' => [
+                    'Input' => 'A text file, one prompt per line',
+                    'Models' => 'Nano Banana, Nano Banana Pro, Imagen',
+                    'Output' => 'Numbered JPG files in one folder',
+                    'Run again' => 'Skips the images already made',
+                ],
+                'highlights_en' => [
+                    'Reads the prompts file line by line and saves each picture as a numbered JPG named after its prompt, such as 001_A_cute_nano_banana_character.',
+                    'If you run it again, it skips every picture that already exists, so a stopped run continues where it left off.',
+                    'A settings file holds your own Google AI Studio key, the model name and the proxy address; the model names are turned into the right Google model for you.',
+                    'A small PHP file on your server forwards the calls to Google, and a short step by step guide explains how to get the API key. It ships as one exe file with a sample prompts file.',
+                ],
+                'highlights_ar' => [
+                    'بيقرا ملف الأوصاف سطر سطر وبيحفظ كل صورة كملف JPG مترقم على اسم وصفها، زي 001_A_cute_nano_banana_character.',
+                    'لو شغلته تاني، بيتخطى كل صورة موجودة، فلو التشغيل وقف بيكمل من حيث وقف.',
+                    'ملف إعدادات فيه مفتاح Google AI Studio بتاعك واسم الموديل وعنوان البروكسي؛ وأسماء الموديلات بتتحول لموديل جوجل الصح لوحدها.',
+                    'ملف PHP صغير على السيرفر بتاعك بيبعت الطلبات لجوجل، ودليل مختصر بالخطوات بيشرح إزاي تجيب مفتاح API. وبيجي كملف exe واحد معاه ملف أوصاف تجريبي.',
+                ],
+            ],
         ];
     }
 
