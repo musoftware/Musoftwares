@@ -2,30 +2,80 @@
 
 namespace App\Support;
 
-/** The structured data that says who owns the site. It is the same on every public page. */
+/**
+ * Site-wide structured data for Musoftware:
+ * Organization + ProfessionalService (LocalBusiness) serving Suez, Cairo, Egypt and the Arab region.
+ */
 class SiteSchema
 {
     public static function json(): string
     {
         $home = url('/');
+        $logo = asset('images/default-meta.png');
+
+        $areasServed = [
+            ['@type' => 'City', 'name' => 'Suez'],
+            ['@type' => 'City', 'name' => 'Cairo'],
+            ['@type' => 'City', 'name' => 'Giza'],
+            ['@type' => 'City', 'name' => 'Alexandria'],
+            ['@type' => 'Country', 'name' => 'Egypt'],
+            ['@type' => 'Country', 'name' => 'Saudi Arabia'],
+            ['@type' => 'Country', 'name' => 'United Arab Emirates'],
+            ['@type' => 'Country', 'name' => 'Kuwait'],
+            ['@type' => 'Country', 'name' => 'Qatar'],
+            ['@type' => 'Country', 'name' => 'Oman'],
+        ];
+
+        $offerCatalog = [
+            '@type' => 'OfferCatalog',
+            'name' => 'Software Development & Systems Engineering',
+            'itemListElement' => [
+                ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => 'Custom ERP, Accounting & Inventory Systems']],
+                ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => 'Web Applications & Multi-Tenant SaaS Platforms']],
+                ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => 'Android & iOS Mobile App Development (Flutter)']],
+                ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => 'Windows Desktop Software & Business Automation']],
+            ],
+        ];
 
         return json_encode([
             '@context' => 'https://schema.org',
             '@graph' => [
                 [
-                    '@type' => 'Organization',
+                    '@type' => ['Organization', 'ProfessionalService'],
                     '@id' => $home.'#organization',
                     'name' => 'Musoftware',
+                    'alternateName' => ['Musoftwares', 'موسوفت', 'موسوفت ويرز'],
                     'url' => $home,
+                    'logo' => $logo,
+                    'image' => $logo,
+                    'telephone' => '+201015218548',
+                    'priceRange' => '$$',
                     'founder' => ['@type' => 'Person', 'name' => 'Mahmoud Amin', 'url' => url('/about/mahmoud-amin')],
-                    'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Suez', 'addressCountry' => 'EG'],
-                    'contactPoint' => [['@type' => 'ContactPoint', 'contactType' => 'sales', 'telephone' => '+201015218548', 'availableLanguage' => ['ar', 'en']]],
-                    'sameAs' => ['https://github.com/musoftware', 'https://www.linkedin.com/in/musoftwareuno/'],
+                    'address' => [
+                        '@type' => 'PostalAddress',
+                        'addressLocality' => 'Suez',
+                        'addressRegion' => 'Suez Governorate',
+                        'addressCountry' => 'EG',
+                    ],
+                    'areaServed' => $areasServed,
+                    'hasOfferCatalog' => $offerCatalog,
+                    'contactPoint' => [[
+                        '@type' => 'ContactPoint',
+                        'contactType' => 'sales',
+                        'telephone' => '+201015218548',
+                        'availableLanguage' => ['ar', 'en'],
+                        'areaServed' => ['EG', 'SA', 'AE', 'KW', 'QA', 'OM'],
+                    ]],
+                    'sameAs' => [
+                        'https://github.com/musoftware',
+                        'https://www.linkedin.com/in/musoftwareuno/',
+                    ],
                 ],
                 [
                     '@type' => 'WebSite',
                     '@id' => $home.'#website',
                     'name' => 'Musoftware',
+                    'alternateName' => 'موسوفت',
                     'url' => $home,
                     'inLanguage' => ['ar', 'en'],
                     'publisher' => ['@id' => $home.'#organization'],

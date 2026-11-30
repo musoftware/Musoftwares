@@ -12,7 +12,38 @@
     $similarMessage = $isAr
         ? 'أهلًا، أنا شفت شغلكم في "'.$projectTitle.'" وعايز أتكلم معاكم عن مشروع شبهه.'
         : 'Hi, I saw your work on "'.$projectTitle.'" and would like to discuss a similar project.';
+    $projectUrl = url('/portfolio/'.($project['slug'] ?? $slug));
+    $projectImgUrl = ! empty($project['img']) ? url($project['img']) : asset('images/default-meta.png');
+    $portfolioSchema = json_encode([
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'SoftwareApplication',
+                'name' => $projectTitle,
+                'description' => $desc,
+                'url' => $projectUrl,
+                'image' => $projectImgUrl,
+                'applicationCategory' => $project['category'] ?? 'BusinessApplication',
+                'inLanguage' => $isAr ? 'ar' : 'en',
+                'creator' => ['@id' => url('/').'#organization'],
+            ],
+            [
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => $isAr ? 'الرئيسية' : 'Home', 'item' => url('/')],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => $isAr ? 'أعمالنا' : 'Portfolio', 'item' => url('/portfolio')],
+                    ['@type' => 'ListItem', 'position' => 3, 'name' => $projectTitle, 'item' => $projectUrl],
+                ],
+            ],
+        ],
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
 @endphp
+
+@push('head')
+    @if($portfolioSchema)
+        <script type="application/ld+json">{!! $portfolioSchema !!}</script>
+    @endif
+@endpush
 
 
 @section('content')
