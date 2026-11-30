@@ -1690,6 +1690,39 @@ class PortfolioData
                     'حساب تجريبي أو شبكة اختبار أو حساب حقيقي، مع زرار إيقاف طوارئ، وحدود للمخاطرة، وتنبيهات تليجرام، وويب هوك من تريدنج فيو.',
                 ],
             ],
+
+            'tablock' => [
+                'slug' => 'tablock',
+                'title_en' => 'TabLock: Chrome Extension That Locks Tabs Behind a Password',
+                'title_ar' => 'TabLock: إضافة كروم بتقفل التابات بباسورد',
+                'category' => 'Browser Extensions',
+                'category_ar' => 'إضافات المتصفح',
+                'desc_en' => 'A Chrome extension (Manifest V3) that lets an administrator lock open tabs behind a password. A locked tab keeps running in the background, while a lock screen inside the page asks for the password. The extension can also block new tabs, reopen locked tabs that get closed, and block the browser pages that could be used to turn it off. Two passwords split the roles: one for the admin panel, one for the people allowed to open locked tabs.',
+                'desc_ar' => 'إضافة كروم (Manifest V3) بتسمح للمسؤول يقفل التابات المفتوحة بباسورد. التاب المقفول بيفضل شغال في الخلفية، وشاشة قفل جوه الصفحة بتطلب الباسورد. والإضافة كمان بتقدر تمنع فتح تابات جديدة، وترجّع التاب المقفول لو اتقفل، وتمنع صفحات المتصفح اللي ممكن تتستخدم في إيقافها. باسوردين بيقسموا الأدوار: واحد للوحة الإدارة وواحد للناس المسموح لهم يفتحوا التابات المقفولة.',
+                'img' => '/images/portfolio/tablock-1.webp',
+                // screenshots taken from a local run with demo pages
+                'gallery' => ['/images/portfolio/tablock-1.webp', '/images/portfolio/tablock-2.webp', '/images/portfolio/tablock-3.webp', '/images/portfolio/tablock-4.webp'],
+                'techs' => ['JavaScript', 'Chrome Extension (Manifest V3)', 'Service Worker', 'Web Crypto (PBKDF2)', 'Shadow DOM'],
+                'live_url' => null,
+                'metrics' => [
+                    'Type' => 'Chrome extension for admins',
+                    'Passwords' => 'One for the admin, one to unlock tabs',
+                    'Locked tabs' => 'Keep running behind the lock screen',
+                    'Protection' => 'Blocks new tabs and browser settings pages',
+                ],
+                'highlights_en' => [
+                    'A full-page lock screen drawn inside a closed Shadow DOM, so the page underneath keeps running but cannot be clicked or typed into.',
+                    'Turn the switch on for each open tab, then turn Protection on and the chosen tabs lock right away. The panel also has Settings and an Activity log of unlocks, wrong passwords and blocked actions.',
+                    'After the right password a tab stays open for a set time, then locks again. Too many wrong passwords start a lockout, and a closed locked tab reopens at the same link.',
+                    'Passwords are stored as PBKDF2-SHA256 hashes. Ready-made Windows policy files block DevTools, Incognito and the extensions page, and can force-install the extension from the Chrome Web Store.',
+                ],
+                'highlights_ar' => [
+                    'شاشة قفل بتغطي الصفحة كلها مرسومة جوه Shadow DOM مقفول، فالصفحة اللي تحتها بتفضل شغالة لكن مفيش حاجة فيها تتدوس أو يتكتب فيها.',
+                    'تشغّل المفتاح قدام كل تاب مفتوح، وبعدين تشغّل الحماية فالتابات المختارة تتقفل على طول. واللوحة فيها الإعدادات وسجل نشاط للفتح والباسوردات الغلط والحاجات اللي اتمنعت.',
+                    'بعد الباسورد الصح التاب بيفضل مفتوح مدة محددة وبعدين يتقفل تاني. الباسورد الغلط كتير بيبدأ فترة حظر، والتاب المقفول اللي اتقفل بيرجع على نفس الرابط.',
+                    'الباسوردات متخزنة كهاش PBKDF2-SHA256. وفيه ملفات سياسات ويندوز جاهزة بتمنع أدوات المطور والتصفح الخفي وصفحة الإضافات، وتقدر تثبّت الإضافة غصب من متجر كروم.',
+                ],
+            ],
         ];
     }
 
@@ -1712,6 +1745,7 @@ class PortfolioData
             'Web Apps' => ['en' => 'Web Apps', 'ar' => 'تطبيقات ومواقع الويب'],
             'Mobile Apps' => ['en' => 'Mobile Apps', 'ar' => 'تطبيقات الموبايل'],
             'Desktop Apps' => ['en' => 'Desktop Apps', 'ar' => 'برامج سطح المكتب والأتمتة'],
+            'Browser Extensions' => ['en' => 'Browser Extensions', 'ar' => 'إضافات المتصفح'],
         ];
     }
 }
