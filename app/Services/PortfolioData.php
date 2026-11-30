@@ -2152,6 +2152,72 @@ class PortfolioData
                     'ملاحظات آمنة مشفرة في المتصفح بـ SimpleCrypto.js بكلمة سر منفصلة عشان البيانات المالية الخاصة تفضل محمية.',
                 ],
             ],
+
+            'affiliate-system' => [
+                'slug' => 'affiliate-system',
+                'title_en' => 'Affiliate & Dropshipping E-Commerce Platform',
+                'title_ar' => 'منصة تسويق بالعمولة وإدارة تجار ومسوّقين',
+                'category' => 'Web Apps',
+                'category_ar' => 'تطبيقات ومواقع الويب',
+                'desc_en' => 'An Arabic multi-role affiliate and dropshipping platform built with Laravel, Vue and MySQL. Vendors publish simple or variant products with SKU stock tracking, image galleries and downloadable ZIP marketing kits. Affiliates and their moderators browse approved products, place customer orders with governorate shipping fees, track delivery and return states, monitor pending and available commission balances, and submit withdrawal requests through saved payout methods.',
+                'desc_ar' => 'منصة عربية متعددة الأدوار للتسويق بالعمولة والـ Dropshipping مبنية بـ Laravel وVue وMySQL. التجار بيضيفوا منتجات بسيطة أو بمتغيرات ومخزون لكل SKU مع صور وملف ZIP لمواد التسويق. المسوّقين والمودريتورز التابعين ليهم بيتصفحوا المنتجات المعتمدة، ويسجلوا أوردرات العملاء مع شحن المحافظات، ويتابعوا التسليم والمرتجعات، ويراجعوا الرصيد المعلق والمتاح، ويقدموا طلبات سحب على وسائل الدفع المسجلة.',
+                'img' => '/images/portfolio/affiliate-system-1.webp',
+                // screenshots rendered from the application views with demo data
+                'gallery' => ['/images/portfolio/affiliate-system-1.webp', '/images/portfolio/affiliate-system-2.webp', '/images/portfolio/affiliate-system-3.webp'],
+                'techs' => ['Laravel', 'Vue.js', 'MySQL', 'Bootstrap', 'Firebase FCM'],
+                'live_url' => null,
+                'metrics' => [
+                    'Roles' => 'Admin, Vendor, Affiliate and Moderator portals',
+                    'Catalog' => 'Simple and variant products, SKU stock and ZIP media kits',
+                    'Orders' => 'Cart checkout, governorate shipping, comments and returns',
+                    'Payouts' => 'Pending and available balances with withdrawal requests',
+                ],
+                'highlights_en' => [
+                    'Four dedicated portals for admins, vendors, affiliates and sub-moderators with role-based permissions.',
+                    'Vendor product builder supporting variants, auto-generated SKUs, per-variant stock counts, product approval workflow and ZIP marketing downloads.',
+                    'Order lifecycle covering cart submission, governorate shipping rates, order comments, confirmation, delivery and return handling.',
+                    'Commission wallet tracking total, pending and available balances alongside payout method management, withdrawal requests and FCM push notifications.',
+                ],
+                'highlights_ar' => [
+                    'أربع لوحات مستقلة للإدارة والتجار والمسوّقين والمودريتورز بصلاحيات مخصصة لكل دور.',
+                    'إدارة منتجات للتجار بتدعم المتغيرات وتوليد الـ SKUs ومخزون كل متغير وموافقة الإدارة وتحميل ملفات ZIP التسويقية.',
+                    'دورة كاملة للأوردرات تشمل السلة، وأسعار شحن المحافظات، والتعليقات على الطلب، والتأكيد، والتسليم والمرتجعات.',
+                    'محفظة عمولات بتوضح إجمالي العمولات والرصيد المعلق والمتاح، مع إدارة وسائل الدفع وطلبات السحب وإشعارات Firebase.',
+                ],
+            ],
+
+            'gifwin' => [
+                'slug' => 'gifwin',
+                'title_en' => 'GifWin: GIF Creation Studio and Link Shortener',
+                'title_ar' => 'GifWin: استوديو إنشاء ومشاركة صور GIF وتقصير الروابط',
+                'category' => 'Web Apps',
+                'category_ar' => 'تطبيقات ومواقع الويب',
+                'desc_en' => 'A Laravel and FFmpeg web platform for creating, hosting and sharing animated GIFs and short links. Users can convert uploaded video clips into looping GIFs and MP4 previews via server-side FFmpeg, build GIFs from images or remote URLs, and publish each animation on a clean personal profile URL with OpenGraph social card metadata. Links can also act as timed short-link redirects showing the animated GIF card before forwarding visitors.',
+                'desc_ar' => 'منصة ويب مبنية بـ Laravel وFFmpeg لإنشاء واستضافة ومشاركة صور GIF المتحركة والروابط المختصرة. المستخدم يقدر يحوّل مقاطع الفيديو لصورة GIF ومعاينة MP4 على السيرفر بـ FFmpeg، أو يعمل GIF من صور أو رابط خارجي، وينشرها على رابط شخصي نظيف ببطاقة OpenGraph للسوشيال ميديا. وكمان يقدر يربط الـ GIF كرابط مختصر يعرض الصورة المتحركة قبل تحويل الزائر للرابط المستهدف.',
+                'img' => '/images/portfolio/gifwin-1.webp',
+                // screenshots rendered from the application views with demo data
+                'gallery' => ['/images/portfolio/gifwin-1.webp', '/images/portfolio/gifwin-2.webp', '/images/portfolio/gifwin-3.webp'],
+                'techs' => ['Laravel', 'Vue.js', 'FFmpeg', 'MySQL', 'Bootstrap'],
+                'live_url' => null,
+                'metrics' => [
+                    'Creators' => 'Video-to-GIF (FFmpeg), image upload and URL import',
+                    'Hosting' => 'Public /@username/slug pages with OpenGraph GIF tags',
+                    'Shortener' => 'Optional timed redirect links with animated GIF preview',
+                    'Management' => 'Personal GIF dashboard to edit metadata or delete items',
+                ],
+                'highlights_en' => [
+                    'Server-side video-to-GIF and MP4 conversion powered by Laravel FFmpeg, plus image-to-GIF and remote URL import tools.',
+                    'Clean public profile and item pages under /@username/slug with full OpenGraph social preview tags for messaging apps.',
+                    'Built-in link shortener mode that displays an animated GIF card for a chosen delay before forwarding the visitor.',
+                    'Personal dashboard for editing titles, descriptions, keywords and redirect URLs or deleting published GIFs.',
+                ],
+                'highlights_ar' => [
+                    'تحويل الفيديو إلى GIF وMP4 على السيرفر باستخدام Laravel FFmpeg، مع أدوات إنشاء من الصور أو استيراد من رابط.',
+                    'صفحات عامة منظمة بصيغة /@username/slug مع وسوم OpenGraph لعرض الصورة المتحركة بشكل واضح عند المشاركة.',
+                    'وضع تقصير الروابط اللي بيعرض بطاقة GIF متحركة لمدة محددة قبل تحويل الزائر تلقائيا للرابط المطلوب.',
+                    'لوحة إدارة شخصية لتعديل العناوين والوصف والكلمات المفتاحية ورابط التحويل أو حذف أي GIF.',
+                ],
+            ],
         ];
     }
 
