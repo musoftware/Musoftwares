@@ -80,7 +80,10 @@ class SiteSchema
                     ]],
                     'sameAs' => [
                         'https://github.com/musoftware',
+                        'https://www.facebook.com/mahmoudmu1992/',
+                        'https://www.instagram.com/mahmoudmu1992/'
                         'https://www.linkedin.com/in/musoftwareuno/',
+                        'https://www.softpedia.com/publisher/MUSoftware-91458.html',
                     ],
                 ],
                 [
