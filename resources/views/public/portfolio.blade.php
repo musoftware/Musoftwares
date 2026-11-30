@@ -30,8 +30,8 @@
         </h1>
         <p class="text-lg sm:text-xl text-[#86868b] max-w-2xl mx-auto apple-subhead">
             {{ $locale === 'ar' 
-                ? 'استعرض أكثر من 30 تطبيق ويب، تطبيق موبايل، ومحركاً برمجياً تم تصميمه وهندسته بالكامل بمعايير مؤسسية وأداء فائق السرعة.'
-                : 'Explore over 30 production platforms, mobile apps, desktop automation suites, and custom cloud systems shipped by Mahmoud Amin.' }}
+                ? 'أكتر من 65 مشروع حقيقي في تصميم المواقع والمتاجر الإلكترونية، أنظمة ERP والحسابات، تطبيقات الموبايل، وبرامج سطح المكتب.'
+                : 'Explore over 65 real projects: custom websites, online stores, ERP and accounting systems, mobile apps, and Windows desktop software.' }}
         </p>
     </div>
 
@@ -84,10 +84,13 @@
                     $projDesc = $proj['desc_' . $locale] ?? $proj['desc_en'];
                     $projCat = $proj['category'];
                     $projCatLocalized = $proj['category_' . $locale] ?? $proj['category'];
+                    $searchText = mb_strtolower($projTitle . ' ' . \Illuminate\Support\Str::limit($projDesc, 140, ''));
                 @endphp
 
                 <div 
-                    x-show="matches('{{ $projCat }}', {{ json_encode($projTitle) }}, {{ json_encode($projDesc) }})"
+                    data-cat="{{ $projCat }}"
+                    data-search="{{ $searchText }}"
+                    x-show="(activeTab === 'All' || $el.dataset.cat === activeTab) && (!searchQuery.trim() || $el.dataset.search.includes(searchQuery.toLowerCase().trim()))"
                     x-transition:enter="transition ease-out duration-200"
                     x-transition:enter-start="opacity-0 scale-95"
                     x-transition:enter-end="opacity-100 scale-100"
@@ -97,7 +100,7 @@
                         <!-- Thumbnail Image (Proportionally Scaled & Contained) -->
                         <div class="h-56 bg-[#fbfbfd] flex items-center justify-center p-3 overflow-hidden relative border-b border-black/[0.06]">
                             @if(!empty($proj['img']))
-                                <img src="{{ $proj['img'] }}" alt="{{ $projTitle }}" class="max-h-[190px] w-auto max-w-[95%] object-contain rounded-xl shadow-sm group-hover:scale-105 transition-transform duration-500">
+                                <img src="{{ $proj['img'] }}" alt="{{ $projTitle }}" loading="{{ $loop->index < 6 ? 'eager' : 'lazy' }}" decoding="async" class="max-h-[190px] w-auto max-w-[95%] object-contain rounded-xl shadow-sm group-hover:scale-105 transition-transform duration-500">
                             @else
                                 <div class="w-full h-full flex items-center justify-center bg-[#f5f5f7] text-[#86868b] text-xs">
                                     [PRODUCTION SYSTEM]
