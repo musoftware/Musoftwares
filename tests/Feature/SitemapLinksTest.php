@@ -32,8 +32,8 @@ class SitemapLinksTest extends TestCase
         $this->assertStringContainsString('<loc>'.url('/blog').'</loc>', $xml);
         $this->assertStringNotContainsString('<loc>'.url('/pricing').'</loc>', $xml);
 
-        // real client work and the start page are what a searching business owner should land on
-        $this->assertStringContainsString('<loc>'.url('/start-project').'</loc>', $xml);
+        // real client work is what a searching business owner should land on (no 301 redirect URLs in sitemap)
+        $this->assertStringNotContainsString('<loc>'.url('/start-project').'</loc>', $xml);
         $this->assertStringContainsString('<loc>'.url('/portfolio/acelbay').'</loc>', $xml);
         $this->assertStringContainsString('<loc>'.url('/portfolio/food-lab').'</loc>', $xml);
     }
@@ -77,5 +77,21 @@ class SitemapLinksTest extends TestCase
         $this->assertStringNotContainsString('<loc>'.url('/blog/arabic-one').'</loc>', $english);
         // the translation pair still points at each other across the two parts
         $this->assertStringContainsString(url('/blog/english-one'), $arabic);
+    }
+
+    public function test_non_core_language_articles_are_excluded_from_sitemap_and_noindexed(): void
+    {
+        \App\Models\BlogArticle::create([
+            'language' => 'ru', 'title' => 'Russian Auto Post', 'slug' => 'russian-auto-post', 'content' => '<p>x</p>', 'is_published' => true, 'published_at' => now()->subDay(),
+        ]);
+        \App\Models\BlogArticle::create([
+            'language' => 'en', 'title' => 'Real English Post', 'slug' => 'real-english-post', 'content' => '<p>x</p>', 'is_published' => true, 'published_at' => now()->subDay(),
+        ]);
+
+        $english = $this->get('/sitemaps/blog-en-1.xml')->assertOk()->getContent();
+        $this->assertStringContainsString(url('/blog/real-english-post'), $english);
+        $this->assertStringNotContainsString(url('/blog/russian-auto-post'), $english);
+
+        $this->get('/blog/russian-auto-post')->assertOk()->assertSee('<meta name="robots" content="noindex, nofollow">', false);
     }
 }

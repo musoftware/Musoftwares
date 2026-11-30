@@ -235,14 +235,20 @@ class HomeController extends Controller
             return response()->json($estimatorData, 200, ['Content-Type' => 'application/json; charset=utf-8'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         }
 
+        $isAr = app()->getLocale() === 'ar';
+
         return Inertia::render('Public/Estimator', array_merge($estimatorData, [
             'exchangeRate' => (float)$rate,
             'canLogin' => Route::has('login'),
             'canRegister' => Route::has('register'),
         ]))->withViewData([
             'meta' => [
-                'title' => 'Project Cost & Budget Estimator | Musoftware',
-                'description' => 'Calculate your website, mobile app, or desktop software development budget instantly with transparent Khamsat-aligned pricing.',
+                'title' => $isAr
+                    ? 'حاسبة تكلفة المشروع والبرمجة | موسوفت'
+                    : 'Project Cost & Budget Estimator | Musoftware',
+                'description' => $isAr
+                    ? 'احسب تكلفة تصميم موقعك أو تطبيق الموبايل أو برنامج سطح المكتب فورا بأسعار واضحة قبل البدء.'
+                    : 'Calculate your website, mobile app, or desktop software development budget instantly with transparent pricing.',
                 'image' => asset('images/default-meta.png'),
                 'url' => url()->current(),
             ],

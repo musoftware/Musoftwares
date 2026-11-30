@@ -126,6 +126,10 @@ use Modules\Marketplace\Http\Controllers\ServiceOrderController;
 use Modules\Marketplace\Http\Controllers\ServicePackageController;
 use Modules\Marketplace\Http\Controllers\ServiceReviewController;
 
+if (file_exists(base_path('Modules/Shop/Routes/subdomain.php'))) {
+    require base_path('Modules/Shop/Routes/subdomain.php');
+}
+
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/portfolio', [HomeController::class, 'portfolio'])->name('portfolio');
 // Projects that were listed twice now live under one address

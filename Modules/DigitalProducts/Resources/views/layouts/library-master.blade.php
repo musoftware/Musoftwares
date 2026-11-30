@@ -6,14 +6,19 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#ffffff">
 
-    <title>{{ $meta['title'] ?? 'المكتبة الرقمية | موسوفت Studio' }}</title>
-    <meta name="description" content="{{ $meta['description'] ?? 'تصفح وحمّل أفضل الكتب الرقمية، الأدلة الهندسية، وقوالب النظم الجاهزة للتطبيق.' }}">
-    <link rel="canonical" href="{{ $meta['url'] ?? url()->current() }}">
-
     @php
-        $currentUrl = url()->current();
+        $currentUrl = $meta['url'] ?? url()->current();
+        $canonicalUrl = \App\Support\LocaleUrl::canonical($currentUrl);
+        $languageAlternates = \App\Support\LocaleUrl::alternates($currentUrl);
         $locale = app()->getLocale();
     @endphp
+
+    <title>{{ $meta['title'] ?? 'المكتبة الرقمية | موسوفت Studio' }}</title>
+    <meta name="description" content="{{ $meta['description'] ?? 'تصفح وحمّل أفضل الكتب الرقمية، الأدلة الهندسية، وقوالب النظم الجاهزة للتطبيق.' }}">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    @foreach ($languageAlternates as $hreflang => $href)
+        <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $href }}" />
+    @endforeach
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="{{ $meta['type'] ?? 'website' }}">

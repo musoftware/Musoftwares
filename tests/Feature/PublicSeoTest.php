@@ -53,10 +53,10 @@ class PublicSeoTest extends TestCase
 
     public function test_react_pages_follow_the_same_language_rule(): void
     {
-        $html = $this->get('/start-project?lang=ar')->assertOk()->getContent();
+        $html = $this->get('/estimator?lang=ar')->assertOk()->getContent();
 
-        $this->assertStringContainsString('<link rel="canonical" href="'.url('/start-project').'?lang=ar">', $html);
-        $this->assertStringContainsString('hreflang="en" href="'.url('/start-project').'"', $html);
+        $this->assertStringContainsString('<link rel="canonical" href="'.url('/estimator').'?lang=ar">', $html);
+        $this->assertStringContainsString('hreflang="en" href="'.url('/estimator').'"', $html);
     }
 
     public function test_sitemap_english_alternate_is_the_plain_address(): void

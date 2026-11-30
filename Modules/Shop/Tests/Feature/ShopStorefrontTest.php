@@ -277,10 +277,13 @@ class ShopStorefrontTest extends TestCase
             ->assertDontSee($empty->slug, false);
     }
 
-    public function test_the_site_sitemap_points_to_the_store_sitemap_and_the_old_address_redirects(): void
+    public function test_the_store_sitemap_is_isolated_from_the_software_sitemap_and_serves_on_dokkana_subdomain(): void
     {
-        $this->get('/sitemap.xml')->assertOk()->assertSee(route('shop.sitemap'), false);
+        $this->get('/sitemap.xml')->assertOk()->assertDontSee(route('shop.sitemap'), false);
         $this->get('/sitemaps/store.xml')->assertRedirect('/store/sitemap.xml')->assertStatus(301);
+        $this->get('/store')->assertOk()->assertSee('content="noindex,follow"', false);
+        $this->get('http://dokkana.musoftwares.com/')->assertOk()->assertSee('content="'.\Modules\Shop\Services\ShopSeo::INDEXABLE.'"', false);
+        $this->get('http://dokkana.musoftwares.com/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
     }
 
     public function test_a_shared_product_has_full_social_details(): void

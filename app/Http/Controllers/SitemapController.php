@@ -34,7 +34,6 @@ class SitemapController extends Controller
         $parts = [
             ['name' => 'pages', 'lastmod' => now()->startOfDay()],
             ['name' => 'marketplace', 'lastmod' => $this->latest(MarketplaceService::class)],
-            ['url' => route('shop.sitemap'), 'lastmod' => $this->latest(ShopProduct::class)],
         ];
 
         foreach (self::BLOG_LANGUAGES as $language) {
@@ -82,7 +81,6 @@ class SitemapController extends Controller
             'legal.terms' => '0.5',
             'legal.cookies' => '0.5',
             'estimator' => '0.8',
-            'start-project' => '0.9',
             'blog.index' => '0.8',
             'library.index' => '0.8',
         ];
@@ -201,13 +199,14 @@ class SitemapController extends Controller
         })->all();
     }
 
-    /** Published articles; with a language, only that language (an article without one counts as English). */
+    /** Published articles; strictly ar or en so non-core auto-translated languages never pollute the sitemap. */
     private function publishedArticles(?string $language = null): Builder
     {
         return BlogArticle::published()
             ->whereNotNull('slug')->where('slug', '!=', '')
             ->when($language === 'ar', fn (Builder $q) => $q->where('language', 'ar'))
-            ->when($language === 'en', fn (Builder $q) => $q->where(fn (Builder $q) => $q->whereNull('language')->orWhere('language', '!=', 'ar')));
+            ->when($language === 'en', fn (Builder $q) => $q->where('language', 'en'))
+            ->when($language === null, fn (Builder $q) => $q->whereIn('language', self::BLOG_LANGUAGES));
     }
 
     private function latest(string $model): Carbon

@@ -15,6 +15,13 @@ class SetLocale
     /** Visitors in these countries always get this language. Only admins can still choose. */
     private const COUNTRY_LOCALES = ['EG' => 'ar'];
 
+    /** Bots must always see deterministic URL-based locales so canonical and hreflang stay reciprocal. */
+    private const BOT_USER_AGENTS = [
+        'googlebot', 'bingbot', 'duckduckbot', 'applebot', 'yandexbot', 'slurp',
+        'facebookexternalhit', 'twitterbot', 'whatsapp', 'linkedinbot',
+        'oai-searchbot', 'gptbot', 'perplexitybot', 'claudebot',
+    ];
+
     public function __construct(private readonly IpGeolocationService $geolocation) {}
 
     /**
@@ -22,12 +29,33 @@ class SetLocale
      */
     public function handle(Request $request, Closure $next)
     {
-        $countryLocale = $this->countryLocale($request);
+        $explicitLang = $request->query('lang');
+        $hasExplicitLang = is_string($explicitLang) && in_array($explicitLang, self::LOCALES, true);
+
+        $countryLocale = ($hasExplicitLang || $this->isBot($request))
+            ? null
+            : $this->countryLocale($request);
 
         $request->attributes->set('locale_locked', $countryLocale !== null);
         App::setLocale($countryLocale ?? $this->chosenLocale($request));
 
         return $next($request);
+    }
+
+    private function isBot(Request $request): bool
+    {
+        $ua = strtolower((string) $request->userAgent());
+        if ($ua === '') {
+            return false;
+        }
+
+        foreach (self::BOT_USER_AGENTS as $bot) {
+            if (str_contains($ua, $bot)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function countryLocale(Request $request): ?string

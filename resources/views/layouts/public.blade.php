@@ -29,6 +29,9 @@
 
     <title>{{ $title ?? ($locale === 'ar' ? 'موسوفت ويرز | تطوير البرمجيات والأنظمة السحابية والـ ERP' : 'Musoftwares | Enterprise Software, Cloud ERP & Custom Development') }}</title>
     <meta name="description" content="{{ $description ?? 'Custom web applications, mobile apps, and enterprise automation platforms engineered by Mahmoud Amin in Suez, Egypt.' }}">
+    @if(!empty($robots))
+    <meta name="robots" content="{{ $robots }}">
+    @endif
 
     <link rel="canonical" href="{{ $canonicalUrl }}">
     @foreach ($languageAlternates as $hreflang => $href)

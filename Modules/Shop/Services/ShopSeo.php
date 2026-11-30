@@ -22,11 +22,15 @@ class ShopSeo
 
     public function page(string $title, array $overrides = []): array
     {
+        $shopDomain = (string) config('shop.domain', 'dokkana.musoftwares.com');
+        $isDedicatedSubdomain = request()->getHost() === $shopDomain;
+        $defaultRobots = $isDedicatedSubdomain ? self::INDEXABLE : 'noindex,follow';
+
         return $overrides + [
             'title' => $title.' | '.config('shop.name'),
             'description' => config('shop.tagline'),
             'canonical' => url()->current(),
-            'robots' => self::INDEXABLE,
+            'robots' => $defaultRobots,
             'image' => null,
             'image_alt' => null,
             'image_meta' => [],

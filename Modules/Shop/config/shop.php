@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'domain' => env('SHOP_DOMAIN', 'dokkana.musoftwares.com'),
     'name' => env('SHOP_NAME', 'دكّانة'),
     'name_en' => env('SHOP_NAME_EN', 'Dokkana'),
     'tagline' => env('SHOP_TAGLINE', 'تسوق أونلاين وادفع عند الاستلام'),
