@@ -1756,6 +1756,171 @@ class PortfolioData
                     'ملف PHP صغير على السيرفر بتاعك بيبعت الطلبات لجوجل، ودليل مختصر بالخطوات بيشرح إزاي تجيب مفتاح API. وبيجي كملف exe واحد معاه ملف أوصاف تجريبي.',
                 ],
             ],
+
+            'learning-academy-platform' => [
+                'slug' => 'learning-academy-platform',
+                'title_en' => 'Learning Academy: Courses, Quizzes and Certificates',
+                'title_ar' => 'أكاديمية تعليم أونلاين: كورسات واختبارات وشهادات',
+                'category' => 'Web Apps',
+                'category_ar' => 'تطبيقات ومواقع الويب',
+                'desc_en' => 'An Arabic right-to-left online academy built with Ruby on Rails. Instructors build paid courses from sections, lessons and quizzes, students buy them with coupons, learn in a player that remembers where they stopped, and earn certificates that anyone can verify by code. The site also has free articles, a programming questions board, learning paths, support tickets and a full staff panel. This is a demo build with sample data and a placeholder brand.',
+                'desc_ar' => 'أكاديمية تعليم أونلاين عربية من اليمين لليسار مبنية بـ Ruby on Rails. المدرب بيبني كورسات مدفوعة من أقسام ودروس واختبارات، والطالب بيشتريها بكوبونات، ويتعلم في مشغّل بيفتكر وقفت فين، ويطلع شهادات أي حد يقدر يتحقق منها بالكود. والموقع فيه مقالات مجانية، وقسم أسئلة برمجة، ومسارات تعلم، وتذاكر دعم، ولوحة كاملة للإدارة. دي نسخة تجريبية ببيانات تجريبية وبراند مؤقت.',
+                'img' => '/images/portfolio/learning-academy-platform-1.webp',
+                // screenshots taken from a local run with demo content
+                'gallery' => ['/images/portfolio/learning-academy-platform-1.webp', '/images/portfolio/learning-academy-platform-2.webp', '/images/portfolio/learning-academy-platform-3.webp', '/images/portfolio/learning-academy-platform-4.webp'],
+                'techs' => ['Ruby on Rails', 'Hotwire (Turbo and Stimulus)', 'SQLite', 'Action Cable', 'Active Storage'],
+                'live_url' => null,
+                'metrics' => [
+                    'Roles' => 'Student, instructor, support, admin',
+                    'Learning' => 'Lessons, quizzes, progress, certificates',
+                    'Money' => 'Coupons, test payments, refunds, instructor share',
+                    'Language' => 'Arabic, right to left',
+                ],
+                'highlights_en' => [
+                    'A course builder for instructors: sections, lessons with video or text, resources and a multiple choice quiz for each section, then a review by staff before the course goes live.',
+                    'A learning player with a curriculum sidebar, completion ticks, resume at the last lesson, and questions and answers under each lesson.',
+                    'Checkout with percent or fixed coupons that can expire or have a use limit, a test payment gateway, printable receipts and refunds by staff.',
+                    'A certificate with its own code is issued when every lesson is done and every quiz is passed, with a public page and a verify form.',
+                ],
+                'highlights_ar' => [
+                    'منشئ كورسات للمدرب: أقسام ودروس بفيديو أو نص وملفات مرفقة واختبار اختيار من متعدد لكل قسم، وبعدين مراجعة من الإدارة قبل ما الكورس ينزل.',
+                    'مشغّل تعلم فيه قايمة المنهج على الجنب وعلامات الإكمال، ويكمل من آخر درس، وأسئلة وأجوبة تحت كل درس.',
+                    'الدفع بكوبونات نسبة أو مبلغ ثابت ممكن تنتهي أو يبقى ليها عدد استخدامات، وبوابة دفع تجريبية، وإيصالات للطباعة، واسترداد من الإدارة.',
+                    'شهادة بكود خاص بتتطلع لما كل الدروس تخلص وكل الاختبارات تنجح، وليها صفحة عامة ونموذج للتحقق.',
+                ],
+            ],
+
+            'remote-jobs-board' => [
+                'slug' => 'remote-jobs-board',
+                'title_en' => 'Remote Jobs Board: Postings, Applications and a Hiring Pipeline',
+                'title_ar' => 'منصة وظائف عن بعد: إعلانات وتقديم وخط توظيف',
+                'category' => 'Web Apps',
+                'category_ar' => 'تطبيقات ومواقع الويب',
+                'desc_en' => 'An Arabic right-to-left jobs board for remote work, built with Ruby on Rails. Companies post jobs and review applicants stage by stage, job seekers keep a profile and a CV and apply with answers to screening questions, and staff approve every job and company. It has job alerts, a talent directory, a live chat for each application, paid featured jobs and an admin panel. This is a demo build with sample data and a placeholder brand.',
+                'desc_ar' => 'منصة وظائف عن بعد عربية من اليمين لليسار مبنية بـ Ruby on Rails. الشركات بتنشر الوظايف وتراجع المتقدمين مرحلة بمرحلة، وطالب الوظيفة بيعمل بروفايل وسيرة ذاتية ويقدم بإجابات على أسئلة التصفية، والإدارة بتوافق على كل وظيفة وكل شركة. وفيها تنبيهات للوظايف، ودليل مواهب، وشات مباشر لكل طلب، ووظايف مميزة بالدفع، ولوحة إدارة. دي نسخة تجريبية ببيانات تجريبية وبراند مؤقت.',
+                'img' => '/images/portfolio/remote-jobs-board-1.webp',
+                // screenshots taken from a local run with demo content
+                'gallery' => ['/images/portfolio/remote-jobs-board-1.webp', '/images/portfolio/remote-jobs-board-2.webp', '/images/portfolio/remote-jobs-board-3.webp', '/images/portfolio/remote-jobs-board-4.webp'],
+                'techs' => ['Ruby on Rails', 'Hotwire (Turbo and Stimulus)', 'SQLite', 'Action Cable', 'Active Storage'],
+                'live_url' => null,
+                'metrics' => [
+                    'Roles' => 'Job seeker, employer, support, admin',
+                    'Hiring' => 'New, reviewed, shortlisted, interview, offered, hired',
+                    'Jobs' => 'Filters, alerts, saved jobs, featured plans',
+                    'Review' => 'Staff approve jobs and companies',
+                ],
+                'highlights_en' => [
+                    'A jobs board with filters for category, type, experience, location and salary, sorting, and featured jobs pinned on top.',
+                    'Employers get a dashboard with jobs by status, new applicants and views, a one-click move to the next stage, private notes and a chat with each applicant.',
+                    'Job seekers build a profile with a CV upload, experience and education, and apply with a cover letter and answers to screening questions.',
+                    'Saved searches alert people when a matching job is published, and every job and company is reviewed by staff before it appears.',
+                ],
+                'highlights_ar' => [
+                    'لوحة وظايف فيها فلاتر للتصنيف والنوع والخبرة والمكان والراتب، وترتيب، والوظايف المميزة بتتثبت فوق.',
+                    'صاحب العمل عنده لوحة بالوظايف حسب الحالة والمتقدمين الجداد والمشاهدات، ونقل بضغطة للمرحلة اللي بعدها، وملاحظات خاصة وشات مع كل متقدم.',
+                    'طالب الوظيفة بيعمل بروفايل برفع السيرة الذاتية والخبرات والتعليم، ويقدم بخطاب تقديم وإجابات على أسئلة التصفية.',
+                    'البحث المحفوظ بينبه الناس لما تتنشر وظيفة مطابقة، وكل وظيفة وشركة بتتراجع من الإدارة قبل ما تظهر.',
+                ],
+            ],
+
+            'discussion-community' => [
+                'slug' => 'discussion-community',
+                'title_en' => 'Discussion Community: Communities, Voting and Moderation',
+                'title_ar' => 'مجتمع نقاش: مجتمعات وتصويت وإشراف',
+                'category' => 'Web Apps',
+                'category_ar' => 'تطبيقات ومواقع الويب',
+                'desc_en' => 'An Arabic right-to-left discussion site built with Ruby on Rails, with communities, text and link posts, up and down votes, nested comments and karma. Each community has its own rules and moderators, and staff have an admin panel with reports and an audit log. Votes, the notification bell and new comments update live without reloading the page. This is a demo build with sample data and a placeholder brand.',
+                'desc_ar' => 'موقع نقاش عربي من اليمين لليسار مبني بـ Ruby on Rails، فيه مجتمعات ومنشورات نص ولينك وتصويت لفوق ولتحت وتعليقات متداخلة ونقاط سمعة. كل مجتمع ليه قواعده ومشرفينه، والإدارة عندها لوحة فيها البلاغات وسجل للإجراءات. والتصويت وجرس الإشعارات والتعليقات الجديدة بتتحدث لايف من غير ما الصفحة تتحمل تاني. دي نسخة تجريبية ببيانات تجريبية وبراند مؤقت.',
+                'img' => '/images/portfolio/discussion-community-1.webp',
+                // screenshots taken from a local run with demo content
+                'gallery' => ['/images/portfolio/discussion-community-1.webp', '/images/portfolio/discussion-community-2.webp', '/images/portfolio/discussion-community-3.webp', '/images/portfolio/discussion-community-4.webp'],
+                'techs' => ['Ruby on Rails', 'Hotwire (Turbo and Stimulus)', 'SQLite', 'Action Cable', 'Active Storage'],
+                'live_url' => null,
+                'metrics' => [
+                    'Feeds' => 'Hot, new and top, per community or all',
+                    'Voting' => 'Posts and comments, with karma',
+                    'Moderation' => 'Reports, bans, pinned posts, audit log',
+                    'Live updates' => 'Votes, comments and notifications',
+                ],
+                'highlights_en' => [
+                    'Home, all and following feeds sorted by hot, new or top, with a ranking that mixes votes and age.',
+                    'Nested comments up to eight levels deep that collapse, sorted by best or newest, with new comments showing live for everyone reading the thread.',
+                    'Members can create communities once they earn enough karma, then moderate them with a reports queue, bans, pinned posts and a moderation log.',
+                    'Anti-spam rules: rate limits, a hidden field on sign up, limits for brand-new accounts, and a confirmed email before posting.',
+                ],
+                'highlights_ar' => [
+                    'صفحات رئيسي والكل والمتابَعين مرتبة بالأكثر تفاعلا أو الأحدث أو الأعلى، بترتيب بيجمع بين التصويت وعمر المنشور.',
+                    'تعليقات متداخلة لحد ثمانية مستويات بتتطوي، مرتبة بالأفضل أو الأحدث، والتعليق الجديد بيظهر لايف لكل اللي بيقرا الموضوع.',
+                    'العضو يقدر يعمل مجتمع لما يكسب نقاط سمعة كفاية، وبعدين يشرف عليه بقايمة بلاغات وحظر وتثبيت منشورات وسجل للإشراف.',
+                    'قواعد ضد السبام: حد لعدد الطلبات، وحقل مخفي في التسجيل، وحدود للحسابات الجديدة، وإيميل مؤكد قبل النشر.',
+                ],
+            ],
+
+            'micro-services-marketplace' => [
+                'slug' => 'micro-services-marketplace',
+                'title_en' => 'Services Marketplace: Sell and Buy Small Digital Services',
+                'title_ar' => 'سوق خدمات مصغّرة: بيع وشراء خدمات رقمية',
+                'category' => 'Web Apps',
+                'category_ar' => 'تطبيقات ومواقع الويب',
+                'desc_en' => 'An Arabic right-to-left marketplace where sellers publish small services and buyers order them, built with Ruby on Rails. Each order has a chat, delivery with files, revisions and a review, and the money stays in an escrow wallet until the buyer is happy. It has categories with sub categories, a cart, seller levels, withdrawals, support tickets, a community board and a staff panel. This is a demo build with sample data and a placeholder brand.',
+                'desc_ar' => 'سوق عربي من اليمين لليسار البايع فيه ينشر خدمات صغيرة والمشتري يطلبها، مبني بـ Ruby on Rails. كل طلب ليه شات وتسليم بملفات وتعديلات وتقييم، والفلوس بتفضل في محفظة ضمان لحد ما المشتري يرضى. وفيه أقسام وأقسام فرعية، وسلة، ومستويات للبايعين، وسحب أرباح، وتذاكر دعم، وقسم مجتمع، ولوحة للإدارة. دي نسخة تجريبية ببيانات تجريبية وبراند مؤقت.',
+                'img' => '/images/portfolio/micro-services-marketplace-1.webp',
+                // screenshots taken from a local run with demo content
+                'gallery' => ['/images/portfolio/micro-services-marketplace-1.webp', '/images/portfolio/micro-services-marketplace-2.webp', '/images/portfolio/micro-services-marketplace-3.webp', '/images/portfolio/micro-services-marketplace-4.webp'],
+                'techs' => ['Ruby on Rails', 'Hotwire (Turbo and Stimulus)', 'SQLite', 'Action Cable', 'Active Storage'],
+                'live_url' => null,
+                'metrics' => [
+                    'Roles' => 'Buyer, seller, support, admin',
+                    'Orders' => 'Chat, delivery, revisions, review',
+                    'Money' => 'Escrow wallet and withdrawals',
+                    'Catalog' => 'Categories, filters, extras, cart',
+                ],
+                'highlights_en' => [
+                    'Twelve categories with sub categories, a listing with filters for keyword, delivery time, budget, rating and seller level, and a service page with a gallery, extras and a live total.',
+                    'Checkout from a cart. The buyer is charged from a wallet, and a short wallet tops up only the difference through a test payment gateway.',
+                    'Each order has a live chat with attachments, a delivery clock, up to three revisions, automatic completion if the buyer does not answer, and disputes handled by staff.',
+                    'The seller is paid when the order completes, minus the platform commission. Seller levels grow with sales and ratings, and the admin approves withdrawals.',
+                ],
+                'highlights_ar' => [
+                    'اتناشر قسم رئيسي بأقسام فرعية، وقايمة بفلاتر للكلمة ومدة التسليم والميزانية والتقييم ومستوى البايع، وصفحة خدمة فيها معرض صور وإضافات وإجمالي بيتحدث لايف.',
+                    'الدفع من السلة. المشتري بيتخصم من محفظته، ولو المحفظة ناقصة بيشحن الفرق بس عن طريق بوابة دفع تجريبية.',
+                    'كل طلب ليه شات لايف بمرفقات وعداد للتسليم ولحد ثلاث تعديلات، واكتمال تلقائي لو المشتري ما ردش، ونزاعات بتتحل من الإدارة.',
+                    'البايع بيتدفعله لما الطلب يكتمل بعد خصم عمولة المنصة. ومستويات البايعين بتكبر بالمبيعات والتقييم، والأدمن بيوافق على السحب.',
+                ],
+            ],
+
+            'freelance-projects-marketplace' => [
+                'slug' => 'freelance-projects-marketplace',
+                'title_en' => 'Freelance Marketplace: Projects, Bids and Escrow',
+                'title_ar' => 'منصة عمل حر: مشاريع وعروض وضمان للمبلغ',
+                'category' => 'Web Apps',
+                'category_ar' => 'تطبيقات ومواقع الويب',
+                'desc_en' => 'An Arabic right-to-left marketplace for freelance projects, built with Ruby on Rails. Clients post a project, freelancers send bids, the client hires one, and the payment is held in escrow until the work is delivered and accepted. It has a private workspace chat with files, ratings in both directions, a freelancer directory with portfolios, a wallet, withdrawals, support tickets and a staff panel with dispute handling. This is a demo build with sample data and a placeholder brand.',
+                'desc_ar' => 'منصة عربية من اليمين لليسار لمشاريع العمل الحر مبنية بـ Ruby on Rails. العميل بينشر مشروع، والمستقلين بيبعتوا عروض، والعميل بيوظف واحد، والمبلغ بيتحجز كضمان لحد ما الشغل يتسلم ويتقبل. وفيها مساحة شغل خاصة بشات وملفات، وتقييم من الطرفين، ودليل مستقلين بأعمالهم، ومحفظة وسحب، وتذاكر دعم، ولوحة إدارة بتحل النزاعات. دي نسخة تجريبية ببيانات تجريبية وبراند مؤقت.',
+                'img' => '/images/portfolio/freelance-projects-marketplace-1.webp',
+                // screenshots taken from a local run with demo content
+                'gallery' => ['/images/portfolio/freelance-projects-marketplace-1.webp', '/images/portfolio/freelance-projects-marketplace-2.webp', '/images/portfolio/freelance-projects-marketplace-3.webp', '/images/portfolio/freelance-projects-marketplace-4.webp'],
+                'techs' => ['Ruby on Rails', 'Hotwire (Turbo and Stimulus)', 'SQLite', 'Action Cable', 'Active Storage'],
+                'live_url' => null,
+                'metrics' => [
+                    'Roles' => 'Client, freelancer, support, admin',
+                    'Bids' => 'One bid for each freelancer per project',
+                    'Money' => 'Escrow wallet and withdrawals',
+                    'Disputes' => 'Frozen until staff decide',
+                ],
+                'highlights_en' => [
+                    'Clients post projects with skills, a budget range and a duration, and the list filters by keyword, category, skills, budget and duration.',
+                    'Freelancers send one bid per project with an amount, days and a proposal; only the client and staff see all the bids.',
+                    'Hiring holds the amount in escrow. The freelancer is paid after the client accepts the delivery, and changes can be requested up to three times.',
+                    'Both sides rate each other on professionalism, communication, quality and deadline, and the freelancer directory shows profiles, portfolios and ratings.',
+                ],
+                'highlights_ar' => [
+                    'العميل بينشر مشروع بالمهارات ونطاق ميزانية ومدة، والقايمة بتتفلتر بالكلمة والقسم والمهارات والميزانية والمدة.',
+                    'المستقل بيبعت عرض واحد لكل مشروع بمبلغ وأيام وعرض كتابي؛ والعميل والإدارة بس هما اللي بيشوفوا كل العروض.',
+                    'التوظيف بيحجز المبلغ كضمان. والمستقل بيتدفعله بعد ما العميل يقبل التسليم، وممكن يطلب تعديلات لحد ثلاث مرات.',
+                    'الطرفين بيقيّموا بعض في الاحترافية والتواصل والجودة والالتزام بالموعد، ودليل المستقلين بيعرض الملفات والأعمال والتقييمات.',
+                ],
+            ],
         ];
     }
 
