@@ -1921,6 +1921,39 @@ class PortfolioData
                     'الطرفين بيقيّموا بعض في الاحترافية والتواصل والجودة والالتزام بالموعد، ودليل المستقلين بيعرض الملفات والأعمال والتقييمات.',
                 ],
             ],
+
+            'steeltrackpro' => [
+                'slug' => 'steeltrackpro',
+                'title_en' => 'SteelTrackPro: Steel Trading and Warehouse Management System',
+                'title_ar' => 'SteelTrackPro: نظام إدارة تجارة ومخازن الحديد',
+                'category' => 'Web Apps',
+                'category_ar' => 'تطبيقات ومواقع الويب',
+                'desc_en' => 'An Arabic system for companies that trade in steel and building materials, built with Laravel. It covers a point of sale, sales and purchase invoices, returns, delivery orders, many warehouses and branches, a ledger of iron reserved for each customer, customer and supplier accounts, cash and bank accounts, and many reports. Items carry size, length, diameter and weight, so the system works out the weight and the total for every invoice. Prices come from pricing policies and from price lists for each customer.',
+                'desc_ar' => 'نظام عربي للشركات اللي بتتاجر في الحديد ومواد البناء، مبني بـ Laravel. بيغطي نقطة بيع، وفواتير مبيعات ومشتريات، ومرتجعات، وأوامر تسليم، ومخازن وفروع كتير، ودفتر لحديد محجوز لكل عميل، وحسابات العملاء والموردين، وحسابات الخزينة والبنوك، وتقارير كتير. الصنف ليه المقاس والطول والقطر والوزن، فالنظام بيحسب الوزن والإجمالي لكل فاتورة. والأسعار بتيجي من سياسات تسعير ومن قوايم أسعار لكل عميل.',
+                'img' => '/images/portfolio/steeltrackpro-1.webp',
+                // screenshots taken from a local run with demo data
+                'gallery' => ['/images/portfolio/steeltrackpro-1.webp', '/images/portfolio/steeltrackpro-2.webp', '/images/portfolio/steeltrackpro-3.webp', '/images/portfolio/steeltrackpro-4.webp', '/images/portfolio/steeltrackpro-5.webp', '/images/portfolio/steeltrackpro-6.webp', '/images/portfolio/steeltrackpro-7.webp'],
+                'techs' => ['Laravel', 'PHP', 'Tailwind CSS', 'Vite'],
+                'live_url' => null,
+                'metrics' => [
+                    'Modules' => 'Sales, purchases, stock, finance, reports',
+                    'Stock' => 'Many warehouses and branches',
+                    'Steel' => 'Weight, size and length, plus iron reserved for customers',
+                    'Roles' => 'Six roles with permissions for each user',
+                ],
+                'highlights_en' => [
+                    'A point of sale that sells by barcode or item code and shows the stock of the chosen warehouse as you sell, while the system works out the weight and the total.',
+                    'Sales and purchase invoices with discounts, taxes and shipping, cash, credit and partial payments, returns, delivery orders and receipt notes, printed on A4 or on thermal paper.',
+                    'Stock in many warehouses and branches with counts, adjustments, tracked transfers and low stock alerts, plus a ledger of iron reserved for each customer that is drawn down in batches.',
+                    'Customer and supplier statements, cash and bank accounts, receipt and payment vouchers, a profit and loss report that uses the cost at the time of sale, and many reports for sales, stock, tax and balances.',
+                ],
+                'highlights_ar' => [
+                    'نقطة بيع بتبيع بالباركود أو كود الصنف وبتعرض مخزون المخزن المختار وانت بتبيع، والنظام بيحسب الوزن والإجمالي.',
+                    'فواتير مبيعات ومشتريات بخصومات وضرايب وشحن، ودفع نقدي وآجل وجزئي، ومرتجعات، وأوامر تسليم، وإذون استلام، وطباعة A4 أو على ورق حراري.',
+                    'مخزون في مخازن وفروع كتير بجرد وتسويات وتحويلات متتبعة وتنبيهات للمخزون المنخفض، ومعاها دفتر للحديد المحجوز لكل عميل بيتسحب منه على دفعات.',
+                    'كشف حساب للعملاء والموردين، وحسابات الخزينة والبنوك، وسندات القبض والصرف، وتقرير أرباح وخسائر بتكلفة وقت البيع، وتقارير كتير للمبيعات والمخزون والضرايب والأرصدة.',
+                ],
+            ],
         ];
     }
 
