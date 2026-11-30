@@ -31,9 +31,10 @@ class DueReminder
         $invoices = $open->limit(self::LISTED)->get();
         // invoices are paid oldest first, so one link is enough
         $link = $invoices->isEmpty() ? route('billing.invoices.index') : $payLink($invoices->first());
+        $appLink = route('download-app');
         $due = $owed['due_client'];
 
-        $messages = collect(['ar', 'en'])->mapWithKeys(function (string $locale) use ($client, $invoices, $count, $due, $link) {
+        $messages = collect(['ar', 'en'])->mapWithKeys(function (string $locale) use ($client, $invoices, $count, $due, $link, $appLink) {
             $lines = $invoices->map(fn (Invoice $invoice) => __('mobile_app.reminder.invoice', [
                 'number' => $invoice->id,
                 'title' => $invoice->items->first()?->item_title ?? '',
@@ -52,6 +53,8 @@ class DueReminder
                 $due === null ? null : __('mobile_app.reminder.due', ['amount' => $this->amount($due, $client->currency_id)], $locale),
                 '',
                 __('mobile_app.reminder.pay', ['url' => $link], $locale),
+                '',
+                __('mobile_app.reminder.app', ['url' => $appLink], $locale),
                 '',
                 __('mobile_app.reminder.thanks', ['brand' => SiteNav::BRAND], $locale),
             ], fn (?string $line) => $line !== null))];

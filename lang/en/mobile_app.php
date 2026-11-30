@@ -60,6 +60,7 @@ Start here:
         'balance' => 'Your balance (already taken off): :amount',
         'due' => 'Amount to pay: :amount',
         'pay' => 'You can pay here: :url',
+        'app' => 'You can also download our mobile app to follow and pay your invoices easily: :url',
         'thanks' => 'Thank you, :brand',
     ],
     'connect' => [
