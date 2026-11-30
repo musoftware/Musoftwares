@@ -2119,6 +2119,39 @@ class PortfolioData
                     'بحث موحد في الفيديوهات والسلاسل، وتصفية حسب التصنيف والسنة والتقييم، وأوامر Artisan قابلة للاستكمال لمزامنة بيانات الكتالوج.',
                 ],
             ],
+
+            'money-management' => [
+                'slug' => 'money-management',
+                'title_en' => 'Money Management: Personal Balances, Debts and Encrypted Notes',
+                'title_ar' => 'Money Management: إدارة الحسابات والأرصدة والديون والملاحظات المشفرة',
+                'category' => 'Web Apps',
+                'category_ar' => 'تطبيقات ومواقع الويب',
+                'desc_en' => 'A web application built with PHP, CodeIgniter, MySQL and Bootstrap for tracking personal and business balances with people. You add contacts, record every credit or debit with notes and timestamps, flag loans as returnable and mark them returned, unreturnable or undone. It also includes automatic split relations between two people based on a chosen share, plus client-side encrypted secure notes protected by a separate vault password using SimpleCrypto.js.',
+                'desc_ar' => 'تطبيق ويب مبني بـ PHP وCodeIgniter وMySQL وBootstrap لمتابعة الحسابات والديون الشخصية ومع الشركاء. بتضيف الأشخاص، وتسجل كل مبلغ رايح أو جاي بالوصف والتاريخ، وتحدد المبالغ القابلة للرد عشان تعلم عليها إنها اتردت أو غير قابلة للرد أو تتراجع عنها. وفيه كمان قواعد ربط تلقائي بين شخصين لتوزيع نسبة من أي معاملة، ومعاه ملاحظات آمنة مشفرة من جهة المتصفح بكلمة سر منفصلة باستخدام SimpleCrypto.js.',
+                'img' => '/images/portfolio/money-management-1.webp',
+                // screenshots rendered from the application views with demo data
+                'gallery' => ['/images/portfolio/money-management-1.webp', '/images/portfolio/money-management-2.webp', '/images/portfolio/money-management-3.webp'],
+                'techs' => ['PHP', 'CodeIgniter', 'MySQL', 'Bootstrap', 'SimpleCrypto.js'],
+                'live_url' => null,
+                'metrics' => [
+                    'Ledger' => 'Per-person running balances with full credit and debit log',
+                    'Loans' => 'Returnable flags with returned, unreturnable and undo actions',
+                    'Relations' => 'Automatic two-person balance split rules by share',
+                    'Privacy' => 'Browser-encrypted secure notes with separate vault password',
+                ],
+                'highlights_en' => [
+                    'People directory showing each contact\'s running net balance with quick actions to add transactions, inspect logs, edit or remove.',
+                    'Full balance log with timestamps, descriptions, credit/debit direction indicators and returnable loan controls (Returned, Unreturnable and Undo).',
+                    'Balance relations engine linking two contacts so a credit or debit on the first person automatically records a proportional share on the second.',
+                    'Client-side encrypted secure notes vault using SimpleCrypto.js so private financial notes are decrypted only in the browser.',
+                ],
+                'highlights_ar' => [
+                    'قائمة أشخاص بتعرض صافي الرصيد لكل شخص مع أزرار سريعة لإضافة معاملة أو فتح السجل أو التعديل والحذف.',
+                    'سجل معاملات كامل بالتاريخ والوقت والوصف واتجاه المبلغ (دائن أو مدين) مع أزرار متابعة الديون (اترد، غير قابل للرد، وتراجع).',
+                    'نظام علاقات بين شخصين يربط المعاملات بحيث لو اتسجل مبلغ للشخص الأول يتسجل جزء منه تلقائيا للشخص التاني.',
+                    'ملاحظات آمنة مشفرة في المتصفح بـ SimpleCrypto.js بكلمة سر منفصلة عشان البيانات المالية الخاصة تفضل محمية.',
+                ],
+            ],
         ];
     }
 
