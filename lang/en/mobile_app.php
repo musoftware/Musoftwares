@@ -50,6 +50,13 @@ Tell your idea to the Musoftware AI engineer. It asks about the details, gives y
 
 Start here:
 :url',
+        'message_app' => 'I use the Musoftwares app to follow my projects, pay invoices, and talk to the AI engineer straight from my phone.
+
+Sign up with my link:
+:url
+
+Download the app here:
+:app_url',
     ],
     // the payment reminder an admin sends a client
     'reminder' => [

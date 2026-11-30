@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\BalanceService;
 use App\Services\ReferralService;
+use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Writer\PngWriter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -24,12 +26,21 @@ class ReferralApiController extends Controller
 
         $percent = round(($user->getAffiliateCommissionPercentage() - 1) * 100).'%';
         $aiShare = round((float) config('builder.referral.share') * 100).'%';
+        $appUrl = route('download-app');
 
         return response()->json([
             'links' => [
                 $this->link('site', 'your_link', $link, 'message_site', __('client_rewards.referrals.commission', ['percent' => $percent])),
                 $this->link('ai', 'ai_link', $link.'/ai', 'message_ai', __('client_rewards.referrals.ai_commission', ['percent' => $aiShare])),
             ],
+            'app_share' => [
+                'url' => $link,
+                'download_url' => $appUrl,
+                'messages' => collect(['ar', 'en'])
+                    ->mapWithKeys(fn (string $locale) => [$locale => __('mobile_app.invite.message_app', ['url' => $link, 'app_url' => $appUrl], $locale)])
+                    ->all(),
+            ],
+            'qr_png_base64' => $this->qrBase64($link),
             'views' => (int) $referral->views,
             // withdrawing, the short name and the full list stay on the website
             'withdraw_url' => route('financial.withdrawals'),
@@ -81,5 +92,16 @@ class ReferralApiController extends Controller
     private function money(User $user, float $amount): string
     {
         return FinanceHelper::instance()->format_money($amount, $user->currency_id ?: 1);
+    }
+
+    private function qrBase64(string $url): ?string
+    {
+        try {
+            $png = (new PngWriter())->write(QrCode::create($url)->setSize(320)->setMargin(12))->getString();
+
+            return base64_encode($png);
+        } catch (\Throwable) {
+            return null;
+        }
     }
 }
