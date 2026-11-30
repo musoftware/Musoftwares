@@ -41,10 +41,11 @@ class SiteSchema
             '@context' => 'https://schema.org',
             '@graph' => [
                 [
-                    '@type' => ['Organization', 'ProfessionalService'],
+                    '@type' => ['Organization', 'OnlineBusiness'],
                     '@id' => $home.'#organization',
                     'name' => 'Musoftware',
                     'alternateName' => ['Musoftwares', 'موسوفت', 'موسوفت ويرز'],
+                    'description' => 'Online software engineering studio in Egypt building custom websites, online stores, ERP & accounting systems, mobile apps, and Windows desktop software for clients across Suez, Cairo, Egypt, Saudi Arabia, UAE, and the Arab world.',
                     'url' => $home,
                     'logo' => $logo,
                     'image' => $logo,
@@ -58,6 +59,17 @@ class SiteSchema
                         'addressCountry' => 'EG',
                     ],
                     'areaServed' => $areasServed,
+                    'knowsAbout' => [
+                        'تصميم مواقع إلكترونية',
+                        'تصميم متاجر إلكترونية',
+                        'تطوير تطبيقات موبايل',
+                        'أنظمة ERP وحسابات ومخازن',
+                        'برامج سطح مكتب ويندوز',
+                        'Custom Web Application Development',
+                        'Laravel',
+                        'React',
+                        'Flutter',
+                    ],
                     'hasOfferCatalog' => $offerCatalog,
                     'contactPoint' => [[
                         '@type' => 'ContactPoint',

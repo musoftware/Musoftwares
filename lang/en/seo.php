@@ -5,8 +5,8 @@ return [
     'suffix' => ' | Musoftware',
 
     'portfolio' => [
-        'title' => 'Our Work: Systems and Platforms We Built',
-        'description' => 'More than 30 real projects: ERP and accounting systems, online stores, booking platforms and custom SaaS apps, with what each one solved.',
+        'title' => 'Our Work: Websites, ERP Systems, Apps and Software We Built',
+        'description' => 'More than 65 real projects across Egypt and the Arab world: custom websites, online stores, ERP and accounting systems, mobile apps and desktop software.',
     ],
     'white_label' => [
         'title' => 'White Label Software: Sell Our Programs Under Your Brand',

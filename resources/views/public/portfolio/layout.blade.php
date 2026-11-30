@@ -189,6 +189,30 @@
             </div>
         @endif
 
+        {{-- Contextual internal links passing authority to core commercial service pages --}}
+        <nav aria-label="{{ $isAr ? 'خدماتنا الأساسية' : 'Core services' }}" class="mt-14 pt-8 border-t border-black/[0.08]">
+            <h2 class="text-base font-bold text-[#1d1d1f] mb-4">
+                {{ $isAr ? 'خدمات تصميم المواقع والأنظمة اللي بنقدمها أونلاين لمصر والدول العربية' : 'Custom software and web development services across Egypt and the Arab world' }}
+            </h2>
+            <div class="flex flex-wrap gap-2.5 text-[14px]">
+                <a href="{{ url('/services/company-website-design') }}" class="px-4 py-2 rounded-xl bg-[#f5f5f7] hover:bg-[#e8e8ed] text-[#1d1d1f] transition-colors">
+                    {{ $isAr ? 'تصميم مواقع الشركات' : 'Company Website Design' }}
+                </a>
+                <a href="{{ url('/services/online-store-development') }}" class="px-4 py-2 rounded-xl bg-[#f5f5f7] hover:bg-[#e8e8ed] text-[#1d1d1f] transition-colors">
+                    {{ $isAr ? 'تصميم متجر إلكتروني' : 'Online Store Development' }}
+                </a>
+                <a href="{{ url('/services/custom-web-app-development') }}" class="px-4 py-2 rounded-xl bg-[#f5f5f7] hover:bg-[#e8e8ed] text-[#1d1d1f] transition-colors">
+                    {{ $isAr ? 'تطوير تطبيقات ويب ولوحات تحكم' : 'Custom Web Apps & Dashboards' }}
+                </a>
+                <a href="{{ url('/services/crm-accounting-system') }}" class="px-4 py-2 rounded-xl bg-[#f5f5f7] hover:bg-[#e8e8ed] text-[#1d1d1f] transition-colors">
+                    {{ $isAr ? 'أنظمة ERP وحسابات ومخازن' : 'ERP, CRM & Accounting Systems' }}
+                </a>
+                <a href="{{ url('/estimator') }}" class="px-4 py-2 rounded-xl bg-[#f5f5f7] hover:bg-[#e8e8ed] text-[#0066cc] font-medium transition-colors">
+                    {{ $isAr ? 'احسب تكلفة مشروعك الآن' : 'Estimate Your Project Cost' }}
+                </a>
+            </div>
+        </nav>
+
         <!-- Bottom Studio Consultation CTA Strip -->
         <div class="mt-20 p-8 sm:p-12 bg-[#f5f5f7] rounded-3xl border border-black/[0.05] flex flex-col md:flex-row items-center justify-between gap-8">
             <div class="space-y-2 text-center md:text-start rtl:md:text-right">
