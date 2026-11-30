@@ -1987,6 +1987,105 @@ class PortfolioData
                     'للأعضاء: محفظة بسجل الشراء والبيع والربح والخسارة، ومتابعة للزكاة، وأهداف ادخار، وتقارير مجدولة، وتنبيهات أسعار، وبوت تيليجرام بيبعت السعر اليومي.',
                 ],
             ],
+
+            'musoftwares-erp' => [
+                'slug' => 'musoftwares-erp',
+                'title_en' => 'Musoftwares ERP: Modular Multi-Tenant Business System',
+                'title_ar' => 'Musoftwares ERP: نظام ERP مرن متعدد الشركات',
+                'category' => 'Web Apps',
+                'category_ar' => 'تطبيقات ومواقع الويب',
+                'desc_en' => 'A multi-tenant ERP platform where every company shapes its own workspace without writing code. It ships with ten ready templates for general business, travel agencies, real estate, car rental, CRM, restaurants, auto shops, labs, money management and poultry distribution. Each workspace includes a schema designer to add custom tables and fields, Excel-style data editing, a report and chart designer, status workflows, Google Sheets sync, backups and team roles.',
+                'desc_ar' => 'منصة ERP متعددة الشركات بتخلي كل شركة تبني مساحة الشغل بتاعتها من غير كتابة كود. بتيجي بعشر قوالب جاهزة للأعمال العامة، وشركات السياحة، والعقارات، وتأجير العربيات، وإدارة العملاء، والمطاعم، ومراكز الصيانة، والمعامل، وإدارة الفلوس، وتوزيع الدواجن. كل شركة عندها مصمم جداول وحقول مخصصة، وتعديل بيانات بأسلوب إكسل، ومصمم تقارير ورسوم بيانية، ومسارات حالات، ومزامنة مع جوجل شيتس، ونسخ احتياطي وصلاحيات للفريق.',
+                'img' => '/images/portfolio/musoftwares-erp-1.webp',
+                // screenshots taken from a local run with demo data
+                'gallery' => ['/images/portfolio/musoftwares-erp-1.webp', '/images/portfolio/musoftwares-erp-2.webp', '/images/portfolio/musoftwares-erp-3.webp', '/images/portfolio/musoftwares-erp-4.webp'],
+                'techs' => ['Laravel', 'Inertia.js', 'React', 'TypeScript', 'Tailwind CSS', 'Recharts'],
+                'live_url' => 'https://erp.musoftwares.com/',
+                'metrics' => [
+                    'Templates' => 'Ten ready business templates to install or remove',
+                    'Customization' => 'Visual schema, report and chart designers',
+                    'Data Tools' => 'Excel-style grid, import, export and Google Sheets sync',
+                    'Access' => 'Isolated workspaces with team roles and permissions',
+                ],
+                'highlights_en' => [
+                    'Ten installable industry templates covering general business, travel agencies, real estate, car rental, CRM, restaurants, auto shops, labs, money management and poultry distribution.',
+                    'A visual schema designer to add fields, toggle required, list and form visibility, and link related tables without touching code.',
+                    'Dynamic data screens with search, Excel-style editing, spreadsheet import and export, and bi-directional Google Sheets sync.',
+                    'Built-in report designer with Excel export, chart designer for KPI cards and graphs, formula fields, ZATCA QR support and workspace backups.',
+                ],
+                'highlights_ar' => [
+                    'عشر قوالب جاهزة لمجالات مختلفة: الأعمال العامة، والسياحة، والعقارات، وتأجير العربيات، والـ CRM، والمطاعم، ومراكز الصيانة، والمعامل، وإدارة الفلوس، وتوزيع الدواجن.',
+                    'مصمم جداول وحقول بيخليك تضيف حقول وتتحكم في ظهورها في الجدول أو الفورم وتربط الجداول ببعضها من غير كود.',
+                    'شاشات بيانات فيها بحث وتعديل بأسلوب إكسل، واستيراد وتصدير ملفات، ومزامنة في الاتجاهين مع جوجل شيتس.',
+                    'مصمم تقارير مع تصدير لإكسل، ومصمم رسوم بيانية ومؤشرات أداء، ومعادلات تلقائية، ودعم ZATCA QR ونسخ احتياطي.',
+                ],
+            ],
+
+            'qr-menu-system' => [
+                'slug' => 'qr-menu-system',
+                'title_en' => 'QR Menu System: Interactive Digital Menu and Kitchen Display',
+                'title_ar' => 'QR Menu System: منيو رقمي بالـ QR وشاشة مطبخ',
+                'category' => 'Web Apps',
+                'category_ar' => 'تطبيقات ومواقع الويب',
+                'desc_en' => 'A web system for restaurants and cafes to run an interactive QR menu alongside their hall and kitchen operations. Diners scan a table QR code to browse categories, search dishes, inspect add-ons and call a waiter from their phone in Arabic or English, in dark or light mode. Staff get an admin dashboard to manage categories, items and uploaded menu files, a reception alerts view, a kitchen display screen (KDS) and printable table QR stands with SVG export.',
+                'desc_ar' => 'نظام ويب للمطاعم والكافيهات لإدارة المنيو الرقمي بالـ QR مع متابعة الصالة والمطبخ. الزبون بيمسح كود الطاولة عشان يتصفح الأقسام، ويدور في الوجبات، ويشوف الإضافات، ويطلب الويتر من موبايله بالعربي أو الإنجليزي وفي الوضع الليلي أو النهاري. والإدارة عندها لوحة تحكم للأقسام والوجبات وملفات المنيو، وشاشة نداءات الاستقبال، وشاشة طلبات المطبخ (KDS)، ومعاينة وطباعة استاند QR لكل طاولة مع تحميل SVG.',
+                'img' => '/images/portfolio/qr-menu-system-1.webp',
+                // screenshots taken from a local run with demo data
+                'gallery' => ['/images/portfolio/qr-menu-system-1.webp', '/images/portfolio/qr-menu-system-2.webp', '/images/portfolio/qr-menu-system-3.webp', '/images/portfolio/qr-menu-system-4.webp', '/images/portfolio/qr-menu-system-5.webp'],
+                'techs' => ['Laravel', 'Inertia.js', 'React', 'Tailwind CSS', 'Simple QRCode'],
+                'live_url' => null,
+                'metrics' => [
+                    'Menu Modes' => 'Interactive digital menu or uploaded menu files',
+                    'Kitchen' => 'Kitchen Display System (KDS) for preparing and completed orders',
+                    'Service' => 'Table waiter-call button with live reception alerts',
+                    'Print' => 'Table QR stand generator with SVG export and link copy',
+                ],
+                'highlights_en' => [
+                    'Public mobile-friendly QR menu with instant search, category tabs, popular dish badges, item add-on options, Arabic/English switching and dark/light themes.',
+                    'Categories and items manager to add or remove sections, dishes, descriptions, prices, images and extra options.',
+                    'Kitchen Display System (KDS) showing preparing and completed table orders with item add-ons and completion buttons.',
+                    'Waiter-call button linked to a reception alerts dashboard, plus a printable QR table stand screen with per-table selector and SVG download.',
+                ],
+                'highlights_ar' => [
+                    'منيو رقمي متجاوب للموبايل فيه بحث فوري، وتبويبات للأقسام، وتمييز للوجبات الشائعة، وإضافات لكل وجبة، وتبديل بين العربي والإنجليزي والوضع الليلي والنهاري.',
+                    'إدارة للأقسام والوجبات لإضافة أو حذف الأقسام والأصناف والوصف والأسعار والصور والخيارات الإضافية.',
+                    'شاشة طلبات المطبخ (KDS) بتعرض الطلبات قيد التحضير والمكتملة مع إضافات كل وجبة وزر إكمال الطلب.',
+                    'زر طلب الويتر مربوط بلوحة تنبيهات الاستقبال، ومعاه شاشة تصميم وطباعة استاند QR لكل طاولة مع تحميل SVG.',
+                ],
+            ],
+
+            'arabijobs-freelance' => [
+                'slug' => 'arabijobs-freelance',
+                'title_en' => 'ArabiJobs: Freelance Marketplace and Contracts Platform',
+                'title_ar' => 'ArabiJobs: منصة عمل حر وإدارة عقود المستقلين',
+                'category' => 'Web Apps',
+                'category_ar' => 'تطبيقات ومواقع الويب',
+                'desc_en' => 'A freelance marketplace built with Laravel, Inertia.js and React that connects businesses and independent professionals across the region. Clients publish fixed or hourly projects with required skills and location preferences, browse freelancer profiles by hourly rate and skills, and review submitted proposals. Once an offer is accepted, the system opens a tracked contract with delivery, completion and mutual reviews, backed by a points system and notification controls.',
+                'desc_ar' => 'منصة عمل حر مبنية بـ Laravel وInertia.js وReact بتربط الشركات بالمستقلين في المنطقة. العملاء بينشروا مشاريع بسعر ثابت أو بالساعة مع المهارات المطلوبة والموقع، وبيتصفحوا ملفات المستقلين حسب سعر الساعة والمهارات، ويراجعوا العروض المقدمة. ولما يتقبل العرض، النظام بيفتح عقد متتبع فيه التسليم والإكمال والتقييم المتبادل، مع نظام نقاط لتقديم العروض وإعدادات إشعارات.',
+                'img' => '/images/portfolio/musoftwares-freelance-1.webp',
+                // screenshots taken from a local run with demo data
+                'gallery' => ['/images/portfolio/musoftwares-freelance-1.webp', '/images/portfolio/musoftwares-freelance-2.webp', '/images/portfolio/musoftwares-freelance-3.webp'],
+                'techs' => ['Laravel', 'Inertia.js', 'React', 'TypeScript', 'Tailwind CSS', 'Spatie Permissions'],
+                'live_url' => null,
+                'metrics' => [
+                    'Discovery' => 'Public jobs board and talent directory with filters',
+                    'Workflow' => 'Proposals, counter-offers, contracts and reviews',
+                    'Points' => 'Points packages and transaction ledger for bids',
+                    'States' => 'Structured job and contract lifecycle transitions',
+                ],
+                'highlights_en' => [
+                    'Public talent directory and job board with search, hourly-rate range filters, experience filters and skill tags.',
+                    'Full proposal workflow allowing freelancers to submit bids using points, negotiate offers, or withdraw before acceptance.',
+                    'Contract management covering active work, delivery submission, completion confirmation and visible client-freelancer reviews.',
+                    'Freelancer profiles with managed skill lists, notification preferences and clear onboarding guides for both clients and talent.',
+                ],
+                'highlights_ar' => [
+                    'دليل مستقلين ولوحة مشاريع عامة فيها بحث، وفلتر لسعر الساعة، ومستوى الخبرة، وتاجات المهارات.',
+                    'مسار كامل للعروض بيخلي المستقل يقدم عرضه بنظام النقاط، أو يتفاوض على العرض، أو يسحبه قبل القبول.',
+                    'إدارة عقود بتغطي الشغل الجاري، وتسليم العمل، وتأكيد الإكمال، وتقييمات ظاهرة بين العميل والمستقل.',
+                    'ملفات شخصية للمستقلين مع إدارة المهارات، وإعدادات إشعارات، وصفحات شرح واضحة للعملاء والمستقلين.',
+                ],
+            ],
         ];
     }
 
