@@ -1954,6 +1954,39 @@ class PortfolioData
                     'كشف حساب للعملاء والموردين، وحسابات الخزينة والبنوك، وسندات القبض والصرف، وتقرير أرباح وخسائر بتكلفة وقت البيع، وتقارير كتير للمبيعات والمخزون والضرايب والأرصدة.',
                 ],
             ],
+
+            'gold-saver' => [
+                'slug' => 'gold-saver',
+                'title_en' => 'Gold Saver: Gold Portfolio Tracker and Live Egyptian Gold Prices',
+                'title_ar' => 'Gold Saver: متابعة محفظة الدهب وأسعار الدهب المباشرة في مصر',
+                'category' => 'Web Apps',
+                'category_ar' => 'تطبيقات ومواقع الويب',
+                'desc_en' => 'A website for people in Egypt who save in gold. Anyone can follow the live price of every carat, see the price history day by day, check the zakat nisab for today, work out what a shop will pay for their gold, and read a plain technical reading of the market. Signed-in users keep a portfolio of their jewelry, bars and coins, log each buy and sell, and see their profit or loss at the current price. It also has a zakat tracker, savings goals, price alerts and a Telegram bot, and it works in Arabic and English.',
+                'desc_ar' => 'موقع للناس في مصر اللي بتدخر في الدهب. أي حد يقدر يتابع السعر المباشر لكل عيار، ويشوف تاريخ الأسعار يوم بيوم، ويعرف نصاب الزكاة النهارده، ويحسب المحل هيدفعله كام في دهبه، ويقرا قراءة فنية مبسطة للسوق. والمستخدم المسجل بيعمل محفظة لمجوهراته وسبائكه وجنيهاته، ويسجل كل شراء وبيع، ويشوف ربحه أو خسارته بالسعر الحالي. وفيه كمان متابعة للزكاة، وأهداف ادخار، وتنبيهات أسعار، وبوت على تيليجرام، وبيشتغل بالعربي والإنجليزي.',
+                'img' => '/images/portfolio/gold-saver-1.webp',
+                // screenshots of the live public pages, taken in Arabic
+                'gallery' => ['/images/portfolio/gold-saver-1.webp', '/images/portfolio/gold-saver-2.webp', '/images/portfolio/gold-saver-3.webp', '/images/portfolio/gold-saver-4.webp', '/images/portfolio/gold-saver-5.webp', '/images/portfolio/gold-saver-6.webp', '/images/portfolio/gold-saver-7.webp'],
+                'techs' => ['Laravel', 'Inertia.js', 'React', 'TypeScript', 'Tailwind CSS', 'Telegram Bot API'],
+                'live_url' => 'https://gold.musoftwares.com/',
+                'metrics' => [
+                    'Type' => 'Gold savings website and portfolio tracker',
+                    'Prices' => 'Live rates for every carat, with daily history',
+                    'Tools' => 'Zakat nisab, sell calculator, buy or wait calculator',
+                    'Alerts' => 'Telegram bot, price alerts and goal reminders',
+                ],
+                'highlights_en' => [
+                    'Live gold prices for every carat, the gold pound, and silver, with a history page for each day and a chart over seven days to a year.',
+                    'A zakat nisab page that is worked out from the price of the day, and a calculator that tells you what a shop will pay for your gold after its discount.',
+                    'A technical analysis page that says in plain words whether the market has a direction, how calm or volatile it is, and what the past prices suggest, with the not-advice note always shown.',
+                    'For members: a portfolio with buy and sell history and profit or loss, a zakat tracker, savings goals, scheduled reports, price alerts, and a Telegram bot that sends the daily price.',
+                ],
+                'highlights_ar' => [
+                    'أسعار دهب مباشرة لكل عيار، والجنيه الدهب، والفضة، وصفحة تاريخ لكل يوم، ورسم بياني من سبع أيام لحد سنة.',
+                    'صفحة نصاب الزكاة بتتحسب من سعر اليوم، وحاسبة بتقولك المحل هيدفعلك كام في دهبك بعد خصمه.',
+                    'صفحة تحليل فني بتقول بكلام بسيط هل السوق ماشي في اتجاه، وهادي ولا متقلب، وإيه اللي بتقوله الأسعار الفاتت، ومعاها تنبيه إنها مش نصيحة ظاهر دايما.',
+                    'للأعضاء: محفظة بسجل الشراء والبيع والربح والخسارة، ومتابعة للزكاة، وأهداف ادخار، وتقارير مجدولة، وتنبيهات أسعار، وبوت تيليجرام بيبعت السعر اليومي.',
+                ],
+            ],
         ];
     }
 
