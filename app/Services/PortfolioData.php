@@ -2086,6 +2086,39 @@ class PortfolioData
                     'ملفات شخصية للمستقلين مع إدارة المهارات، وإعدادات إشعارات، وصفحات شرح واضحة للعملاء والمستقلين.',
                 ],
             ],
+
+            'freeflix-script' => [
+                'slug' => 'freeflix-script',
+                'title_en' => 'FreeFlix: Video Library and Streaming Portal Script',
+                'title_ar' => 'FreeFlix: اسكريبت منصة عرض وبث فيديو ومحتوى مرئي',
+                'category' => 'Web Apps',
+                'category_ar' => 'تطبيقات ومواقع الويب',
+                'desc_en' => 'A ready-made Laravel 12 and Blade web script for building a dark-themed video catalog and streaming portal. Delivered strictly as a clean software script with no preloaded movies or copyrighted media, so the owner supplies their own licensed library or external catalog feed. It supports standalone videos, multi-season series and episodes, genre management, filterable browsing by genre, year and rating, unified search and resumable Artisan catalog sync commands.',
+                'desc_ar' => 'اسكريبت ويب جاهز مبني بـ Laravel 12 وBlade لبناء منصة عرض وبث فيديو بواجهة داكنة. بيتسلّم كاسكريبت نظيف تماما من غير أي أفلام أو محتوى محمي بحقوق ملكية، عشان صاحب المنصة يضيف مكتبته المرخصة أو مصدر المحتوى الخاص بيه. بيدعم عرض الفيديوهات المستقلة، والسلاسل متعددة المواسم والحلقات، وإدارة التصنيفات، والتصفية حسب التصنيف والسنة والتقييم، وبحث موحد، وأوامر مزامنة للكتالوج قابلة للاستكمال.',
+                'img' => '/images/portfolio/freeflix-script-1.webp',
+                // screenshots taken from a local run with original placeholder documentary demo entries
+                'gallery' => ['/images/portfolio/freeflix-script-1.webp', '/images/portfolio/freeflix-script-2.webp', '/images/portfolio/freeflix-script-3.webp', '/images/portfolio/freeflix-script-4.webp'],
+                'techs' => ['Laravel', 'PHP', 'Blade', 'Tailwind CSS', 'MySQL'],
+                'live_url' => null,
+                'metrics' => [
+                    'Delivery' => 'Clean standalone script with no preloaded media',
+                    'Catalog' => 'Standalone videos, multi-season series and episodes',
+                    'Discovery' => 'Filters by genre, year and rating plus unified search',
+                    'Sync' => 'Resumable Artisan sync commands with progress tracking',
+                ],
+                'highlights_en' => [
+                    'Delivered purely as a clean web platform script without any hosted films or third-party media files.',
+                    'Dark-mode storefront with a featured hero showcase, category carousels, detail views and dedicated player routes.',
+                    'Genre management panel to create, color-code, edit and delete content categories linked to videos and series.',
+                    'Unified search across videos and series, filterable catalog pages and resumable Artisan commands for syncing external metadata.',
+                ],
+                'highlights_ar' => [
+                    'بيتسلّم كاسكريبت برمجي نظيف فقط من غير أي أفلام أو ملفات ميديا محملة مسبقا.',
+                    'واجهة داكنة فيها بانر رئيسي للمحتوى المميز، وقوايم عرض، وصفحات تفاصيل، ومسارات مخصصة للمشغل.',
+                    'لوحة إدارة للتصنيفات لإضافة وتلوين وتعديل وحذف الأقسام وربطها بالفيديوهات والسلاسل.',
+                    'بحث موحد في الفيديوهات والسلاسل، وتصفية حسب التصنيف والسنة والتقييم، وأوامر Artisan قابلة للاستكمال لمزامنة بيانات الكتالوج.',
+                ],
+            ],
         ];
     }
 
