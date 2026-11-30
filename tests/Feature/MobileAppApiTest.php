@@ -565,6 +565,61 @@ class MobileAppApiTest extends TestCase
         Queue::assertPushed(SendFcmNotificationJob::class, 1);
     }
 
+    public function test_the_admin_invoice_page_lists_every_clients_invoices_with_filters(): void
+    {
+        $headers = $this->bearer($this->admin());
+        $nile = $this->client(['name' => 'Nile Co']);
+        $delta = $this->client(['name' => 'Delta Co']);
+        $open = $this->invoice($nile, 10);
+        $held = $this->invoice($delta, 20);
+        $held->forceFill(['is_suspended' => true])->saveQuietly();
+        $paid = $this->invoice($delta, 30);
+        $paid->forceFill(['status' => 'paid'])->saveQuietly();
+
+        $ids = fn (string $query) => $this->getJson('/api/mobile/admin/invoices'.$query, $headers)->assertOk()->json('rows.*.id');
+
+        $this->assertSame([$open->id], $ids(''));
+        $this->assertSame([$held->id], $ids('?filter=suspended'));
+        $this->assertSame([$paid->id], $ids('?filter=paid'));
+        $this->assertSame([$paid->id, $held->id], $ids('?filter=all&search=Delta'));
+        $this->assertSame([$open->id], $ids('?filter=all&search=%23'.$open->id));
+        $this->getJson('/api/mobile/admin/invoices', $headers)->assertJsonPath('rows.0.client.name', 'Nile Co');
+        $this->getJson('/api/mobile/admin/invoices', $this->bearer($nile))->assertForbidden();
+    }
+
+    public function test_the_admin_settles_an_invoice_from_the_balance_or_as_paid_outside(): void
+    {
+        $headers = $this->bearer($this->admin());
+        $client = $this->client();
+        $first = $this->invoice($client, 40);
+
+        $this->postJson("/api/mobile/admin/invoices/{$first->id}/pay-from-balance", [], $headers)->assertStatus(422);
+        $this->assertSame('unpaid', $first->refresh()->status);
+
+        // set directly: money arriving through add_balance can settle open invoices by itself
+        $client->forceFill(['user_balance' => 100])->saveQuietly();
+        $this->postJson("/api/mobile/admin/invoices/{$first->id}/pay-from-balance", [], $headers)->assertOk()->assertJsonPath('status', 'paid');
+        $this->assertEquals(60, (float) $client->refresh()->user_balance);
+
+        $second = $this->invoice($client, 25);
+        $this->postJson("/api/mobile/admin/invoices/{$second->id}/mark-paid", [], $headers)->assertOk()->assertJsonPath('status', 'paid');
+        $this->assertEquals(60, (float) $client->refresh()->user_balance);
+        $this->postJson("/api/mobile/admin/invoices/{$second->id}/mark-paid", [], $headers)->assertStatus(422);
+        $this->postJson("/api/mobile/admin/invoices/{$second->id}/mark-paid", [], $this->bearer($client))->assertForbidden();
+    }
+
+    public function test_the_admin_dashboard_adds_up_the_business(): void
+    {
+        $headers = $this->bearer($this->admin());
+        $client = $this->client();
+        $client->add_balance(30, 'Cash', 'received');
+        $this->invoice($client, 100);
+
+        $this->getJson('/api/mobile/admin/dashboard', $headers)->assertOk()
+            ->assertJsonPath('currency', 'USD')->assertJsonPath('dues.0.amount', 70)->assertJsonPath('received_month', 30)
+            ->assertJsonPath('open_invoices', 1)->assertJsonPath('top_owing.0.id', $client->id)->assertJsonCount(1, 'latest_invoices');
+    }
+
     public function test_every_footer_offers_the_app(): void
     {
         $this->get('/download-app?lang=en')->assertOk()->assertSee('Download the app')

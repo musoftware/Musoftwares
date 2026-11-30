@@ -2301,6 +2301,7 @@
         "sidebar_commissions": "Commissions",
         "sidebar_contract_price_list": "Price list",
         "sidebar_programs": "Programs",
+        "sidebar_apk_gallery": "APK Gallery",
         "sidebar_contracts": "Contracts",
         "sidebar_cost_transactions": "Cost Transactions",
         "sidebar_costs": "Costs",
@@ -2411,6 +2412,40 @@
         },
         "marketplace_package_features": "Package features",
         "marketplace_package_features_hint": "One feature on each line."
+    },
+    "apk_gallery": {
+        "title": "APK Gallery",
+        "subtitle": "Upload and manage Android APK apps shown in the mobile app store.",
+        "add_apk": "Add APK",
+        "edit_apk": "Edit APK",
+        "created": "APK added to the gallery.",
+        "updated": "APK updated successfully.",
+        "deleted": "APK removed from the gallery.",
+        "file_missing": "APK file is missing from storage.",
+        "invalid_apk_extension": "The file must have a .apk extension.",
+        "invalid_apk_file": "The uploaded file is not a valid Android APK archive.",
+        "empty": "No APK apps uploaded yet.",
+        "search_placeholder": "Search by name, package, or category...",
+        "name": "App Name",
+        "package_name": "Package Name",
+        "package_name_hint": "e.g. com.musoftwares.pos — used to detect installed status and updates",
+        "version_name": "Version Name",
+        "version_code": "Version Code",
+        "category": "Category",
+        "summary": "Short Summary",
+        "description": "Description",
+        "changelog": "What's New (Changelog)",
+        "icon": "App Icon",
+        "apk_file": "APK File (.apk)",
+        "apk_file_replace_hint": "Leave empty to keep the current APK file.",
+        "published": "Published",
+        "draft": "Hidden",
+        "featured": "Featured",
+        "sort_order": "Sort Order",
+        "downloads": "Downloads",
+        "size": "Size",
+        "status": "Status",
+        "confirm_delete": "Remove this APK from the gallery?"
     },
     "auth": {
         "actions": "Actions",
@@ -4488,6 +4523,15 @@
         "success": "Operation completed successfully",
         "yes": "Yes",
         "your_musoftwares_account": "your musoftwares account"
+    },
+    "community": {
+        "no_links": "Links and emails are not allowed in the community.",
+        "no_phones": "Phone numbers are not allowed in the community.",
+        "too_many": "You wrote a lot today. Try again tomorrow.",
+        "banned": "You cannot write in the community.",
+        "join_first": "Join the community first.",
+        "push_title": ":name commented on your post",
+        "push_body": "Open the community to read it."
     },
     "crm": {
         "Active Campaigns": "Active Campaigns",
@@ -16776,6 +16820,20 @@
         "isaas_contract_signing": "Signing...",
         "isaas_contract_sign": "Sign Contract",
         "please_fix_the_errors_below": "Please fix the following, then save again:"
+    },
+    "gifts": {
+        "cannot_use": "Your coupon cannot be used on this invoice.",
+        "top_up_reason": "App coupon :code on a wallet top-up",
+        "push": {
+            "ending": {
+                "title": "Your coupon ends tomorrow",
+                "body": "Open the app and use your discount before it is gone."
+            },
+            "new": {
+                "title": "A new coupon is waiting",
+                "body": "Open the app to get this week's discount."
+            }
+        }
     },
     "gold_saver": {
         "achieved": "Achieved",

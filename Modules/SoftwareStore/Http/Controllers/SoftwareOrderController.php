@@ -54,7 +54,7 @@ class SoftwareOrderController extends Controller
             return back()->with('error', __('software.price_not_set'));
         }
 
-        $couponResult = $this->resolveCoupon($client['coupon_code'] ?? null, $basePrice);
+        $couponResult = $this->resolveCoupon($client['coupon_code'] ?? null, $basePrice, $product->saleCurrency());
         if (isset($couponResult['error'])) {
             return back()->withInput()->withErrors(['coupon_code' => $couponResult['error']]);
         }
@@ -93,7 +93,7 @@ class SoftwareOrderController extends Controller
         }
     }
 
-    private function resolveCoupon(?string $rawCode, float $basePrice): array
+    private function resolveCoupon(?string $rawCode, float $basePrice, string $saleCurrency): array
     {
         if (empty($rawCode)) {
             return ['coupon' => null, 'discount' => 0.0];
@@ -108,7 +108,7 @@ class SoftwareOrderController extends Controller
         $code = strtoupper(trim($rawCode));
         $coupon = Coupon::where('code', $code)->first();
 
-        if (! $coupon || ! $coupon->is_active) {
+        if (! $coupon || ! $coupon->is_active || $coupon->belongsToOther($user)) {
             return ['error' => __('software.coupon_invalid_or_inactive')];
         }
 
@@ -136,7 +136,7 @@ class SoftwareOrderController extends Controller
             return ['error' => __('software.coupon_invalid_or_inactive')];
         }
 
-        $discount = (float) $coupon->calculateDiscount($basePrice);
+        $discount = $coupon->calculateDiscount($basePrice, Currency::where('currency', $saleCurrency)->value('id'));
 
         return ['coupon' => $coupon, 'discount' => $discount];
     }

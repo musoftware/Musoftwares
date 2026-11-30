@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $slug
+ * @property string|null $package_name
+ * @property string $version_name
+ * @property int $version_code
+ * @property string|null $category
+ * @property string|null $summary
+ * @property string|null $description
+ * @property string|null $changelog
+ * @property string|null $icon_path
+ * @property string $apk_path
+ * @property string $apk_filename
+ * @property int $apk_size
+ * @property string|null $apk_sha256
+ * @property int $downloads_count
+ * @property bool $is_published
+ * @property bool $is_featured
+ * @property int $sort_order
+ */
+class AndroidApk extends Model
+{
+    use SoftDeletes;
+
+    protected $fillable = [
+        'name',
+        'slug',
+        'package_name',
+        'version_name',
+        'version_code',
+        'category',
+        'summary',
+        'description',
+        'changelog',
+        'icon_path',
+        'apk_path',
+        'apk_filename',
+        'apk_size',
+        'apk_sha256',
+        'downloads_count',
+        'is_published',
+        'is_featured',
+        'sort_order',
+    ];
+
+    protected $casts = [
+        'version_code' => 'integer',
+        'apk_size' => 'integer',
+        'downloads_count' => 'integer',
+        'is_published' => 'boolean',
+        'is_featured' => 'boolean',
+        'sort_order' => 'integer',
+    ];
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('is_published', true);
+    }
+
+    public function scopeOrdered(Builder $query): Builder
+    {
+        return $query
+            ->orderByDesc('is_featured')
+            ->orderBy('sort_order')
+            ->orderByDesc('updated_at');
+    }
+
+    public function iconUrl(): ?string
+    {
+        if (! $this->icon_path) {
+            return null;
+        }
+
+        return Storage::disk('public')->url($this->icon_path);
+    }
+
+    /** @return array<string, mixed> */
+    public function toMobileArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'slug' => $this->slug,
+            'package_name' => $this->package_name,
+            'version_name' => $this->version_name,
+            'version_code' => $this->version_code,
+            'category' => $this->category,
+            'summary' => $this->summary,
+            'description' => $this->description,
+            'changelog' => $this->changelog,
+            'icon_url' => $this->iconUrl(),
+            'apk_filename' => $this->apk_filename,
+            'apk_size' => $this->apk_size,
+            'apk_sha256' => $this->apk_sha256,
+            'downloads_count' => $this->downloads_count,
+            'is_featured' => $this->is_featured,
+            'download_path' => "apks/{$this->id}/download",
+            'updated_at' => $this->updated_at?->toIso8601String(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function toAdminArray(): array
+    {
+        return $this->toMobileArray() + [
+            'is_published' => $this->is_published,
+            'sort_order' => $this->sort_order,
+            'created_at' => $this->created_at?->toIso8601String(),
+        ];
+    }
+}

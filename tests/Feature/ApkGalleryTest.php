@@ -1,0 +1,188 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AndroidApk;
+use App\Models\User;
+use App\Services\MobileSignIn;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
+class ApkGalleryTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function makeUser(bool $admin = false): User
+    {
+        $user = User::factory()->create([
+            'email_verified_at' => now(),
+            'onboarding_completed' => true,
+        ]);
+
+        if ($admin) {
+            Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+            $user->assignRole('admin');
+        }
+
+        return $user;
+    }
+
+    /** @return array<string, string> */
+    private function bearer(User $user): array
+    {
+        $this->app['auth']->forgetGuards();
+
+        return [
+            'Authorization' => 'Bearer '.app(MobileSignIn::class)->token($user, 'test'),
+            'Accept-Language' => 'en',
+        ];
+    }
+
+    private function fakeApkUpload(string $name = 'demo.apk'): UploadedFile
+    {
+        return UploadedFile::fake()->createWithContent($name, "PK\x03\x04fake-apk-archive-bytes");
+    }
+
+    public function test_admin_can_create_update_and_soft_delete_apk(): void
+    {
+        Storage::fake('public');
+        $admin = $this->makeUser(admin: true);
+
+        $response = $this->actingAs($admin)->post(route('admin.apk-gallery.store'), [
+            'name' => 'Musoftwares POS',
+            'package_name' => 'com.musoftwares.pos',
+            'version_name' => '1.2.0',
+            'version_code' => 12,
+            'category' => 'POS',
+            'summary' => 'Fast point of sale for shops',
+            'description' => 'Full POS description',
+            'changelog' => 'Added thermal printer support',
+            'is_published' => true,
+            'is_featured' => true,
+            'apk_file' => $this->fakeApkUpload('pos.apk'),
+        ]);
+
+        $response->assertRedirect(route('admin.apk-gallery.index'));
+
+        $apk = AndroidApk::firstOrFail();
+        $this->assertSame('Musoftwares POS', $apk->name);
+        $this->assertSame('com.musoftwares.pos', $apk->package_name);
+        $this->assertSame(12, $apk->version_code);
+        $this->assertNotEmpty($apk->apk_sha256);
+        Storage::disk('public')->assertExists($apk->apk_path);
+
+        $this->actingAs($admin)->put(route('admin.apk-gallery.update', $apk), [
+            'name' => 'Musoftwares POS Pro',
+            'package_name' => 'com.musoftwares.pos',
+            'version_name' => '1.3.0',
+            'version_code' => 13,
+            'is_published' => true,
+        ])->assertRedirect(route('admin.apk-gallery.index'));
+
+        $this->assertSame('Musoftwares POS Pro', $apk->refresh()->name);
+        $this->assertSame(13, $apk->version_code);
+
+        $this->actingAs($admin)->delete(route('admin.apk-gallery.destroy', $apk))
+            ->assertRedirect(route('admin.apk-gallery.index'));
+
+        $this->assertSoftDeleted('android_apks', ['id' => $apk->id]);
+    }
+
+    public function test_admin_upload_rejects_non_apk_files(): void
+    {
+        Storage::fake('public');
+        $admin = $this->makeUser(admin: true);
+
+        $badFile = UploadedFile::fake()->createWithContent('evil.apk', 'not-a-zip-file');
+
+        $this->actingAs($admin)->post(route('admin.apk-gallery.store'), [
+            'name' => 'Bad App',
+            'version_name' => '1.0.0',
+            'version_code' => 1,
+            'apk_file' => $badFile,
+        ])->assertSessionHasErrors('apk_file');
+    }
+
+    public function test_mobile_api_lists_and_downloads_published_apks(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('apk-gallery/files/live.apk', "PK\x03\x04live-bytes");
+        Storage::disk('public')->put('apk-gallery/files/draft.apk', "PK\x03\x04draft-bytes");
+
+        $live = AndroidApk::create([
+            'name' => 'Cashier App',
+            'slug' => 'cashier-app',
+            'package_name' => 'com.musoftwares.cashier',
+            'version_name' => '2.0.0',
+            'version_code' => 20,
+            'category' => 'Business',
+            'summary' => 'Mobile cashier',
+            'apk_path' => 'apk-gallery/files/live.apk',
+            'apk_filename' => 'cashier-app-v2.0.0.apk',
+            'apk_size' => 14,
+            'is_published' => true,
+        ]);
+
+        $draft = AndroidApk::create([
+            'name' => 'Internal Beta',
+            'slug' => 'internal-beta',
+            'version_name' => '0.1.0',
+            'version_code' => 1,
+            'apk_path' => 'apk-gallery/files/draft.apk',
+            'apk_filename' => 'internal-beta-v0.1.0.apk',
+            'apk_size' => 15,
+            'is_published' => false,
+        ]);
+
+        $client = $this->makeUser(admin: false);
+        $headers = $this->bearer($client);
+
+        $list = $this->withHeaders($headers)->getJson('/api/mobile/apks');
+        $list->assertOk()
+            ->assertJsonCount(1, 'apks')
+            ->assertJsonPath('apks.0.name', 'Cashier App')
+            ->assertJsonPath('apks.0.package_name', 'com.musoftwares.cashier')
+            ->assertJsonPath('categories.0', 'Business');
+
+        $download = $this->withHeaders($headers)->get("/api/mobile/apks/{$live->id}/download");
+        $download->assertOk();
+        $download->assertHeader('content-type', 'application/vnd.android.package-archive');
+        $this->assertSame(1, $live->refresh()->downloads_count);
+
+        $this->withHeaders($headers)->get("/api/mobile/apks/{$draft->id}/download")->assertNotFound();
+    }
+
+    public function test_app_update_endpoint_prefers_latest_gallery_release_and_downloads(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('apk-gallery/files/musoftwares-v2.apk', "PK\x03\x04self-update-bytes");
+
+        $release = AndroidApk::create([
+            'name' => 'Musoftwares',
+            'slug' => 'musoftwares-self',
+            'package_name' => 'com.musoftwares.app',
+            'version_name' => '1.4.0',
+            'version_code' => 5,
+            'changelog' => 'Added APK gallery and auto-update',
+            'apk_path' => 'apk-gallery/files/musoftwares-v2.apk',
+            'apk_filename' => 'musoftwares-v1.4.0.apk',
+            'apk_size' => 21,
+            'is_published' => true,
+        ]);
+
+        $this->getJson('/api/mobile/app-update')
+            ->assertOk()
+            ->assertJsonPath('available', true)
+            ->assertJsonPath('version_name', '1.4.0')
+            ->assertJsonPath('version_code', 5)
+            ->assertJsonPath('download_path', 'app-update/download');
+
+        $download = $this->get('/api/mobile/app-update/download');
+        $download->assertOk();
+        $download->assertHeader('content-type', 'application/vnd.android.package-archive');
+        $this->assertSame(1, $release->refresh()->downloads_count);
+    }
+}

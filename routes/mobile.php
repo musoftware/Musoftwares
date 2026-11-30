@@ -2,15 +2,21 @@
 
 use App\Http\Controllers\Admin\InvoiceController as AdminInvoiceController;
 use App\Http\Controllers\Api\Mobile\AdminClientController;
+use App\Http\Controllers\Api\Mobile\AdminInvoicesController;
 use App\Http\Controllers\Api\Mobile\AdminMoneyController;
 use App\Http\Controllers\Api\Mobile\AiProjectsController;
+use App\Http\Controllers\Api\Mobile\ApkGalleryController;
+use App\Http\Controllers\Api\Mobile\AppUpdateController;
 use App\Http\Controllers\Api\Mobile\AuthController;
 use App\Http\Controllers\Api\Mobile\BillingController;
+use App\Http\Controllers\Api\Mobile\CommunityController;
 use App\Http\Controllers\Api\Mobile\DailyGiftController;
+use App\Http\Controllers\Api\Mobile\GiftCouponController;
 use App\Http\Controllers\Api\Mobile\ReferralApiController;
 use App\Http\Controllers\Billing\InvoiceController;
 use App\Http\Middleware\MobileApp;
 use App\Http\Middleware\MobileBuilderAccess;
+use App\Services\AdminAppDashboard;
 use Illuminate\Support\Facades\Route;
 use Modules\AppBuilder\Http\Controllers\BuilderChatController;
 use Modules\AppBuilder\Http\Controllers\BuilderPaymentController;
@@ -19,6 +25,8 @@ use Modules\AppBuilder\Http\Controllers\BuilderPaymentController;
 Route::prefix('mobile')->name('mobile.')->middleware(['force.json', MobileApp::class])->group(function () {
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:20,1')->name('login');
     Route::post('token', [AuthController::class, 'exchange'])->middleware('throttle:20,1')->name('token');
+    Route::get('app-update', [AppUpdateController::class, 'show'])->middleware('throttle:60,1')->name('app-update.show');
+    Route::get('app-update/download', [AppUpdateController::class, 'download'])->withoutMiddleware('force.json')->middleware('throttle:20,1')->name('app-update.download');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('me', [AuthController::class, 'me'])->name('me');
@@ -29,6 +37,34 @@ Route::prefix('mobile')->name('mobile.')->middleware(['force.json', MobileApp::c
         });
         Route::post('devices', [AuthController::class, 'device'])->middleware('throttle:20,1')->name('devices');
         Route::get('referral', ReferralApiController::class)->middleware(['verified', 'throttle:30,1'])->name('referral');
+
+        Route::middleware(['verified', 'throttle:60,1'])->group(function () {
+            Route::get('coupon', [GiftCouponController::class, 'show'])->name('coupon.show');
+            Route::post('invoices/{uuid}/coupon', [GiftCouponController::class, 'applyToInvoice'])->name('invoices.coupon');
+        });
+
+        Route::prefix('apks')->name('apks.')->middleware(['verified', 'throttle:60,1'])->controller(ApkGalleryController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('{androidApk}', 'show')->name('show');
+            Route::get('{androidApk}/download', 'download')->withoutMiddleware('force.json')->middleware('throttle:20,1')->name('download');
+        });
+
+        Route::prefix('community')->name('community.')->middleware(['verified', 'throttle:90,1'])->controller(CommunityController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('join', 'join')->name('join');
+            Route::post('posts', 'store')->name('posts.store');
+            Route::delete('posts/{post}', 'destroy')->name('posts.destroy');
+            Route::post('posts/{post}/like', 'like')->name('posts.like');
+            Route::post('posts/{post}/report', 'report')->name('posts.report');
+            Route::get('posts/{post}/comments', 'comments')->name('comments.index');
+            Route::post('posts/{post}/comments', 'comment')->name('comments.store');
+            Route::delete('comments/{comment}', 'destroyComment')->name('comments.destroy');
+            Route::post('comments/{comment}/report', 'reportComment')->name('comments.report');
+            Route::post('members/{user}/block', 'block')->name('members.block');
+            Route::delete('blocks', 'unblockAll')->name('blocks.clear');
+            Route::post('members/{user}/ban', 'ban')->middleware('admin')->name('members.ban');
+            Route::post('posts/{post}/restore', 'restore')->middleware('admin')->name('posts.restore');
+        });
 
         Route::middleware('verified')->group(function () {
             Route::get('invoices', [BillingController::class, 'index'])->name('invoices.index');
@@ -50,6 +86,10 @@ Route::prefix('mobile')->name('mobile.')->middleware(['force.json', MobileApp::c
 
         Route::prefix('admin')->name('admin.')->middleware(['verified', 'admin'])->group(function () {
             Route::get('overview', [AdminClientController::class, 'overview'])->name('overview');
+            Route::get('dashboard', fn (AdminAppDashboard $dashboard) => response()->json($dashboard->summary()))->name('dashboard');
+            Route::get('invoices', [AdminInvoicesController::class, 'index'])->name('invoices.index');
+            Route::post('invoices/{invoice}/pay-from-balance', [AdminInvoicesController::class, 'payFromBalance'])->middleware('throttle:30,1')->name('invoices.pay-from-balance');
+            Route::post('invoices/{invoice}/mark-paid', [AdminInvoicesController::class, 'markPaid'])->middleware('throttle:30,1')->name('invoices.mark-paid');
             Route::get('clients', [AdminClientController::class, 'index'])->name('clients.index');
             Route::get('clients/{user}', [AdminClientController::class, 'show'])->name('clients.show');
             Route::get('clients/{user}/invoices', [AdminClientController::class, 'invoices'])->name('clients.invoices.index');

@@ -69,6 +69,19 @@ class BadgeCardService
         ];
     }
 
+    /**
+     * The level badge shown beside a name.
+     *
+     * @return array{slug: string, name: string, color: string}
+     */
+    public function badgeOf(User $user): array
+    {
+        $tier = $this->tierFor($user);
+        $slug = $this->badgeSlug($tier);
+
+        return ['slug' => $slug, 'name' => $this->tierName($slug, $tier?->name), 'color' => $this->safeColor($tier?->badge_color)];
+    }
+
     /** The higher of the saved level and the level the points earn, same as the admin client page. */
     private function tierFor(User $user): ?LoyaltyTier
     {

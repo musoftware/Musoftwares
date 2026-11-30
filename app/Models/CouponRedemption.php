@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\ScopesToLegalWindow;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CouponRedemption extends Model
@@ -14,6 +15,7 @@ class CouponRedemption extends Model
     protected $fillable = [
         'coupon_id',
         'user_id',
+        'invoice_id',
         'transaction_id',
         'discount_amount',
         'currency',
@@ -25,7 +27,8 @@ class CouponRedemption extends Model
     ];
 
     // Relationships
-    public function coupon()
+    /** @return BelongsTo<Coupon, $this> */
+    public function coupon(): BelongsTo
     {
         return $this->belongsTo(Coupon::class);
     }

@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
+use App\Support\BusinessMoney;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property int|null $currency_id
+ */
 class Coupon extends Model
 {
     use HasFactory, SoftDeletes;
@@ -18,6 +22,8 @@ class Coupon extends Model
         'type',
         'discount_amount',
         'discount_percentage',
+        'max_discount_amount',
+        'user_id',
         'currency_id',
         'min_purchase_amount',
         'max_uses_per_user',
@@ -99,15 +105,32 @@ class Coupon extends Model
         return true;
     }
 
-    public function calculateDiscount($purchaseAmount): float
+    /** A personal coupon works for its owner only. */
+    public function belongsToOther(User $user): bool
+    {
+        return $this->user_id !== null && (int) $this->user_id !== (int) $user->id;
+    }
+
+    /** $currencyId is the currency of the purchase; a coupon with a maximum needs it. */
+    public function calculateDiscount($purchaseAmount, ?int $currencyId = null): float
     {
         if ($this->type === 'percentage' && $this->discount_percentage) {
             $discount = $purchaseAmount * ($this->discount_percentage / 100);
 
-            return min($discount, $purchaseAmount); // Don't exceed purchase amount
+            return round(min($discount, $purchaseAmount, $this->maximumIn($currencyId)), 2);
         }
 
         return min((float) $this->discount_amount, $purchaseAmount); // Don't exceed purchase amount
+    }
+
+    /** The most this coupon takes off, in the purchase currency. Without a rate it takes off nothing. */
+    private function maximumIn(?int $currencyId): float
+    {
+        if ($this->max_discount_amount === null) {
+            return PHP_FLOAT_MAX;
+        }
+
+        return (float) app(BusinessMoney::class)->convert((float) $this->max_discount_amount, $this->currency_id, $currencyId);
     }
 
     public static function findByCode(string $code): ?self

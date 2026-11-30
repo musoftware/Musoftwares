@@ -2301,6 +2301,7 @@
         "sidebar_commissions": "العمولات",
         "sidebar_contract_price_list": "قائمة الأسعار",
         "sidebar_programs": "البرامج",
+        "sidebar_apk_gallery": "معرض تطبيقات APK",
         "sidebar_contracts": "العقود",
         "sidebar_cost_transactions": "معاملات التكاليف",
         "sidebar_costs": "التكاليف",
@@ -2411,6 +2412,40 @@
         },
         "marketplace_package_features": "مميزات الباقة",
         "marketplace_package_features_hint": "ميزة في كل سطر."
+    },
+    "apk_gallery": {
+        "title": "معرض تطبيقات APK",
+        "subtitle": "ارفع وأدر تطبيقات الأندرويد اللي بتظهر للعملاء جوه تطبيق الموبايل.",
+        "add_apk": "إضافة تطبيق APK",
+        "edit_apk": "تعديل تطبيق APK",
+        "created": "تمت إضافة التطبيق للمعرض.",
+        "updated": "تم تحديث بيانات التطبيق.",
+        "deleted": "تم حذف التطبيق من المعرض.",
+        "file_missing": "ملف الـ APK غير موجود على السيرفر.",
+        "invalid_apk_extension": "لازم الملف يكون بامتداد .apk.",
+        "invalid_apk_file": "الملف المرفوع مش ملف APK صالح.",
+        "empty": "مفيش تطبيقات APK مرفوعة لسه.",
+        "search_placeholder": "ابحث بالاسم أو اسم الباكدج أو التصنيف...",
+        "name": "اسم التطبيق",
+        "package_name": "اسم الباكدج (Package Name)",
+        "package_name_hint": "مثال: com.musoftwares.pos — عشان التطبيق يعرف إذا كان متثبت أو محتاج تحديث",
+        "version_name": "رقم الإصدار",
+        "version_code": "كود الإصدار (Version Code)",
+        "category": "التصنيف",
+        "summary": "وصف مختصر",
+        "description": "الوصف الكامل",
+        "changelog": "الجديد في الإصدار",
+        "icon": "أيقونة التطبيق",
+        "apk_file": "ملف التطبيق (.apk)",
+        "apk_file_replace_hint": "سيبه فاضي لو مش عايز تغير ملف الـ APK الحالي.",
+        "published": "منشور",
+        "draft": "مخفي",
+        "featured": "مميز",
+        "sort_order": "ترتيب العرض",
+        "downloads": "التحميلات",
+        "size": "الحجم",
+        "status": "الحالة",
+        "confirm_delete": "هل متأكد إنك عايز تحذف التطبيق ده من المعرض؟"
     },
     "auth": {
         "actions": "الإجراءات",
@@ -4488,6 +4523,15 @@
         "solutions": {
             "cs1_title": "نظام إدارة علاقات العملاء لفودافون"
         }
+    },
+    "community": {
+        "no_links": "مينفعش تحط لينكات أو إيميلات في المجتمع.",
+        "no_phones": "مينفعش تحط أرقام تليفونات في المجتمع.",
+        "too_many": "كتبت كتير النهارده. جرب تاني بكرة.",
+        "banned": "مينفعش تكتب في المجتمع.",
+        "join_first": "انضم للمجتمع الأول.",
+        "push_title": ":name علق على البوست بتاعك",
+        "push_body": "افتح المجتمع وشوف التعليق."
     },
     "crm": {
         "add_a_note": "إضافة ملاحظة",
@@ -16776,6 +16820,20 @@
         "isaas_contract_signing": "جارٍ التوقيع...",
         "isaas_contract_sign": "توقيع العقد",
         "please_fix_the_errors_below": "صحح الآتي ثم احفظ تاني:"
+    },
+    "gifts": {
+        "cannot_use": "الكوبون مينفعش يتستخدم على الفاتورة دي.",
+        "top_up_reason": "هدية كوبون التطبيق :code على شحن المحفظة",
+        "push": {
+            "ending": {
+                "title": "الكوبون بتاعك بيخلص بكرة",
+                "body": "افتح التطبيق واستخدم الخصم قبل ما يروح."
+            },
+            "new": {
+                "title": "فيه كوبون جديد مستنيك",
+                "body": "افتح التطبيق وخد خصم الأسبوع ده."
+            }
+        }
     },
     "gold_saver": {
         "gold_saver_portfolio": "محفظة مدخرات الذهب",

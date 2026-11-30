@@ -209,6 +209,8 @@ class BalanceService extends BaseService
             }
 
             $user->add_balance($paid->amount, $reason, 'received', $paid->currencyId);
+            // this week's app coupon adds money on top of a big enough deposit
+            app(GiftCoupons::class)->rewardTopUp($user, $paid->amount, $paid->currencyId);
 
             return true;
         }, "Kashier deposit credit failed for user {$user->id}, trx {$trxId}");

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\DeviceTokenController;
 use App\Models\DeviceToken;
 use App\Models\User;
+use App\Services\BadgeCardService;
 use App\Services\MobileSignIn;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\JsonResponse;
@@ -117,6 +118,7 @@ class AuthController extends Controller
             'email_verified' => ! $user instanceof MustVerifyEmail || $user->hasVerifiedEmail(),
             'is_admin' => $user->isAdmin(),
             'can_use_ai' => SignedInWithGoogle::allows($user),
+            'badge' => app(BadgeCardService::class)->badgeOf($user),
         ];
     }
 }

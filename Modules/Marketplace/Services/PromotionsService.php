@@ -86,7 +86,7 @@ class PromotionsService
     {
         $coupon = Coupon::where('code', strtoupper($code))->where('is_active', true)->first();
 
-        if (!$coupon) {
+        if (!$coupon || $coupon->belongsToOther($user)) {
             throw new Exception(__('marketplace.coupon_invalid_or_inactive'));
         }
 

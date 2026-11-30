@@ -6,6 +6,11 @@ return [
 
     // The Android file offered on /download-app, inside public/
     'android_apk' => env('MOBILE_ANDROID_APK', 'uploads/app/musoftwares.apk'),
+    'android_package' => env('MOBILE_ANDROID_PACKAGE', 'com.musoftwares.app'),
+    'android_version_name' => env('MOBILE_ANDROID_VERSION_NAME', '1.4.0'),
+    'android_version_code' => (int) env('MOBILE_ANDROID_VERSION_CODE', 5),
+    'android_min_version_code' => (int) env('MOBILE_ANDROID_MIN_VERSION_CODE', 1),
+    'android_changelog' => env('MOBILE_ANDROID_CHANGELOG', ''),
 
     // The web version of the app (iPhone without the App Store), inside public/
     'web_app' => env('MOBILE_WEB_APP', 'webapp'),

@@ -2279,6 +2279,7 @@ return [
     'sidebar_commissions' => 'العمولات',
     'sidebar_contract_price_list' => 'قائمة الأسعار',
     'sidebar_programs' => 'البرامج',
+    'sidebar_apk_gallery' => 'معرض تطبيقات APK',
     'sidebar_contracts' => 'العقود',
     'sidebar_cost_transactions' => 'معاملات التكاليف',
     'sidebar_costs' => 'التكاليف',

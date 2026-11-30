@@ -20,7 +20,8 @@ class AdminCouponController extends Controller
 
     public function index()
     {
-        $coupons = Coupon::with('currencyRelation')
+        // the weekly app gifts are made by the system, one per client; the list shows the admin's own coupons
+        $coupons = Coupon::with('currencyRelation')->whereNull('user_id')
             ->orderBy('created_at', 'desc')
             ->paginate(15)
             ->through(fn ($c) => (new CouponResource($c))->resolve());

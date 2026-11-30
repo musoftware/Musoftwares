@@ -6,6 +6,7 @@ use App\Http\Controllers\Billing\InvoiceController;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\FinancialController;
 use App\Models\Invoice;
+use App\Services\GiftCoupons;
 use App\Support\InvoiceSummary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,6 +37,8 @@ class BillingController extends Controller
 
         return response()->json([
             'invoice' => InvoiceSummary::of($invoice),
+            // what this week's coupon would take off, so the app can offer it on this invoice
+            'gift_discount' => app(GiftCoupons::class)->discountFor($user, $invoice),
             'wallet' => [
                 'balance' => round((float) $user->balance(), 2),
                 'currency' => $user->currency_name(),

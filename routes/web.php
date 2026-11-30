@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminAndroidApkController;
 use App\Http\Controllers\Admin\AdminBlogArticleController;
 use App\Http\Controllers\Admin\AdminBusyTimesController;
 use App\Http\Controllers\Admin\AdminClientSoftwareWinbackController;
@@ -817,6 +818,7 @@ Route::middleware(['auth', 'verified', 'onboarding', 'admin'])->prefix('admin')-
     Route::get('quotations/{contract}/print', [AdminQuotationController::class, 'print'])->name('quotations.print');
 
     Route::resource('free-downloads', AdminFreeDownloadController::class)->except(['create', 'show', 'edit']);
+    Route::resource('apk-gallery', AdminAndroidApkController::class)->except(['show']);
 
     // ── Incoming Webhooks (Admin Settings) ────────────────────────
     Route::get('settings/incoming-webhooks', [IncomingWebhooksController::class, 'index'])->name('settings.incoming-webhooks.index');

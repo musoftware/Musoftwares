@@ -259,3 +259,12 @@ Schedule::command(\App\Console\Commands\SendDailyGiftReminder::class)
     ->dailyAt('19:00')
     ->timezone('Africa/Cairo')
     ->withoutOverlapping(5);
+
+// The weekly app coupon: end discounts that were not paid in time, and remind its owners
+Schedule::command(\App\Console\Commands\ReleaseUnpaidGiftDiscounts::class)
+    ->everyTenMinutes()
+    ->withoutOverlapping(10);
+Schedule::command(\App\Console\Commands\SendGiftCouponReminder::class)
+    ->dailyAt('18:00')
+    ->timezone('Africa/Cairo')
+    ->withoutOverlapping(5);
