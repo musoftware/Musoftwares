@@ -168,7 +168,8 @@ class UserMergeTest extends TestCase
 
     public function test_select_page_excludes_survivor_and_soft_deleted(): void
     {
-        $admin = User::factory()->create(['onboarding_completed' => true]);
+        // a fixed name: a random one sometimes held "ali" and the admin turned up in the search
+        $admin = User::factory()->create(['onboarding_completed' => true, 'name' => 'Owner', 'email' => 'owner@example.com']);
         $admin->assignRole('admin');
         $survivor = User::factory()->create(['name' => 'Alice', 'email' => 'alice@example.com']);
         $match = User::factory()->create(['name' => 'Alicia', 'email' => 'alicia@example.com']);
