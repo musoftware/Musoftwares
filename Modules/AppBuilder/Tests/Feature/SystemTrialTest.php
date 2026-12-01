@@ -104,6 +104,20 @@ class SystemTrialTest extends TestCase
             ->assertSee(['student@hessa.test', 'teacher@hessa.test', 'admin@hessa.test', 'https://demo-ab12cd34.musoftwares.com/app/', __('builder.system_trial.open_app')]);
     }
 
+    public function test_the_chatbot_trial_lists_the_owner_and_agent_and_says_to_add_an_ai_key(): void
+    {
+        SoftwareProduct::create(['slug' => 'ai-chatbot-system', 'name_en' => 'Chatbot', 'name_ar' => 'شات بوت', 'price' => 5000, 'currency' => 'EGP', 'is_active' => true]);
+        $this->signInWithGoogle();
+        $this->post('/services/ai-chatbot-system/try');
+        $trial = SystemTrial::latest('id')->firstOrFail();
+        $this->assertSame('ai-chatbot', $trial->starter);
+
+        $this->goLive($trial);
+        $this->getJson('/services/ai-chatbot-system/try/status')->assertJsonPath('accounts.agent', 'sara@raddad.test')->assertJsonPath('app_url', null)
+            ->assertJsonPath('note', __('builder.system_trial.notes.own_ai_key'));
+        $this->get('/services/ai-chatbot-system/try')->assertOk()->assertSee(['admin@raddad.test', 'sara@raddad.test', 'aistudio.google.com']);
+    }
+
     public function test_one_trial_at_a_time_and_three_a_month(): void
     {
         $this->signInWithGoogle();

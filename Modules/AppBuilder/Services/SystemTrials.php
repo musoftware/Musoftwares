@@ -24,7 +24,8 @@ class SystemTrials
     /**
      * The /services page => the ready program on the worker PC (deploy\starters.json there) and the demo account
      * to sign in with. Every demo account in a trial gets the trial's own password. A system with several roles lists
-     * them in `accounts` (role => email); `app` is the path of its phone app inside the trial.
+     * them in `accounts` (role => email); `app` is the path of its phone app inside the trial; `note` names a line
+     * the live trial page shows (builder.system_trial.notes.*).
      */
     public const CATALOG = [
         'workshop-system' => ['starter' => 'auto-care', 'login' => 'owner@autocare.test'],
@@ -53,6 +54,11 @@ class SystemTrials
             'starter' => 'teachers-platform', 'login' => 'student@hessa.test', 'app' => '/app/',
             'accounts' => ['student' => 'student@hessa.test', 'teacher' => 'teacher@hessa.test', 'owner' => 'admin@hessa.test'],
         ],
+        // Node.js and MySQL. A trial has no AI key of ours: the visitor adds their own (owner's choice, 2026-12-02).
+        'ai-chatbot-system' => [
+            'starter' => 'ai-chatbot', 'login' => 'admin@raddad.test', 'note' => 'own_ai_key',
+            'accounts' => ['owner' => 'admin@raddad.test', 'agent' => 'sara@raddad.test'],
+        ],
     ];
 
     /** A request nobody picked up in this time (the PC is off or full all day) is closed, so the visitor may ask again. */
@@ -70,6 +76,14 @@ class SystemTrials
     public function accounts(string $productSlug): array
     {
         return self::CATALOG[$productSlug]['accounts'] ?? [];
+    }
+
+    /** A line the live trial page shows for this system, or null. */
+    public function note(string $productSlug): ?string
+    {
+        $key = self::CATALOG[$productSlug]['note'] ?? null;
+
+        return $key ? __('builder.system_trial.notes.'.$key) : null;
     }
 
     /** The phone app inside a live trial, for systems that come with one. */

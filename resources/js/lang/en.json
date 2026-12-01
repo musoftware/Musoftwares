@@ -3082,7 +3082,11 @@
             "accounts": {
                 "student": "Student account",
                 "teacher": "Teacher account",
-                "owner": "Platform owner account"
+                "owner": "Owner account",
+                "agent": "Customer service agent account"
+            },
+            "notes": {
+                "own_ai_key": "For the bot to answer, add an AI key on the \"AI\" page (a free Gemini key from aistudio.google.com takes a minute). The knowledge and sample chats are ready."
             },
             "all_accounts": "Every demo account (cashier, accountant and the others) uses the same password.",
             "until": "Runs until",

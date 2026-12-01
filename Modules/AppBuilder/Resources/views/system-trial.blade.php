@@ -43,6 +43,9 @@
                     @endforeach
                 </dl>
                 <p class="text-sm text-black/60">{{ __('builder.system_trial.all_accounts') }}</p>
+                @if (! empty($state['note']))
+                    <p class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{{ $state['note'] }}</p>
+                @endif
                 <a href="{{ $state['url'] }}" target="_blank" rel="noopener"
                    class="h-12 px-8 inline-flex w-full items-center justify-center rounded-xl bg-[var(--sw-accent)] text-white font-semibold">
                     {{ __('builder.system_trial.open') }}

@@ -179,7 +179,7 @@ class SystemsCatalog
         return [self::autoCare(), self::clinic(), self::coffee(), self::gym(), self::mobileShop(), self::salon(), ...SystemsCatalogExtra::systems(),
             ...SystemsCatalogEducation::systems(), ...SystemsCatalogLab::systems(), SystemsCatalogRealEstate::system(),
             ...SystemsCatalogWholesale::systems(), SystemsCatalogSupermarket::system(), SystemsCatalogNursery::system(),
-            SystemsCatalogMenu::system(), ...SystemsCatalogSaas::systems(), SystemsCatalogTeachers::system(),
+            SystemsCatalogMenu::system(), ...SystemsCatalogSaas::systems(), SystemsCatalogTeachers::system(), SystemsCatalogChatbot::system(),
         ];
     }
 
