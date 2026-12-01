@@ -54,7 +54,7 @@ class SystemTrialController extends Controller
         return response()->json($trial ? $this->state($trial) : ['status' => null]);
     }
 
-    /** @return array{status: string, url: ?string, login: ?string, password: ?string, expires_at: ?string, ahead: int} */
+    /** @return array{status: string, url: ?string, app_url: ?string, login: ?string, accounts: array<string, string>, password: ?string, expires_at: ?string, ahead: int} */
     private function state(SystemTrial $trial): array
     {
         $live = $trial->isLive();
@@ -62,7 +62,9 @@ class SystemTrialController extends Controller
         return [
             'status' => $trial->shownStatus(),
             'url' => $live ? $trial->url : null,
+            'app_url' => $live ? $this->trials->appUrl($trial) : null,
             'login' => $live ? $trial->login_email : null,
+            'accounts' => $live ? $this->trials->accounts($trial->product_slug) : [],
             'password' => $live ? $trial->password : null,
             'expires_at' => $live ? $trial->expires_at?->toIso8601String() : null,
             // how many asked before this one and still wait for a place

@@ -61,7 +61,7 @@ class SystemsCatalog
         return $program;
     }
 
-    /** The stack and the demo data line come from the system: Laravel with demo data unless it says otherwise. */
+    /** The stack and the demo data line come from the system: Laravel with demo data unless it says otherwise. A system may describe its custom plan itself. */
     private static function plans(array $system): array
     {
         $stack = $system['stack'] ?? 'Laravel';
@@ -74,8 +74,8 @@ class SystemsCatalog
                 'description' => "Full {$stack} source code, {$guide}, as it is. No modifications. You host it yourself.",
                 'description_ar' => "كود {$stack} كامل مع {$guideAr}، زي ما هو من غير أي تعديلات. أنت اللي بتستضيفه."],
             ['key' => 'custom', 'name' => 'Source code with changes', 'name_ar' => 'الكود مع التعديلات', 'price' => self::CUSTOM_PRICE,
-                'description' => 'The full source code plus any programming change your business needs. Any change request is available. We agree the list with you on WhatsApp.',
-                'description_ar' => 'الكود المصدري كامل مع أي تعديل برمجي يحتاجه شغلك. أي طلب برمجي للتعديل متاح. بنتفق معاك على القائمة على الواتساب.'],
+                'description' => $system['custom_plan']['en'] ?? 'The full source code plus any programming change your business needs. Any change request is available. We agree the list with you on WhatsApp.',
+                'description_ar' => $system['custom_plan']['ar'] ?? 'الكود المصدري كامل مع أي تعديل برمجي يحتاجه شغلك. أي طلب برمجي للتعديل متاح. بنتفق معاك على القائمة على الواتساب.'],
         ];
     }
 

@@ -88,6 +88,22 @@ class SystemTrialTest extends TestCase
         $this->assertSame(SystemTrial::ENDED, $trial->refresh()->status);
     }
 
+    public function test_the_teachers_platform_trial_shows_every_role_and_the_phone_app(): void
+    {
+        SoftwareProduct::create(['slug' => 'teachers-video-platform', 'name_en' => 'Teachers', 'name_ar' => 'المدرسين', 'price' => 5000, 'currency' => 'EGP', 'is_active' => true]);
+        $this->signInWithGoogle();
+        $this->post('/services/teachers-video-platform/try');
+        $trial = SystemTrial::latest('id')->firstOrFail();
+        $this->assertSame('teachers-platform', $trial->starter);
+        $this->getJson('/services/teachers-video-platform/try/status')->assertJsonPath('app_url', null)->assertJsonPath('accounts', []);
+
+        $this->goLive($trial);
+        $this->getJson('/services/teachers-video-platform/try/status')->assertJsonPath('app_url', 'https://demo-ab12cd34.musoftwares.com/app/')
+            ->assertJsonPath('accounts.teacher', 'teacher@hessa.test');
+        $this->get('/services/teachers-video-platform/try')->assertOk()
+            ->assertSee(['student@hessa.test', 'teacher@hessa.test', 'admin@hessa.test', 'https://demo-ab12cd34.musoftwares.com/app/', __('builder.system_trial.open_app')]);
+    }
+
     public function test_one_trial_at_a_time_and_three_a_month(): void
     {
         $this->signInWithGoogle();

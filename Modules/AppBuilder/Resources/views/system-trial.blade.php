@@ -26,10 +26,15 @@
         @if ($status === 'live')
             <section class="rounded-2xl border border-black/10 bg-white p-6 space-y-5 shadow-sm" aria-labelledby="trial-live">
                 <h2 id="trial-live" class="text-xl font-bold">{{ __('builder.system_trial.live') }}</h2>
+                @php
+                    // a system with several kinds of account shows each one; the others show the one login
+                    $logins = collect($state['accounts'] ?? [])->mapWithKeys(fn ($email, $role) => [__('builder.system_trial.accounts.'.$role) => $email])
+                        ->whenEmpty(fn ($none) => collect([__('builder.system_trial.login') => $state['login']]));
+                @endphp
                 <dl class="space-y-3">
-                    @foreach (['login' => $state['login'], 'password' => $state['password']] as $key => $value)
+                    @foreach ([...$logins->all(), __('builder.system_trial.password') => $state['password']] as $label => $value)
                         <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 p-3">
-                            <dt class="text-sm text-black/60">{{ __('builder.system_trial.'.$key) }}</dt>
+                            <dt class="text-sm text-black/60">{{ $label }}</dt>
                             <dd class="flex items-center gap-2 min-w-0">
                                 <code class="font-mono text-base break-all" dir="ltr">{{ $value }}</code>
                                 <button type="button" data-copy="{{ $value }}" class="min-h-11 min-w-11 rounded-lg border border-black/15 px-3 text-sm font-semibold">{{ __('builder.system_trial.copy') }}</button>
@@ -42,6 +47,13 @@
                    class="h-12 px-8 inline-flex w-full items-center justify-center rounded-xl bg-[var(--sw-accent)] text-white font-semibold">
                     {{ __('builder.system_trial.open') }}
                 </a>
+                @if (! empty($state['app_url']))
+                    <a href="{{ $state['app_url'] }}" target="_blank" rel="noopener"
+                       class="h-12 px-8 inline-flex w-full items-center justify-center rounded-xl border-2 border-[var(--sw-ink)] text-[var(--sw-ink)] font-semibold">
+                        {{ __('builder.system_trial.open_app') }}
+                    </a>
+                    <p class="text-sm text-black/60">{{ __('builder.system_trial.app_note') }}</p>
+                @endif
                 <p class="text-sm text-black/60">
                     {{ __('builder.system_trial.until') }}
                     <time datetime="{{ $state['expires_at'] }}" data-local-time dir="ltr">{{ \Illuminate\Support\Carbon::parse($state['expires_at'])->timezone('Africa/Cairo')->format('Y-m-d H:i') }}</time>

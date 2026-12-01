@@ -23,7 +23,8 @@ class SystemTrials
 
     /**
      * The /services page => the ready program on the worker PC (deploy\starters.json there) and the demo account
-     * to sign in with. Every demo account in a trial gets the trial's own password.
+     * to sign in with. Every demo account in a trial gets the trial's own password. A system with several roles lists
+     * them in `accounts` (role => email); `app` is the path of its phone app inside the trial.
      */
     public const CATALOG = [
         'workshop-system' => ['starter' => 'auto-care', 'login' => 'owner@autocare.test'],
@@ -47,6 +48,11 @@ class SystemTrials
         'contracting-system' => ['starter' => 'construction-projects', 'login' => 'admin@construction.test'],
         'law-office-system' => ['starter' => 'law-firm', 'login' => 'admin@law.test'],
         'private-school-system' => ['starter' => 'private-school', 'login' => 'admin@school.test'],
+        // Node.js and MySQL. The trial also serves the student phone app built for the browser at /app/.
+        'teachers-video-platform' => [
+            'starter' => 'teachers-platform', 'login' => 'student@hessa.test', 'app' => '/app/',
+            'accounts' => ['student' => 'student@hessa.test', 'teacher' => 'teacher@hessa.test', 'owner' => 'admin@hessa.test'],
+        ],
     ];
 
     /** A request nobody picked up in this time (the PC is off or full all day) is closed, so the visitor may ask again. */
@@ -58,6 +64,20 @@ class SystemTrials
     public function offers(string $productSlug): bool
     {
         return isset(self::CATALOG[$productSlug]);
+    }
+
+    /** @return array<string, string> role => demo email, when the system has more than one kind of account */
+    public function accounts(string $productSlug): array
+    {
+        return self::CATALOG[$productSlug]['accounts'] ?? [];
+    }
+
+    /** The phone app inside a live trial, for systems that come with one. */
+    public function appUrl(SystemTrial $trial): ?string
+    {
+        $path = self::CATALOG[$trial->product_slug]['app'] ?? null;
+
+        return $path && $trial->url ? rtrim($trial->url, '/').$path : null;
     }
 
     /** The account's trial of this system that is still open, or its latest one. */

@@ -43,6 +43,9 @@ class TeachersPlatformCatalogTest extends TestCase
 
         $this->assertSame([5000, 20000], array_column($program['plans'], 'price'));
         $this->assertSame('Full Node.js source code, install guide, as it is. No modifications. You host it yourself.', $program['plans'][0]['description']);
+        // owner's rule: the phone app's code comes only with the 20,000 plan
+        $this->assertStringContainsString('Flutter phone app code', $program['plans'][1]['description']);
+        $this->assertStringContainsString('تطبيق الموبايل', $program['plans'][1]['description_ar']);
 
         $page = json_encode($program['landing']['en'], JSON_UNESCAPED_UNICODE);
         foreach (['Node.js 20', 'ffmpeg', 'Arabic only', 'no website anywhere can block it fully', 'no payment gateway'] as $fact) {
