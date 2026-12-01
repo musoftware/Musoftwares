@@ -2448,6 +2448,24 @@
         "status": "Status",
         "confirm_delete": "Remove this APK from the gallery?"
     },
+    "app_push": {
+        "daily_gift": {
+            "title": "Your gift for today is waiting",
+            "body": "Open the app and take today's gift before the day ends."
+        },
+        "daily_gift_streak": {
+            "title": "Keep your streak",
+            "body": "You opened the app :days days in a row. Open it today and take your gift."
+        },
+        "apk": {
+            "title": "New app: :name",
+            "body": ":summary Get it free from the app."
+        },
+        "balance": {
+            "title": "You received :amount",
+            "body": ":reason"
+        }
+    },
     "auth": {
         "actions": "Actions",
         "add_a_note": "Add A Note",
@@ -19960,6 +19978,8 @@
         "meta_description": "Desktop programs and marketing services you can buy online with no account: bulk messaging, lead data, email campaigns, official WhatsApp setup and more.",
         "subtitle": "Desktop programs, business systems and done-for-you services. Clear prices, no login to order.",
         "try_system": "Try it free for 24 hours",
+        "section_link": "Copy the link to this section",
+        "section_link_copied": "Link copied",
         "buy": "Buy now",
         "details": "See details",
         "price_not_set": "This program is not open for sale yet.",
