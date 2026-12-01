@@ -4200,6 +4200,10 @@
             "home": "Home"
         },
         "plans": {
+            "programs_title": "Programs",
+            "programs_hint": "Desktop programs with a license. Buy one on its page and the license turns on by itself after payment.",
+            "program_buy": "Buy",
+            "not_for_sale": "That is no longer sold. Pick from what is on this page.",
             "title": "Choose your plan",
             "hint": "Pick only what you need, then pay from your wallet or by card.",
             "mine": "My subscriptions",
