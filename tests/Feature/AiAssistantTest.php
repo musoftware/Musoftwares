@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AssistantExchange;
 use App\Models\Currency;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
@@ -68,8 +69,8 @@ class AiAssistantTest extends TestCase
         $this->flushHeaders();
 
         // both questions belong to one visitor, and the page is kept without its query
-        $exchange = \App\Models\AssistantExchange::latest('id')->first();
-        $this->assertSame(2, \App\Models\AssistantExchange::where('visitor', $exchange->visitor)->count());
+        $exchange = AssistantExchange::latest('id')->first();
+        $this->assertSame(2, AssistantExchange::where('visitor', $exchange->visitor)->count());
         $this->assertSame(['how much?', 'From 50 USD', '/pricing'], [$exchange->question, $exchange->answer, $exchange->page]);
 
         $admin = User::factory()->create(['onboarding_completed' => true]);
@@ -216,12 +217,10 @@ class AiAssistantTest extends TestCase
         $this->assertCount(1, $this->model->calls);
     }
 
-    public function test_the_button_shows_on_the_site_only_when_a_key_exists(): void
+    public function test_public_pages_have_no_floating_assistant_button(): void
     {
-        $this->get('/?lang=ar')->assertOk()->assertSee('id="ai-assistant"', false)->assertSee('اسأل المساعد');
-
-        config(['services.anthropic.key' => null]);
-        $this->get('/?lang=ar')->assertOk()->assertDontSee('id="ai-assistant"', false);
+        // the floating bubble was taken off the public pages on 2026-11-29; the homepage sends visitors to /ai instead
+        $this->get('/?lang=ar')->assertOk()->assertDontSee('id="ai-assistant"', false)->assertSee('href="/ai"', false);
     }
 
     public function test_visitors_in_egypt_do_not_see_the_english_link_in_the_footer(): void

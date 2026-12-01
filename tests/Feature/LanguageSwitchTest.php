@@ -20,7 +20,7 @@ class LanguageSwitchTest extends TestCase
         $html = $this->get('/portfolio?lang=ar&ref=abc')->assertOk()->getContent();
 
         $this->assertStringContainsString('<html lang="ar" dir="rtl"', $html);
-        preg_match_all('~<a href="([^"]+)" lang="en" hreflang="en"~', $html, $links);
+        preg_match_all('~<a href="([^"]+)" lang="en"~', $html, $links);
         $this->assertCount(3, $links[1], 'desktop header, phone menu, footer');
         foreach ($links[1] as $url) {
             parse_str((string) parse_url(html_entity_decode($url), PHP_URL_QUERY), $query);
@@ -56,8 +56,8 @@ class LanguageSwitchTest extends TestCase
             }
         });
 
-        $html = $this->get('/?lang=en')->assertOk()->getContent();
+        $html = $this->get('/')->assertOk()->getContent();
         $this->assertStringContainsString('<html lang="ar" dir="rtl"', $html);
-        $this->assertStringNotContainsString('hreflang="en" class', $html);
+        $this->assertSame(0, preg_match('~<a href="[^"]+" lang="en"~', $html));
     }
 }

@@ -3,11 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use App\Support\SiteStores;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia;
-use Modules\SoftwareStore\Models\SoftwareProduct;
-use Modules\SoftwareStore\Services\FreeTools;
 use Tests\TestCase;
 
 class SiteHeaderTest extends TestCase
@@ -16,17 +13,23 @@ class SiteHeaderTest extends TestCase
 
     private const PAGES = ['/', '/services', '/how-we-work', '/portfolio', '/library'];
 
-    public function test_every_public_page_shows_the_same_header_with_the_services_and_stores_menus(): void
+    private const HEADER_LINKS = ['/#services', '/#work', '/#how', '/#contact', '/about/mahmoud-amin'];
+
+    public function test_every_public_page_shows_the_same_simple_header(): void
     {
         foreach (self::PAGES as $page) {
             $html = $this->get($page.'?lang=ar')->assertOk()->getContent();
 
-            $this->assertStringContainsString('id="mega-menu"', $html, $page);
-            $this->assertStringContainsString('id="stores-menu"', $html, $page);
-            $this->assertStringContainsString('id="site-mobile-menu"', $html, $page);
-            $this->assertStringContainsString('خدماتنا', $html, $page);
-            $this->assertStringContainsString('متاجرنا', $html, $page);
             $this->assertSame(1, substr_count($html, '<header'), $page.' must have one header');
+            $this->assertStringContainsString('id="site-mobile-menu"', $html, $page);
+            $this->assertStringContainsString('اللي بعمله', $html, $page);
+            $this->assertStringContainsString('كلمني', $html, $page);
+            foreach (self::HEADER_LINKS as $link) {
+                $this->assertStringContainsString('href="'.$link.'"', $html, $page.' '.$link);
+            }
+            // the old mega menu and stores menu are gone
+            $this->assertStringNotContainsString('id="mega-menu"', $html, $page);
+            $this->assertStringNotContainsString('id="stores-menu"', $html, $page);
         }
     }
 
@@ -34,8 +37,9 @@ class SiteHeaderTest extends TestCase
     {
         $html = $this->get('/?lang=en')->assertOk()->getContent();
 
-        $this->assertStringContainsString('href="'.route('services.index').'"', $html);
+        $this->assertStringContainsString('href="/services"', $html);
         $this->assertStringContainsString('href="/portfolio"', $html);
+        $this->assertStringContainsString('href="/login"', $html);
         $this->assertStringNotContainsString('mobile-home-menu', $html);
         $this->assertStringNotContainsString('STUDIO', $html);
     }
@@ -49,12 +53,16 @@ class SiteHeaderTest extends TestCase
 
     public function test_the_footer_follows_the_language_of_the_page(): void
     {
-        $arabic = $this->get('/?lang=ar')->assertOk()->getContent();
-        $english = $this->get('/?lang=en')->assertOk()->getContent();
+        $arabic = $this->footerOf('/?lang=ar');
+        $english = $this->footerOf('/?lang=en');
 
-        $this->assertStringContainsString('سياسة الخصوصية', $arabic);
-        $this->assertStringNotContainsString('Sovereignty', $arabic);
-        $this->assertStringContainsString('Data Protection Officer', $english);
+        $this->assertStringContainsString('الخصوصية', $arabic);
+        $this->assertStringContainsString('جميع الحقوق محفوظة', $arabic);
+        $this->assertStringNotContainsString('All rights reserved', $arabic);
+
+        $this->assertStringContainsString('Privacy', $english);
+        $this->assertStringContainsString('All rights reserved', $english);
+        $this->assertStringNotContainsString('جميع الحقوق محفوظة', $english);
     }
 
     public function test_react_public_pages_get_the_same_menu_links_from_the_server(): void
@@ -64,47 +72,29 @@ class SiteHeaderTest extends TestCase
                 ->has('siteNav.main', 3)
                 ->where('siteNav.main.0.url', '/portfolio')
                 ->where('siteNav.mega.0.key', 'custom')
-                ->where('siteNav.mega.0.links.0.url', '/start-project')
-                ->where('siteNav.intro.url', '/start-project')
+                ->where('siteNav.mega.0.links.0.url', '/ai')
+                ->where('siteNav.intro.url', '/ai')
                 ->has('siteNav.stores', 4)
                 ->where('siteNav.stores.0.name', 'شغلانة')
                 ->where('siteNav.stores.1.url', '/store')
         );
     }
 
-    public function test_custom_work_comes_first_and_every_menu_says_what_we_do(): void
+    public function test_the_main_message_says_what_we_do_and_the_first_step_is_the_ai_chat(): void
     {
         $html = $this->get('/?lang=ar')->assertOk()->getContent();
 
-        $this->assertStringContainsString('إحنا شركة برمجة', $html);
-        $this->assertStringContainsString('href="/start-project"', $html);
-        $this->assertLessThan(strpos($html, 'أدوات مجانية'), strpos($html, 'برمجة على مقاس شغلك'));
+        $this->assertStringContainsString('بعملك البرنامج اللي شغلك محتاجه', $html);
+        $this->assertStringContainsString('href="/ai"', $html);
+        $this->assertLessThan(strpos($html, 'id="work"'), strpos($html, 'href="/ai"'));
     }
 
-    public function test_the_stores_menu_shows_each_store_with_its_picture(): void
+    private function footerOf(string $url): string
     {
-        $html = $this->get('/?lang=ar')->assertOk()->getContent();
+        $html = $this->get($url)->assertOk()->getContent();
+        $start = strpos($html, '<footer');
+        $this->assertNotFalse($start, $url.' must have a footer');
 
-        foreach (SiteStores::cards('ar') as $store) {
-            $this->assertStringContainsString('href="'.$store['url'].'"', $html, $store['key']);
-            $this->assertStringContainsString($store['name'], $html, $store['key']);
-            $this->assertFileExists(public_path(ltrim($store['image'], '/')), $store['key']);
-        }
-    }
-
-    public function test_the_menu_shows_every_active_product_and_links_to_all_free_tools(): void
-    {
-        $visible = SoftwareProduct::create(['slug' => 'menu-test-system', 'name_en' => 'Menu test system', 'name_ar' => 'نظام اختبار القائمة', 'is_active' => true]);
-        $hidden = SoftwareProduct::create(['slug' => 'hidden-test-system', 'name_en' => 'Hidden system', 'name_ar' => 'نظام مخفي', 'is_active' => false]);
-
-        $html = $this->get('/?lang=ar')->assertOk()->getContent();
-
-        $this->assertStringContainsString('href="/marketplace/catalog"', $html);
-        $this->assertStringContainsString('href="/services/'.$visible->slug.'"', $html);
-        $this->assertStringNotContainsString('href="/services/'.$hidden->slug.'"', $html);
-
-        $this->assertStringContainsString('href="/services/tools/'.FreeTools::slugs()[0].'"', $html);
-        $this->assertStringContainsString('href="/services/tools"', $html);
-        $this->assertStringContainsString('شوف الكل ('.count(FreeTools::slugs()).')', $html);
+        return substr($html, $start, strpos($html, '</footer>', $start) - $start);
     }
 }

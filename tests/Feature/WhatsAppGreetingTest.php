@@ -31,7 +31,7 @@ class WhatsAppGreetingTest extends TestCase
             preg_match_all('~https://wa\.me/[^"\'\s<>]+~', html_entity_decode($html), $found);
             $messages = array_values(array_filter(array_map(fn (string $url) => $this->decode($url)[1], $found[0])));
 
-            $this->assertGreaterThanOrEqual(3, count($messages), "hero, end button, floating button and phone bar ($lang)");
+            $this->assertGreaterThanOrEqual(2, count($messages), "contact button and phone bar ($lang)");
             foreach ($messages as $message) {
                 $this->assertSame($greeting, $message);
             }

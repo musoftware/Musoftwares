@@ -90,17 +90,17 @@ class GeneralServicesTest extends TestCase
             ->assertSessionHasErrors('plan_key');
     }
 
-    public function test_homepage_shows_the_business_switcher_without_store_price_groups(): void
+    public function test_homepage_shows_no_store_price_groups(): void
     {
         $this->seedServices();
         SoftwareProduct::query()->update(['is_active' => true]);
 
         $html = $this->get('/?lang=ar')->assertOk()->getContent();
 
-        $this->assertStringContainsString('data-business-switcher', $html);
-        $this->assertStringContainsString('صيدلية', $html);
-        // the store's price groups live on /services; the homepage only shows ready programs as samples
+        // the store's programs and price groups live on /services; the homepage is about custom work
+        $this->assertStringNotContainsString('data-business-switcher', $html);
         $this->assertStringNotContainsString('إيه اللي بنقدمه؟', $html);
+        $this->assertStringContainsString('href="/services"', $html);
     }
 
     public function test_legacy_company_service_urls_still_resolve(): void

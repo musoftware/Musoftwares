@@ -62,6 +62,6 @@ class PortfolioProjectPageTest extends TestCase
 
     public function test_home_links_a_real_client_project_under_the_main_message(): void
     {
-        $this->get('/?lang=ar')->assertOk()->assertSeeInOrder(['ابدأ مشروعك', 'من شغلنا لعملاء:', 'موقع منتجع أسيل باي على البحر الأحمر'], false);
+        $this->get('/?lang=ar')->assertOk()->assertSeeInOrder(['بعملك البرنامج اللي شغلك محتاجه', 'id="work"', 'href="/portfolio/acelbay"', 'موقع منتجع أسيل باي على البحر الأحمر'], false);
     }
 }

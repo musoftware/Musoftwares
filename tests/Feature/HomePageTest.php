@@ -17,8 +17,8 @@ class HomePageTest extends TestCase
     {
         $response = $this->get('/?lang=ar')->assertOk();
 
-        $response->assertSee('بنعملك البرنامج أو الموقع أو التطبيق اللي شغلك محتاجه');
-        $response->assertSee('شغل عملناه لعملاء حقيقيين');
+        $response->assertSee('بعملك البرنامج اللي شغلك محتاجه');
+        $response->assertSee('مشاريع حقيقية شغالة دلوقتي');
         $response->assertSee('/portfolio/acelbay', false);
         $response->assertSee('/portfolio/food-lab', false);
 

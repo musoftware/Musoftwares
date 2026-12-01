@@ -58,7 +58,7 @@ class EnglishGalleryTest extends TestCase
         $this->assertStringContainsString('shot-01.png', $product->galleryUrlsFor()[0]);
     }
 
-    public function test_the_product_page_and_the_homepage_show_the_picture_of_the_visitor_language(): void
+    public function test_the_product_page_shows_the_picture_of_the_visitor_language(): void
     {
         $this->productWithBothGalleries();
 
@@ -69,9 +69,6 @@ class EnglishGalleryTest extends TestCase
         $this->get('/services/pharmacy-system?lang=ar')->assertOk()
             ->assertSee('uploads/software-products/pharmacy-system/shot-01.png', false)
             ->assertDontSee('uploads/software-products/pharmacy-system/en-01.png', false);
-
-        $this->get('/?lang=en')->assertOk()->assertSee('uploads/software-products/pharmacy-system/en-01.png', false);
-        $this->get('/?lang=ar')->assertOk()->assertSee('uploads/software-products/pharmacy-system/shot-01.png', false);
     }
 
     public function test_saving_the_product_in_the_admin_keeps_the_english_pictures(): void

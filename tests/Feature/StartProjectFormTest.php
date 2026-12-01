@@ -4,21 +4,26 @@ namespace Tests\Feature;
 
 use App\Models\GuestTicket;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
- * The start-project form now asks plain questions first (what you need, your business, the problem)
- * and keeps technical details optional. It still posts the same keys to /tools/lead-capture.
+ * The start-project form page is gone: /start-project and the other old form links send visitors to
+ * the AI chat at /ai. The form text and /tools/lead-capture still work for the requests it sends.
  */
 class StartProjectFormTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_page_renders_the_form_with_its_text_in_both_languages(): void
+    public function test_the_old_form_pages_send_visitors_to_the_ai_chat(): void
+    {
+        foreach (['/start-project', '/build', '/wizard', '/system-builder'] as $url) {
+            $this->get($url)->assertStatus(301)->assertRedirect('/ai');
+        }
+    }
+
+    public function test_the_form_text_exists_in_both_languages(): void
     {
         foreach (['ar' => 'إيه اللي محتاجه؟', 'en' => 'What do you need?'] as $lang => $question) {
-            $this->get('/start-project?lang='.$lang)->assertOk()->assertInertia(fn (Assert $page) => $page->component('Public/Wizard/SystemBuilder'));
             $this->assertSame($question, __('start_project.solution_label', [], $lang));
         }
     }

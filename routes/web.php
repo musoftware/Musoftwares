@@ -1,36 +1,45 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAndroidApkController;
+use App\Http\Controllers\Admin\AdminAssistantChatController;
 use App\Http\Controllers\Admin\AdminBlogArticleController;
 use App\Http\Controllers\Admin\AdminBusyTimesController;
 use App\Http\Controllers\Admin\AdminClientSoftwareWinbackController;
+use App\Http\Controllers\Admin\AdminCommissionController;
 use App\Http\Controllers\Admin\AdminContractController;
 use App\Http\Controllers\Admin\AdminCouponController;
 use App\Http\Controllers\Admin\AdminCurrencyController;
 use App\Http\Controllers\Admin\AdminCurrencyExchangeController;
-use App\Http\Controllers\Admin\AdminFreeDownloadController;
+use App\Http\Controllers\Admin\AdminDataSubjectRequestController;
 use App\Http\Controllers\Admin\AdminEmailTemplateController;
+use App\Http\Controllers\Admin\AdminFreeDownloadController;
+use App\Http\Controllers\Admin\AdminInvoiceBoardController;
 use App\Http\Controllers\Admin\AdminLanguageLineController;
+use App\Http\Controllers\Admin\AdminMicroServiceController;
+use App\Http\Controllers\Admin\AdminMigrationController;
 use App\Http\Controllers\Admin\AdminOutgoingEmailController;
 use App\Http\Controllers\Admin\AdminPartnerGatewayController;
 use App\Http\Controllers\Admin\AdminPaymentMethodController;
-use App\Http\Controllers\Client\ClientPartnerGatewayController;
 use App\Http\Controllers\Admin\AdminPointPackageController;
 use App\Http\Controllers\Admin\AdminPointsController;
+use App\Http\Controllers\Admin\AdminProjectVaultController;
 use App\Http\Controllers\Admin\AdminPromptController;
+use App\Http\Controllers\Admin\AdminQuickContractController;
 use App\Http\Controllers\Admin\AdminQuotationController;
-use App\Http\Controllers\Admin\AdminMigrationController;
-use App\Http\Controllers\Admin\AdminSetupController;
 use App\Http\Controllers\Admin\AdminSettingController;
+use App\Http\Controllers\Admin\AdminSetupController;
+use App\Http\Controllers\Admin\AdminSidebarFavoritesController;
 use App\Http\Controllers\Admin\AdminTaskController;
 use App\Http\Controllers\Admin\AdminTicketController;
 use App\Http\Controllers\Admin\AdminTransactionController;
 use App\Http\Controllers\Admin\AdminUserLoanController;
 use App\Http\Controllers\Admin\AdminVoucherController;
 use App\Http\Controllers\Admin\AdminWithdrawRequestController;
+use App\Http\Controllers\Admin\BoardCategoryController;
 use App\Http\Controllers\Admin\BroadcastNotificationController;
 use App\Http\Controllers\Admin\BusinessController;
 use App\Http\Controllers\Admin\CharityCounterController;
+use App\Http\Controllers\Admin\ClientSystemController;
 use App\Http\Controllers\Admin\ContractAiController;
 use App\Http\Controllers\Admin\ContractPriceItemController;
 use App\Http\Controllers\Admin\EmployeeTodoController;
@@ -42,12 +51,10 @@ use App\Http\Controllers\Admin\IncomingWebhooksController;
 use App\Http\Controllers\Admin\PaymentLinkController;
 use App\Http\Controllers\Admin\PayoutController;
 use App\Http\Controllers\Admin\PlanController;
-use App\Http\Controllers\Admin\AdminQuickContractController;
+use App\Http\Controllers\Admin\ProjectAdminNoteController;
 use App\Http\Controllers\Admin\ProjectContractController;
 use App\Http\Controllers\Admin\ProjectController;
-use App\Http\Controllers\Admin\ProjectAdminNoteController;
 use App\Http\Controllers\Admin\ProjectFileController;
-use App\Http\Controllers\Admin\AdminProjectVaultController;
 use App\Http\Controllers\Admin\ProjectReportController;
 use App\Http\Controllers\Admin\RecurringBusinessController;
 use App\Http\Controllers\Admin\RecurringInvoiceController;
@@ -57,17 +64,22 @@ use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SerialDeviceController;
 use App\Http\Controllers\Admin\SerialSoftwareController;
 use App\Http\Controllers\Admin\SerialUserDeviceController;
+use App\Http\Controllers\Admin\TaskRatingRequestController;
+use App\Http\Controllers\Admin\UserEmailController;
 use App\Http\Controllers\Admin\UserFileController;
+use App\Http\Controllers\Admin\UserIdChangeController;
+use App\Http\Controllers\Admin\UserMergeController;
 use App\Http\Controllers\Admin\UserNoteController;
 use App\Http\Controllers\Admin\UsersController;
 use App\Http\Controllers\Admin\WebsiteServiceController;
 use App\Http\Controllers\AdminNoteController;
+use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\Auth\SocialLoginController;
 use App\Http\Controllers\BackgroundTaskController;
+use App\Http\Controllers\BadgeCardController;
 use App\Http\Controllers\Billing\InvoiceController;
-use App\Http\Controllers\Client\ToolStoreController;
 use App\Http\Controllers\BlogController;
-use App\Http\Controllers\PublicToolsController;
+use App\Http\Controllers\Client\ClientPartnerGatewayController;
 use App\Http\Controllers\Client\ClientProjectBoardController;
 use App\Http\Controllers\Client\ClientProjectCalendarController;
 use App\Http\Controllers\Client\ClientProjectCommentController;
@@ -76,6 +88,11 @@ use App\Http\Controllers\Client\ClientProjectFileController;
 use App\Http\Controllers\Client\ClientProjectReportController;
 use App\Http\Controllers\Client\ClientProjectTaskController;
 use App\Http\Controllers\Client\ClientTasksAggregatorController;
+use App\Http\Controllers\Client\LoyaltyController;
+use App\Http\Controllers\Client\MicroServiceController;
+use App\Http\Controllers\Client\SettingsController;
+use App\Http\Controllers\Client\TelegramLinkController;
+use App\Http\Controllers\Client\ToolStoreController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeviceTokenController;
@@ -83,48 +100,55 @@ use App\Http\Controllers\FinancialController;
 use App\Http\Controllers\Frontend\ClientContractController;
 use App\Http\Controllers\GuestInvoiceController;
 use App\Http\Controllers\GuestPaymentLinkController;
+use App\Http\Controllers\GuestQuotationController;
 use App\Http\Controllers\GuestTicketSubmissionController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImpersonateController;
+use App\Http\Controllers\IndexNowKeyController;
 use App\Http\Controllers\iSaaS\ClientPortalController;
 use App\Http\Controllers\iSaaS\ContractController;
 use App\Http\Controllers\iSaaS\ProjectProposalController;
 use App\Http\Controllers\KycController;
 use App\Http\Controllers\LocaleRedirectController;
 use App\Http\Controllers\MessagesController;
+use App\Http\Controllers\MicroServiceCatalogController;
+use App\Http\Controllers\MobileAppController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PayoutMethodController;
 use App\Http\Controllers\PointPurchaseController;
 use App\Http\Controllers\Portal\ResellerDeviceController;
+use App\Http\Controllers\Privacy\DataSubjectRequestController;
+use App\Http\Controllers\Privacy\MarketingUnsubscribeController;
+use App\Http\Controllers\Privacy\PrivacyConsentController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicProjectBoardController;
+use App\Http\Controllers\PublicProjectCommentController;
+use App\Http\Controllers\PublicToolsController;
 use App\Http\Controllers\ReferralController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SsoController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\SupportTicketController;
+use App\Http\Controllers\TaskRatingController;
 use App\Http\Controllers\TrackingController;
 use App\Http\Controllers\VoucherController;
 use App\Http\Controllers\WalletTransferController;
+use App\Http\Middleware\ReferralRedirectHeaders;
+use App\Http\Middleware\VerifyBoardAccess;
+use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Modules\Marketplace\Http\Controllers\Admin\AdminServiceLandingPageController;
 use Modules\Marketplace\Http\Controllers\Admin\MarketplaceOrderController;
 use Modules\Marketplace\Http\Controllers\Admin\MarketplaceServiceController;
-use Modules\Marketplace\Http\Controllers\OrderMessageController;
 use Modules\Marketplace\Http\Controllers\Seller\ServiceLandingPageAIController;
 use Modules\Marketplace\Http\Controllers\Seller\ServiceLandingPageAnalyticsController;
 use Modules\Marketplace\Http\Controllers\Seller\ServiceLandingPageController;
 use Modules\Marketplace\Http\Controllers\Seller\ServiceLandingPagePublicController;
 use Modules\Marketplace\Http\Controllers\Seller\ServiceLandingPageSubmissionController;
 use Modules\Marketplace\Http\Controllers\ServiceCategoryController;
-use Modules\Marketplace\Http\Controllers\ServiceController;
-use Modules\Marketplace\Http\Controllers\ServiceOrderController;
-use Modules\Marketplace\Http\Controllers\ServicePackageController;
-use Modules\Marketplace\Http\Controllers\ServiceReviewController;
 
 if (file_exists(base_path('Modules/Shop/Routes/subdomain.php'))) {
     require base_path('Modules/Shop/Routes/subdomain.php');
@@ -149,13 +173,11 @@ Route::get('/install-app', function () {
 })->name('install-app');
 
 // The phone app: where to download it, and signing it in with a website session (Google included)
-Route::get('/download-app', [\App\Http\Controllers\MobileAppController::class, 'download'])->name('download-app');
+Route::get('/download-app', [MobileAppController::class, 'download'])->name('download-app');
 Route::middleware(['auth', 'throttle:20,1'])->prefix('mobile')->name('mobile-app.')->group(function () {
-    Route::get('/connect', [\App\Http\Controllers\MobileAppController::class, 'connect'])->name('connect');
-    Route::post('/connect', [\App\Http\Controllers\MobileAppController::class, 'approve'])->name('approve');
+    Route::get('/connect', [MobileAppController::class, 'connect'])->name('connect');
+    Route::post('/connect', [MobileAppController::class, 'approve'])->name('approve');
 });
-
-
 
 // How we work: custom systems built around the business, the two ways to work with us, prices and
 // support. It replaces the CRM/ERP "platforms" pages, "solutions" and "custom systems"; their addresses lead here.
@@ -181,12 +203,12 @@ Route::get('/company/contact', [HomeController::class, 'companyContact'])->name(
 Route::get('/privacy-policy', [HomeController::class, 'privacyPolicy'])->name('legal.privacy');
 Route::get('/terms-of-service', [HomeController::class, 'termsOfService'])->name('legal.terms');
 Route::get('/cookie-policy', [HomeController::class, 'cookiePolicy'])->name('legal.cookies');
-Route::post('/privacy/consent/gate', [\App\Http\Controllers\Privacy\PrivacyConsentController::class, 'storeCookieChoice'])->name('privacy.consent.gate');
+Route::post('/privacy/consent/gate', [PrivacyConsentController::class, 'storeCookieChoice'])->name('privacy.consent.gate');
 
 // Site assistant chat
-Route::get('/assistant/history', [\App\Http\Controllers\AiAssistantController::class, 'history'])->name('assistant.history');
-Route::post('/assistant/message', [\App\Http\Controllers\AiAssistantController::class, 'message'])->middleware('throttle:20,1')->name('assistant.message');
-Route::post('/assistant/reset', [\App\Http\Controllers\AiAssistantController::class, 'reset'])->name('assistant.reset');
+Route::get('/assistant/history', [AiAssistantController::class, 'history'])->name('assistant.history');
+Route::post('/assistant/message', [AiAssistantController::class, 'message'])->middleware('throttle:20,1')->name('assistant.message');
+Route::post('/assistant/reset', [AiAssistantController::class, 'reset'])->name('assistant.reset');
 
 // Estimator & Custom Solutions
 Route::get('/estimator', [HomeController::class, 'estimator'])->name('estimator');
@@ -203,7 +225,7 @@ Route::get('/compare/{slug}', [HomeController::class, 'compare'])->name('compare
 Route::redirect('/start-project', '/ai', 301)->name('start-project');
 Route::redirect('/build', '/ai', 301)->name('build');
 Route::redirect('/wizard', '/ai', 301)->name('wizard');
-Route::get('/system-builder', [HomeController::class, 'startProject'])->name('system-builder');
+Route::redirect('/system-builder', '/ai', 301)->name('system-builder');
 
 // Leadership Bio
 Route::get('/about/mahmoud-amin', [HomeController::class, 'leadershipBio'])->name('about.mahmoud-amin');
@@ -233,7 +255,7 @@ Route::get('/sitemaps/{name}.xml', [SitemapController::class, 'part'])->where('n
 
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
-Route::get('/{key}.txt', \App\Http\Controllers\IndexNowKeyController::class)->where('key', '[a-f0-9]{32}')->name('indexnow.key');
+Route::get('/{key}.txt', IndexNowKeyController::class)->where('key', '[a-f0-9]{32}')->name('indexnow.key');
 
 // Canonical locale prefix redirects (e.g. /ar/blog/{slug} -> /blog/{slug})
 Route::get('/{locale}/{path?}', [LocaleRedirectController::class, 'redirect'])
@@ -251,46 +273,46 @@ Route::redirect('/tools/invoice-generator', '/services/tools/invoice-generator',
 Route::permanentRedirect('/tools/{any}', '/services/tools')->where('any', '.*');
 
 // Shared project board (public guest view)
-Route::get('/shared-board/{token}/{date}', [\App\Http\Controllers\PublicProjectBoardController::class, 'show'])
+Route::get('/shared-board/{token}/{date}', [PublicProjectBoardController::class, 'show'])
     ->name('shared-board.show')
     ->middleware('shared_board_access');
 
 // Guest comments on shared-board cards (notes, tasks, todos, reports, files).
 // Auth is the unguessable share_token — guests do not need to register.
 Route::prefix('/shared-board/{token}')->name('public.comments.')->group(function () {
-    Route::get('/comments/{type}/{id}', [\App\Http\Controllers\PublicProjectCommentController::class, 'index'])
+    Route::get('/comments/{type}/{id}', [PublicProjectCommentController::class, 'index'])
         ->name('index');
-    Route::post('/comments', [\App\Http\Controllers\PublicProjectCommentController::class, 'store'])
+    Route::post('/comments', [PublicProjectCommentController::class, 'store'])
         ->name('store');
 });
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified', 'onboarding'])->name('dashboard');
 
-Route::get('/settings', [\App\Http\Controllers\Client\SettingsController::class, 'index'])
+Route::get('/settings', [SettingsController::class, 'index'])
     ->middleware(['auth', 'verified', 'onboarding'])->name('client.settings');
 
 // the account in the site's Telegram bot: invoices, projects, the AI assistant, and the owner's alerts for admins
 Route::middleware(['auth', 'verified'])->prefix('settings/telegram')->name('client.telegram.')->group(function () {
-    Route::get('/', [\App\Http\Controllers\Client\TelegramLinkController::class, 'show'])->middleware('throttle:60,1')->name('show');
-    Route::post('/link', [\App\Http\Controllers\Client\TelegramLinkController::class, 'link'])->middleware('throttle:10,1')->name('link');
-    Route::post('/test', [\App\Http\Controllers\Client\TelegramLinkController::class, 'test'])->middleware('throttle:5,1')->name('test');
-    Route::delete('/', [\App\Http\Controllers\Client\TelegramLinkController::class, 'unlink'])->name('unlink');
+    Route::get('/', [TelegramLinkController::class, 'show'])->middleware('throttle:60,1')->name('show');
+    Route::post('/link', [TelegramLinkController::class, 'link'])->middleware('throttle:10,1')->name('link');
+    Route::post('/test', [TelegramLinkController::class, 'test'])->middleware('throttle:5,1')->name('test');
+    Route::delete('/', [TelegramLinkController::class, 'unlink'])->name('unlink');
 });
 
 Route::get('/dashboard/directory', [DashboardController::class, 'directory'])
     ->middleware(['auth', 'verified'])->name('dashboard.directory');
 
-Route::get('/loyalty', [\App\Http\Controllers\Client\LoyaltyController::class, 'index'])
+Route::get('/loyalty', [LoyaltyController::class, 'index'])
     ->middleware(['auth', 'verified'])->name('loyalty.index');
 
 // Public badge card the client shares, under a random code per client (never the user id)
-Route::get('/badge/{user}', [\App\Http\Controllers\BadgeCardController::class, 'oldLink'])
+Route::get('/badge/{user}', [BadgeCardController::class, 'oldLink'])
     ->whereNumber('user')->middleware(['signed', 'throttle:60,1'])->name('badge-old');
-Route::get('/badge/{token}', [\App\Http\Controllers\BadgeCardController::class, 'show'])
+Route::get('/badge/{token}', [BadgeCardController::class, 'show'])
     ->where('token', '[a-z0-9]{16,32}')->middleware('throttle:60,1')->name('badge-card.show');
 // The picture shown when that link is shared: the badge with the client's name and level
-Route::get('/badge/{token}/image.png', [\App\Http\Controllers\BadgeCardController::class, 'image'])
+Route::get('/badge/{token}/image.png', [BadgeCardController::class, 'image'])
     ->where('token', '[a-z0-9]{16,32}')->middleware('throttle:60,1')->name('badge-card.image');
 
 // ── Client Projects Portal ────────────────────────────────────────
@@ -326,7 +348,7 @@ Route::middleware(['auth', 'verified', 'onboarding'])->name('client.projects.')-
 });
 
 // Board mutations (JSON) — both client and admin and guest with write-access use these endpoints.
-Route::middleware([\App\Http\Middleware\VerifyBoardAccess::class])->name('client.projects.')->group(function () {
+Route::middleware([VerifyBoardAccess::class])->name('client.projects.')->group(function () {
     Route::post('/projects/{project}/board/ai-questions', [ClientProjectBoardController::class, 'generateAiQuestions'])->middleware('throttle:30,60')->name('board.ai-questions');
     Route::post('/projects/{project}/board/add-with-ai', [ClientProjectBoardController::class, 'addWithAi'])->middleware('throttle:30,60')->name('board.add-with-ai');
     Route::post('/projects/{project}/board/notes', [ClientProjectBoardController::class, 'storeNote'])->name('board.store-note');
@@ -369,9 +391,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/emails/{userEmail}/make-primary', [ProfileController::class, 'makePrimaryEmail'])->name('profile.emails.make-primary');
 
     // Privacy & Personal Data Governance (Egyptian PDPL)
-    Route::patch('/profile/privacy/consents', [\App\Http\Controllers\Privacy\DataSubjectRequestController::class, 'updateConsents'])->name('profile.privacy.consents');
-    Route::get('/profile/privacy/export', [\App\Http\Controllers\Privacy\DataSubjectRequestController::class, 'exportData'])->name('profile.privacy.export');
-    Route::post('/profile/privacy/requests', [\App\Http\Controllers\Privacy\DataSubjectRequestController::class, 'storeRequest'])->name('profile.privacy.requests.store');
+    Route::patch('/profile/privacy/consents', [DataSubjectRequestController::class, 'updateConsents'])->name('profile.privacy.consents');
+    Route::get('/profile/privacy/export', [DataSubjectRequestController::class, 'exportData'])->name('profile.privacy.export');
+    Route::post('/profile/privacy/requests', [DataSubjectRequestController::class, 'storeRequest'])->name('profile.privacy.requests.store');
 
     // Notifications
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
@@ -416,16 +438,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 // Public Referral Redirect Route
 Route::get('/r/{ref}', [ReferralController::class, 'referral_redirect'])
-    ->middleware([\App\Http\Middleware\ReferralRedirectHeaders::class, 'throttle:30,1'])
+    ->middleware([ReferralRedirectHeaders::class, 'throttle:30,1'])
     ->name('ref');
 Route::get('/r/{ref}/ai', [ReferralController::class, 'referral_to_ai'])
-    ->middleware([\App\Http\Middleware\ReferralRedirectHeaders::class, 'throttle:30,1'])
+    ->middleware([ReferralRedirectHeaders::class, 'throttle:30,1'])
     ->name('ref.ai');
 
 // Tracking Route for Campaigns
 Route::get('/track/campaign/{id}', [TrackingController::class, 'trackCampaign'])->name('track.campaign');
 Route::get('/track/campaign/{id}/view.png', [TrackingController::class, 'trackCampaignView'])->name('track.campaign.view');
-
 
 /* // ERP Routes (Migrated to Modules/ERP/routes/web.php)
 Route::middleware(['auth', 'verified', 'onboarding', 'subscription:erp', 'erp.team.permissions'])->prefix('erp')->name('erp.')->group(function () {
@@ -625,8 +646,6 @@ Route::middleware(['auth', 'verified', 'onboarding', 'admin'])->prefix('admin/ma
     // Admin Views
 });
 
-
-
 if (file_exists(base_path('Modules/CRM/routes/web.php'))) {
     require base_path('Modules/CRM/routes/web.php');
 }
@@ -652,22 +671,22 @@ Route::middleware(['auth', 'verified', 'onboarding', 'admin'])->prefix('admin')-
     Route::get('/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
 
     // Data Subject Requests (Egyptian PDPL 6-Business-Day SLA)
-    Route::get('/privacy-requests', [\App\Http\Controllers\Admin\AdminDataSubjectRequestController::class, 'index'])->name('privacy-requests.index');
-    Route::patch('/privacy-requests/{dataSubjectRequest}', [\App\Http\Controllers\Admin\AdminDataSubjectRequestController::class, 'update'])->name('privacy-requests.update');
+    Route::get('/privacy-requests', [AdminDataSubjectRequestController::class, 'index'])->name('privacy-requests.index');
+    Route::patch('/privacy-requests/{dataSubjectRequest}', [AdminDataSubjectRequestController::class, 'update'])->name('privacy-requests.update');
 
     // Commissions Schedule (Operations)
-    Route::get('/commissions', [App\Http\Controllers\Admin\AdminCommissionController::class, 'index'])->name('commissions.index');
-    Route::post('/commissions/{earning}/clear', [App\Http\Controllers\Admin\AdminCommissionController::class, 'clearNow'])->name('commissions.clear');
+    Route::get('/commissions', [AdminCommissionController::class, 'index'])->name('commissions.index');
+    Route::post('/commissions/{earning}/clear', [AdminCommissionController::class, 'clearNow'])->name('commissions.clear');
 
     // Website Services
     Route::resource('website-services', WebsiteServiceController::class)->except(['show']);
 
     // Micro Services Management
-    Route::get('micro-services', [\App\Http\Controllers\Admin\AdminMicroServiceController::class, 'index'])->name('micro-services.index');
-    Route::post('micro-services', [\App\Http\Controllers\Admin\AdminMicroServiceController::class, 'storeService'])->name('micro-services.store');
-    Route::put('micro-services/{microService}', [\App\Http\Controllers\Admin\AdminMicroServiceController::class, 'updateService'])->name('micro-services.update');
-    Route::delete('micro-services/{microService}', [\App\Http\Controllers\Admin\AdminMicroServiceController::class, 'destroyService'])->name('micro-services.destroy');
-    Route::post('micro-services/orders/{order}/complete', [\App\Http\Controllers\Admin\AdminMicroServiceController::class, 'completeOrder'])->name('micro-services.orders.complete');
+    Route::get('micro-services', [AdminMicroServiceController::class, 'index'])->name('micro-services.index');
+    Route::post('micro-services', [AdminMicroServiceController::class, 'storeService'])->name('micro-services.store');
+    Route::put('micro-services/{microService}', [AdminMicroServiceController::class, 'updateService'])->name('micro-services.update');
+    Route::delete('micro-services/{microService}', [AdminMicroServiceController::class, 'destroyService'])->name('micro-services.destroy');
+    Route::post('micro-services/orders/{order}/complete', [AdminMicroServiceController::class, 'completeOrder'])->name('micro-services.orders.complete');
 
     // Broadcast Notifications
     Route::get('/notifications/broadcast', [BroadcastNotificationController::class, 'index'])->name('notifications.broadcast');
@@ -680,9 +699,9 @@ Route::middleware(['auth', 'verified', 'onboarding', 'admin'])->prefix('admin')-
     // Reports, Email Templates & Outgoing Emails
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/outgoing-emails', [AdminOutgoingEmailController::class, 'index'])->name('outgoing-emails.index');
-    Route::post('/sidebar-favorites', [\App\Http\Controllers\Admin\AdminSidebarFavoritesController::class, 'update'])->name('sidebar-favorites.update');
-    Route::get('/assistant-chats', [\App\Http\Controllers\Admin\AdminAssistantChatController::class, 'index'])->name('assistant-chats.index');
-    Route::get('/assistant-chats/{visitor}', [\App\Http\Controllers\Admin\AdminAssistantChatController::class, 'show'])->where('visitor', '[A-Za-z0-9:_-]{1,80}')->name('assistant-chats.show');
+    Route::post('/sidebar-favorites', [AdminSidebarFavoritesController::class, 'update'])->name('sidebar-favorites.update');
+    Route::get('/assistant-chats', [AdminAssistantChatController::class, 'index'])->name('assistant-chats.index');
+    Route::get('/assistant-chats/{visitor}', [AdminAssistantChatController::class, 'show'])->where('visitor', '[A-Za-z0-9:_-]{1,80}')->name('assistant-chats.show');
     Route::get('/email-templates', [AdminEmailTemplateController::class, 'index'])->name('email-templates.index');
     Route::get('/email-templates/{key}/preview', [AdminEmailTemplateController::class, 'preview'])->name('email-templates.preview');
     Route::post('/email-templates/{key}/send-test', [AdminEmailTemplateController::class, 'sendTest'])->name('email-templates.send-test');
@@ -774,10 +793,10 @@ Route::middleware(['auth', 'verified', 'onboarding', 'admin'])->prefix('admin')-
     Route::get('/projects/{project}/finance', [ProjectController::class, 'finance'])->name('projects.finance.index');
 
     // ── Project Board Categories (admin manages the project's label taxonomy) ──
-    Route::get('/projects/{project}/board-categories', [\App\Http\Controllers\Admin\BoardCategoryController::class, 'index'])->name('projects.board.categories.index');
-    Route::post('/projects/{project}/board-categories', [\App\Http\Controllers\Admin\BoardCategoryController::class, 'store'])->name('projects.board.categories.store');
-    Route::put('/projects/{project}/board-categories/{category}', [\App\Http\Controllers\Admin\BoardCategoryController::class, 'update'])->name('projects.board.categories.update');
-    Route::delete('/projects/{project}/board-categories/{category}', [\App\Http\Controllers\Admin\BoardCategoryController::class, 'destroy'])->name('projects.board.categories.destroy');
+    Route::get('/projects/{project}/board-categories', [BoardCategoryController::class, 'index'])->name('projects.board.categories.index');
+    Route::post('/projects/{project}/board-categories', [BoardCategoryController::class, 'store'])->name('projects.board.categories.store');
+    Route::put('/projects/{project}/board-categories/{category}', [BoardCategoryController::class, 'update'])->name('projects.board.categories.update');
+    Route::delete('/projects/{project}/board-categories/{category}', [BoardCategoryController::class, 'destroy'])->name('projects.board.categories.destroy');
 
     // Contract AI generator
     Route::post('/contracts/ai/generate', [ContractAiController::class, 'generate'])->name('contracts.ai.generate');
@@ -873,14 +892,14 @@ Route::middleware(['auth', 'verified', 'onboarding', 'admin'])->prefix('admin')-
     Route::put('/users/{id}', [UsersController::class, 'update'])->name('users.update');
     Route::delete('/users/{id}', [UsersController::class, 'destroy'])->name('users.destroy');
 
-    Route::get('/users/{user}/change-id', [\App\Http\Controllers\Admin\UserIdChangeController::class, 'show'])->name('users.change-id');
-    Route::post('/users/{user}/change-id', [\App\Http\Controllers\Admin\UserIdChangeController::class, 'update'])->name('users.change-id.update');
+    Route::get('/users/{user}/change-id', [UserIdChangeController::class, 'show'])->name('users.change-id');
+    Route::post('/users/{user}/change-id', [UserIdChangeController::class, 'update'])->name('users.change-id.update');
 
     // A client's own system: monthly price and/or share of sales, a signed license, and the integration prompt
-    Route::post('/users/{user}/client-systems', [\App\Http\Controllers\Admin\ClientSystemController::class, 'store'])->name('client-systems.store');
+    Route::post('/users/{user}/client-systems', [ClientSystemController::class, 'store'])->name('client-systems.store');
     // a reload after a failed create opens this address: send the admin back to the form instead of a 405
-    Route::get('/users/{user}/client-systems', fn (\App\Models\User $user) => redirect()->to(route('admin.users.show', $user).'#client-systems'));
-    Route::prefix('client-systems')->name('client-systems.')->controller(\App\Http\Controllers\Admin\ClientSystemController::class)->group(function () {
+    Route::get('/users/{user}/client-systems', fn (User $user) => redirect()->to(route('admin.users.show', $user).'#client-systems'));
+    Route::prefix('client-systems')->name('client-systems.')->controller(ClientSystemController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/{clientSystem}', 'show')->name('show');
         Route::put('/{clientSystem}', 'update')->name('update');
@@ -889,16 +908,16 @@ Route::middleware(['auth', 'verified', 'onboarding', 'admin'])->prefix('admin')-
         Route::post('/{clientSystem}/accept-fingerprint', 'acceptFingerprint')->name('accept-fingerprint');
         Route::post('/{clientSystem}/rotate-keys', 'rotateKeys')->name('rotate-keys');
     });
-    Route::get('/users/{user}/merge', [App\Http\Controllers\Admin\UserMergeController::class, 'preview'])->name('users.merge.preview');
-    Route::get('/users/{user}/merge-select', [App\Http\Controllers\Admin\UserMergeController::class, 'select'])->name('users.merge.select');
-    Route::post('/users/{user}/merge/confirm', [App\Http\Controllers\Admin\UserMergeController::class, 'confirm'])->name('users.merge.confirm');
+    Route::get('/users/{user}/merge', [UserMergeController::class, 'preview'])->name('users.merge.preview');
+    Route::get('/users/{user}/merge-select', [UserMergeController::class, 'select'])->name('users.merge.select');
+    Route::post('/users/{user}/merge/confirm', [UserMergeController::class, 'confirm'])->name('users.merge.confirm');
 
     // User email aliases
-    Route::get   ('/users/{user}/emails',                          [App\Http\Controllers\Admin\UserEmailController::class, 'index'])->name('users.emails.index');
-    Route::post  ('/users/{user}/emails',                          [App\Http\Controllers\Admin\UserEmailController::class, 'store'])->name('users.emails.store');
-    Route::delete('/users/{user}/emails/{email}',                  [App\Http\Controllers\Admin\UserEmailController::class, 'destroy'])->name('users.emails.destroy');
-    Route::post  ('/users/{user}/emails/{email}/verify',           [App\Http\Controllers\Admin\UserEmailController::class, 'verify'])->name('users.emails.verify');
-    Route::post  ('/users/{user}/emails/{email}/make-primary',     [App\Http\Controllers\Admin\UserEmailController::class, 'makePrimary'])->name('users.emails.make-primary');
+    Route::get('/users/{user}/emails', [UserEmailController::class, 'index'])->name('users.emails.index');
+    Route::post('/users/{user}/emails', [UserEmailController::class, 'store'])->name('users.emails.store');
+    Route::delete('/users/{user}/emails/{email}', [UserEmailController::class, 'destroy'])->name('users.emails.destroy');
+    Route::post('/users/{user}/emails/{email}/verify', [UserEmailController::class, 'verify'])->name('users.emails.verify');
+    Route::post('/users/{user}/emails/{email}/make-primary', [UserEmailController::class, 'makePrimary'])->name('users.emails.make-primary');
 
     // User Loans
     Route::post('/users/{user}/loans', [AdminUserLoanController::class, 'store'])->name('users.loans.store');
@@ -1087,7 +1106,7 @@ Route::permanentRedirect('/store/tools', '/services');
 require __DIR__.'/auth.php';
 
 // Small software services: a public page search engines and AI assistants read without signing in
-Route::get('/micro-services', [\App\Http\Controllers\MicroServiceCatalogController::class, 'index'])->name('micro-services.index');
+Route::get('/micro-services', [MicroServiceCatalogController::class, 'index'])->name('micro-services.index');
 
 // Guest Support Ticket Routes
 Route::post('/support/guest-tickets', [SupportTicketController::class, 'guestStore'])->name('tickets.guest.store');
@@ -1101,8 +1120,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/tickets/{id}/resolve', [SupportTicketController::class, 'resolve'])->name('tickets.resolve');
 
     // Micro Services: a customer's own orders (the public page is outside sign-in)
-    Route::get('/micro-services/my', [\App\Http\Controllers\Client\MicroServiceController::class, 'index'])->name('micro-services.mine');
-    Route::post('/micro-services/{microService}/order', [\App\Http\Controllers\Client\MicroServiceController::class, 'order'])->name('micro-services.order');
+    Route::get('/micro-services/my', [MicroServiceController::class, 'index'])->name('micro-services.mine');
+    Route::post('/micro-services/{microService}/order', [MicroServiceController::class, 'order'])->name('micro-services.order');
 });
 
 // KYC Routes
@@ -1185,8 +1204,8 @@ Route::middleware(['auth', 'verified'])->prefix('api')->group(function () {
 Route::get('/app/invoices/{invoice}', [InvoiceController::class, 'redirectAppInvoice'])->name('invoices.view-app');
 
 // ── Task Rating (client rates a timed task from an emailed link) ──
-Route::get('/rate/{token}', [App\Http\Controllers\TaskRatingController::class, 'show'])->name('task-rating.show')->middleware('throttle:30,1');
-Route::post('/rate/{token}', [App\Http\Controllers\TaskRatingController::class, 'store'])->name('task-rating.store')->middleware('throttle:10,1');
+Route::get('/rate/{token}', [TaskRatingController::class, 'show'])->name('task-rating.show')->middleware('throttle:30,1');
+Route::post('/rate/{token}', [TaskRatingController::class, 'store'])->name('task-rating.store')->middleware('throttle:10,1');
 
 // ── Guest Invoice Pay ─────────────────────────
 Route::get('/guest/invoices/{invoice}', [GuestInvoiceController::class, 'show'])->name('guest.invoices.show')->middleware('signed');
@@ -1196,12 +1215,12 @@ Route::get('/guest/invoices/payment/failure', [GuestInvoiceController::class, 'p
 Route::post('/guest/invoices/payment/webhook', [GuestInvoiceController::class, 'paymentWebhook'])->name('guest.invoices.payment.webhook');
 
 // ── Guest Quotation & Public Checkout ────────────────
-Route::get('/guest/quotations/{uuid}', [\App\Http\Controllers\GuestQuotationController::class, 'show'])->name('guest.quotations.show');
-Route::get('/guest/quotations/{uuid}/checkout', [\App\Http\Controllers\GuestQuotationController::class, 'checkout'])->name('guest.quotations.checkout');
-Route::post('/guest/quotations/{uuid}/pay', [\App\Http\Controllers\GuestQuotationController::class, 'initiatePayment'])->name('guest.quotations.pay');
-Route::get('/guest/quotations/payment/success/{orderUuid}', [\App\Http\Controllers\GuestQuotationController::class, 'paymentSuccess'])->name('guest.quotations.payment.success');
-Route::get('/guest/quotations/payment/failure/{orderUuid}', [\App\Http\Controllers\GuestQuotationController::class, 'paymentFailure'])->name('guest.quotations.payment.failure');
-Route::post('/guest/quotations/payment/webhook', [\App\Http\Controllers\GuestQuotationController::class, 'webhook'])->name('guest.quotations.payment.webhook');
+Route::get('/guest/quotations/{uuid}', [GuestQuotationController::class, 'show'])->name('guest.quotations.show');
+Route::get('/guest/quotations/{uuid}/checkout', [GuestQuotationController::class, 'checkout'])->name('guest.quotations.checkout');
+Route::post('/guest/quotations/{uuid}/pay', [GuestQuotationController::class, 'initiatePayment'])->name('guest.quotations.pay');
+Route::get('/guest/quotations/payment/success/{orderUuid}', [GuestQuotationController::class, 'paymentSuccess'])->name('guest.quotations.payment.success');
+Route::get('/guest/quotations/payment/failure/{orderUuid}', [GuestQuotationController::class, 'paymentFailure'])->name('guest.quotations.payment.failure');
+Route::post('/guest/quotations/payment/webhook', [GuestQuotationController::class, 'webhook'])->name('guest.quotations.payment.webhook');
 
 // Kashier Webhook (No Auth required)
 Route::post('/financial/add-balance/webhook', [FinancialController::class, 'webhook'])->name('financial.add-balance.webhook');
@@ -1277,7 +1296,7 @@ Route::middleware(['auth', 'verified', 'onboarding', 'accountant'])->prefix('adm
     Route::get('/invoices/timer-details/{item_id}', [App\Http\Controllers\Admin\InvoiceController::class, 'timerDetails'])->name('invoices.timer-details');
     Route::post('/invoices/timer-details/{item_id}/store', [App\Http\Controllers\Admin\InvoiceController::class, 'storeTimerDetails'])->name('invoices.timer-details.store');
     Route::delete('/invoices/timer-details/{item_id}/{timer_id}', [App\Http\Controllers\Admin\InvoiceController::class, 'destroyTimerDetails'])->name('invoices.timer-details.destroy');
-    Route::post('/invoices/timer-details/{item}/ask-rating', App\Http\Controllers\Admin\TaskRatingRequestController::class)->name('invoices.timer-details.ask-rating');
+    Route::post('/invoices/timer-details/{item}/ask-rating', TaskRatingRequestController::class)->name('invoices.timer-details.ask-rating');
     Route::post('/invoices/{invoice}/create-timer', [App\Http\Controllers\Admin\InvoiceController::class, 'createTimerItem'])->name('invoices.create-timer');
     Route::post('/invoices/bulk-action', [App\Http\Controllers\Admin\InvoiceController::class, 'bulkAction'])->name('invoices.bulk-action');
     Route::get('/invoices/{invoice}', [App\Http\Controllers\Admin\InvoiceController::class, 'show'])->name('invoices.show');
@@ -1312,17 +1331,17 @@ Route::middleware(['auth', 'verified', 'onboarding', 'accountant'])->prefix('adm
     Route::post('/invoices/{invoice}/split-items', [App\Http\Controllers\Admin\InvoiceController::class, 'splitItems'])->name('invoices.split-items');
 
     // ── Admin Invoice Board ───────────────────────────────────────
-    Route::post('/invoices/{invoice}/board/notes', [App\Http\Controllers\Admin\AdminInvoiceBoardController::class, 'storeNote'])->name('invoices.board.store-note');
-    Route::put('/invoices/{invoice}/board/notes/{note}', [App\Http\Controllers\Admin\AdminInvoiceBoardController::class, 'updateNote'])->name('invoices.board.update-note');
-    Route::delete('/invoices/{invoice}/board/notes/{note}', [App\Http\Controllers\Admin\AdminInvoiceBoardController::class, 'destroyNote'])->name('invoices.board.destroy-note');
-    Route::post('/invoices/{invoice}/board/tasks', [App\Http\Controllers\Admin\AdminInvoiceBoardController::class, 'storeTask'])->name('invoices.board.store-task');
-    Route::put('/invoices/{invoice}/board/tasks/{task}', [App\Http\Controllers\Admin\AdminInvoiceBoardController::class, 'updateTask'])->name('invoices.board.update-task');
-    Route::delete('/invoices/{invoice}/board/tasks/{task}', [App\Http\Controllers\Admin\AdminInvoiceBoardController::class, 'destroyTask'])->name('invoices.board.destroy-task');
-    Route::post('/invoices/{invoice}/board/todos', [App\Http\Controllers\Admin\AdminInvoiceBoardController::class, 'storeTodo'])->name('invoices.board.store-todo');
-    Route::put('/invoices/{invoice}/board/todos/{todo}', [App\Http\Controllers\Admin\AdminInvoiceBoardController::class, 'updateTodo'])->name('invoices.board.update-todo');
-    Route::delete('/invoices/{invoice}/board/todos/{todo}', [App\Http\Controllers\Admin\AdminInvoiceBoardController::class, 'destroyTodo'])->name('invoices.board.destroy-todo');
-    Route::post('/invoices/{invoice}/board/move', [App\Http\Controllers\Admin\AdminInvoiceBoardController::class, 'moveCard'])->name('invoices.board.move-card');
-    Route::post('/invoices/{invoice}/board/reorder', [App\Http\Controllers\Admin\AdminInvoiceBoardController::class, 'reorderCards'])->name('invoices.board.reorder-cards');
+    Route::post('/invoices/{invoice}/board/notes', [AdminInvoiceBoardController::class, 'storeNote'])->name('invoices.board.store-note');
+    Route::put('/invoices/{invoice}/board/notes/{note}', [AdminInvoiceBoardController::class, 'updateNote'])->name('invoices.board.update-note');
+    Route::delete('/invoices/{invoice}/board/notes/{note}', [AdminInvoiceBoardController::class, 'destroyNote'])->name('invoices.board.destroy-note');
+    Route::post('/invoices/{invoice}/board/tasks', [AdminInvoiceBoardController::class, 'storeTask'])->name('invoices.board.store-task');
+    Route::put('/invoices/{invoice}/board/tasks/{task}', [AdminInvoiceBoardController::class, 'updateTask'])->name('invoices.board.update-task');
+    Route::delete('/invoices/{invoice}/board/tasks/{task}', [AdminInvoiceBoardController::class, 'destroyTask'])->name('invoices.board.destroy-task');
+    Route::post('/invoices/{invoice}/board/todos', [AdminInvoiceBoardController::class, 'storeTodo'])->name('invoices.board.store-todo');
+    Route::put('/invoices/{invoice}/board/todos/{todo}', [AdminInvoiceBoardController::class, 'updateTodo'])->name('invoices.board.update-todo');
+    Route::delete('/invoices/{invoice}/board/todos/{todo}', [AdminInvoiceBoardController::class, 'destroyTodo'])->name('invoices.board.destroy-todo');
+    Route::post('/invoices/{invoice}/board/move', [AdminInvoiceBoardController::class, 'moveCard'])->name('invoices.board.move-card');
+    Route::post('/invoices/{invoice}/board/reorder', [AdminInvoiceBoardController::class, 'reorderCards'])->name('invoices.board.reorder-cards');
 
     // ── Platform Users Transactions ───────────────────────────────
     Route::get('/transactions', [AdminTransactionController::class, 'index'])->name('transactions.index');
@@ -1457,8 +1476,7 @@ Route::get('/sso/redirect/{system}', [SsoController::class, 'redirect']);
 Route::get('/sso/{system}', [SsoController::class, 'redirect'])->name('sso.redirect');
 
 // Signed, free, no-login marketing & win-back unsubscribe endpoints (Egyptian PDPL)
-Route::match(['get', 'post'], '/unsubscribe/marketing/{user}', \App\Http\Controllers\Privacy\MarketingUnsubscribeController::class)
+Route::match(['get', 'post'], '/unsubscribe/marketing/{user}', MarketingUnsubscribeController::class)
     ->name('marketing.unsubscribe');
-Route::get('/winback/unsubscribe/{user}', \App\Http\Controllers\Privacy\MarketingUnsubscribeController::class)
+Route::get('/winback/unsubscribe/{user}', MarketingUnsubscribeController::class)
     ->name('winback.unsubscribe');
-

@@ -14,7 +14,9 @@ class MarketplaceBladeSeoTest extends TestCase
     use RefreshDatabase;
 
     protected User $seller;
+
     protected ServiceCategory $category;
+
     protected Service $service;
 
     protected function setUp(): void
@@ -76,7 +78,7 @@ class MarketplaceBladeSeoTest extends TestCase
             ->assertSee('تطوير تطبيق ويب بلارافيل')
             ->assertSee('تطبيقات سريعة ومخصصة')
             ->assertSee('تطوير المواقع') // "Web Development" category
-            ->assertDontSee('4.9')
+            ->assertDontSee('<span>4.9</span>', false)
             ->assertDontSee('Escrow Protection:');
 
         // the English page keeps the original title

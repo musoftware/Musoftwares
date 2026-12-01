@@ -63,10 +63,12 @@ class EgyptArabicOnlyTest extends TestCase
         ]);
     }
 
-    public function test_a_guest_in_egypt_gets_arabic_even_when_asking_for_english(): void
+    public function test_a_guest_in_egypt_gets_arabic_unless_the_link_asks_for_english(): void
     {
         $this->visit(self::EGYPT_IP, '/')->assertOk()->assertSee('<html lang="ar"', false);
-        $this->visit(self::EGYPT_IP, '/?lang=en')->assertOk()->assertSee('<html lang="ar"', false);
+        // an explicit ?lang= (a shared English link, the language switch) wins over the country
+        $this->visit(self::EGYPT_IP, '/?lang=en')->assertOk()->assertSee('<html lang="en"', false);
+        $this->visit(self::EGYPT_IP, '/')->assertOk()->assertSee('<html lang="ar"', false);
     }
 
     public function test_a_client_in_egypt_gets_arabic_and_keeps_the_language_saved_on_the_account(): void
@@ -74,7 +76,7 @@ class EgyptArabicOnlyTest extends TestCase
         $client = User::factory()->create(['locale' => 'en', 'lang' => 'en']);
         $this->actingAs($client);
 
-        $this->visit(self::EGYPT_IP, '/?lang=en')->assertOk()->assertSee('<html lang="ar"', false);
+        $this->visit(self::EGYPT_IP, '/')->assertOk()->assertSee('<html lang="ar"', false);
 
         $this->assertSame('en', $client->fresh()->locale);
         $this->assertSame('en', $client->fresh()->lang);
