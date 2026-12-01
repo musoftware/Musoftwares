@@ -28,18 +28,18 @@
                 <h1 class="text-4xl sm:text-5xl font-extrabold leading-tight">{{ $copy['headline'] ?? $product->localized('name') }}</h1>
                 <p class="text-lg text-white/70 leading-relaxed">{{ $copy['subheadline'] ?? $product->localized('tagline') }}</p>
                 <div class="h-1 w-24 rounded bg-[var(--sw-accent)]"></div>
-                <div class="flex flex-col sm:flex-row gap-3 pt-2">
-                    <a href="#order" class="h-12 px-8 inline-flex items-center justify-center rounded-xl bg-[var(--sw-accent)] text-white font-semibold">
+                <div class="flex flex-col sm:flex-row flex-wrap gap-3 pt-2">
+                    <a href="#order" class="h-12 px-6 inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-[var(--sw-accent)] text-white font-semibold">
                         {{ __('software.buy') }}
                     </a>
                     @if (app(\Modules\AppBuilder\Services\SystemTrials::class)->offers($product->slug))
                         <a href="{{ route('system-trials.show', $product->slug) }}" rel="nofollow"
-                           class="h-12 px-8 inline-flex items-center justify-center rounded-xl bg-white text-[var(--sw-ink)] font-semibold hover:bg-white/90">
+                           class="h-12 px-6 inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-white text-[var(--sw-ink)] font-semibold hover:bg-white/90">
                             {{ __('software.try_system') }}
                         </a>
                     @endif
                     <a href="{{ $inquiryLink }}" target="_blank" rel="noopener noreferrer"
-                       class="h-12 px-8 inline-flex items-center justify-center rounded-xl border border-white/25 text-white font-semibold hover:bg-white/10">
+                       class="h-12 px-6 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-white/25 text-white font-semibold hover:bg-white/10">
                         {{ __('software.ask_whatsapp') }}
                     </a>
                 </div>
