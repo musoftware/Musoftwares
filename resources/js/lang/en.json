@@ -2289,6 +2289,7 @@
         "sidebar_shop_products": "Products",
         "sidebar_shop_categories": "Categories",
         "sidebar_builder": "AI builder chats",
+        "sidebar_system_trials": "System trials",
         "sidebar_shop_orders": "Orders",
         "sidebar_finance_overview": "Overview",
         "sidebar_recurring": "Recurring",
@@ -3038,6 +3039,43 @@
             "sign_in": "To go on with this chat, please sign in (the link at the top). Your chat stays as it is.",
             "wallet": "Your balance does not cover this price. Add balance or pay by card.",
             "payment": "We could not open the payment page. Please try again shortly."
+        },
+        "system_trial": {
+            "google_gate": {
+                "title": "Sign in to try the system",
+                "text": "We set up a copy of the system just for you, with demo data, running for 24 hours. Sign in with Google so we can send you the link.",
+                "button": "Continue with Google",
+                "why": "We use Google only, so every trial belongs to a real person. We never see your password."
+            },
+            "title": "Try :name",
+            "intro": "Your own copy with demo data: add, change and delete anything you like. It runs for :hours hours and is then deleted.",
+            "start": "Start the trial",
+            "requested": "We got your request. The trial starts as soon as the machine is free.",
+            "ahead": ":count ahead of you.",
+            "starting": "We are setting up the system now. This takes 3 to 10 minutes.",
+            "wait_note": "You can close this page; we will email you when it is ready.",
+            "live": "Your trial is ready",
+            "open": "Open the system",
+            "login": "Email",
+            "password": "Password",
+            "copy": "Copy",
+            "all_accounts": "Every demo account (cashier, accountant and the others) uses the same password.",
+            "until": "Runs until",
+            "ended": "This trial has ended.",
+            "failed": "The trial did not start. Ask again, or message us on WhatsApp.",
+            "again": "Start a new trial",
+            "back": "Back to the system page",
+            "buy": "Like it? Order it now",
+            "refused": {
+                "one_at_a_time": "You already have a trial running. You can start another one when it ends.",
+                "monthly_limit": "You reached this month's trials. Message us on WhatsApp if you need more time.",
+                "not_offered": "This system has no trial."
+            },
+            "mail": {
+                "subject": "Your :name trial is ready",
+                "ready": "Your copy of :name is ready and runs for :hours hours. Open the page to get the link, email and password.",
+                "open": "Open the trial"
+            }
         }
     },
     "client": {
@@ -18193,7 +18231,8 @@
         },
         "invite": {
             "message_site": "I work with Musoftware for my business software.\n\nThey build websites, apps and systems that fit your business, and you follow your project and invoices from your account.\n\nSign up with this link:\n:url",
-            "message_ai": "Need a program, website or app?\n\nTell your idea to the Musoftware AI engineer. It asks about the details, gives you a price, and starts the work when you agree.\n\nStart here:\n:url"
+            "message_ai": "Need a program, website or app?\n\nTell your idea to the Musoftware AI engineer. It asks about the details, gives you a price, and starts the work when you agree.\n\nStart here:\n:url",
+            "message_app": "I use the Musoftwares app to follow my projects, pay invoices, and talk to the AI engineer straight from my phone.\n\nSign up with my link:\n:url\n\nDownload the app here:\n:app_url"
         },
         "reminder": {
             "hello": "Hello :name,",
@@ -18203,6 +18242,7 @@
             "balance": "Your balance (already taken off): :amount",
             "due": "Amount to pay: :amount",
             "pay": "You can pay here: :url",
+            "app": "You can also download our mobile app to follow and pay your invoices easily: :url",
             "thanks": "Thank you, :brand"
         },
         "connect": {
@@ -19078,8 +19118,8 @@
     "seo": {
         "suffix": " | Musoftware",
         "portfolio": {
-            "title": "Our Work: Systems and Platforms We Built",
-            "description": "More than 30 real projects: ERP and accounting systems, online stores, booking platforms and custom SaaS apps, with what each one solved."
+            "title": "Our Work: Websites, ERP Systems, Apps and Software We Built",
+            "description": "More than 65 real projects across Egypt and the Arab world: custom websites, online stores, ERP and accounting systems, mobile apps and desktop software."
         },
         "white_label": {
             "title": "White Label Software: Sell Our Programs Under Your Brand",
@@ -19915,6 +19955,7 @@
         "title": "Programs and Services",
         "meta_description": "Desktop programs and marketing services you can buy online with no account: bulk messaging, lead data, email campaigns, official WhatsApp setup and more.",
         "subtitle": "Desktop programs, business systems and done-for-you services. Clear prices, no login to order.",
+        "try_system": "Try it free for 24 hours",
         "buy": "Buy now",
         "details": "See details",
         "price_not_set": "This program is not open for sale yet.",
