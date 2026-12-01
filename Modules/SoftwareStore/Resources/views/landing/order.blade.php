@@ -16,7 +16,7 @@
     <div class="max-w-[1100px] mx-auto px-4 sm:px-6 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
         <div class="space-y-4 min-w-0">
             <p class="text-sm font-semibold text-[var(--sw-accent)]">{{ $cta['kicker'] ?? '' }}</p>
-            <h2 class="text-3xl sm:text-4xl font-extrabold leading-tight">{{ $cta['title'] ?? __('software.order_title') }}</h2>
+            <h2 class="text-3xl sm:text-4xl font-extrabold leading-tight">{{ $cta['title'] ?? __('software.order_titles.'.$product->group()) }}</h2>
             <p class="text-white/70 leading-relaxed">{{ $cta['body'] ?? '' }}</p>
             @if ($latest)
                 <p class="text-sm text-white/50">{{ __('software.latest_version', ['version' => $latest->version]) }}</p>
@@ -30,7 +30,7 @@
                 <input type="hidden" name="device_id" value="{{ request('device', old('device_id')) }}">
                 <p class="text-xs text-black/60">{{ __('software.device_attached') }}</p>
             @endif
-            <h3 class="text-xl font-bold">{{ __('software.order_title') }}</h3>
+            <h3 class="text-xl font-bold">{{ __('software.order_titles.'.$product->group()) }}</h3>
 
             @if ($product->hasPlans())
                 <fieldset class="space-y-2">

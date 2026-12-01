@@ -16,6 +16,7 @@ return [
     'deleted' => 'تم الحذف.',
     'video' => 'فيديو',
     'order_title' => 'اطلب البرنامج',
+    'order_titles' => ['programs' => 'اطلب البرنامج', 'systems' => 'اطلب النظام', 'services' => 'اطلب الخدمة'],
     'name' => 'اسمك',
     'email' => 'الإيميل',
     'whatsapp' => 'رقم الواتساب',

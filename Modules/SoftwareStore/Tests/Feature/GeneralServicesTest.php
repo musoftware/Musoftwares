@@ -124,5 +124,8 @@ class GeneralServicesTest extends TestCase
         $this->assertSame('services', SoftwareProduct::where('slug', 'landing-page-design')->firstOrFail()->group());
         $this->assertSame('systems', SoftwareProduct::where('slug', 'pharmacy-system')->firstOrFail()->group());
         $this->assertSame('programs', SoftwareProduct::where('slug', 'maps-leads-pro')->firstOrFail()->group());
+        foreach (['qr-menu-platform', 'teachers-video-platform'] as $webPlatform) {
+            $this->assertSame('systems', SoftwareProduct::where('slug', $webPlatform)->firstOrFail()->group(), $webPlatform);
+        }
     }
 }

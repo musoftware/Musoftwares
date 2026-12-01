@@ -60,6 +60,7 @@ class TeachersPlatformCatalogTest extends TestCase
 
         $product = SoftwareProduct::where('slug', self::SLUG)->firstOrFail();
         $this->assertFalse($product->is_active);
+        $this->assertSame('systems', $product->group(), 'a website, listed with the systems, not the desktop programs');
         $this->assertCount(4, $product->galleryPaths());
         foreach ([...$product->galleryPaths(), ...$product->theme['gallery_en']] as $path) {
             $this->assertFileExists(public_path($path));

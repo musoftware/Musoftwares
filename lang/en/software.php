@@ -16,6 +16,7 @@ return [
     'deleted' => 'Deleted.',
     'video' => 'Video',
     'order_title' => 'Order this program',
+    'order_titles' => ['programs' => 'Order this program', 'systems' => 'Order this system', 'services' => 'Order this service'],
     'name' => 'Your name',
     'email' => 'Email',
     'whatsapp' => 'WhatsApp number',
