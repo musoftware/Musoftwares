@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Jobs\AnnounceNewApk;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -60,7 +61,14 @@ class AndroidApk extends Model
         'is_published' => 'boolean',
         'is_featured' => 'boolean',
         'sort_order' => 'integer',
+        'announced_at' => 'datetime',
     ];
+
+    /** A newly published app is told to everyone with the app, once (AnnounceNewApk). */
+    protected static function booted(): void
+    {
+        static::saved(fn (AndroidApk $apk) => AnnounceNewApk::whenDue($apk));
+    }
 
     public function scopePublished(Builder $query): Builder
     {

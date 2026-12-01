@@ -3,21 +3,30 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Casts\GracefulEncrypted;
+use App\Enums\ConsentAction;
+use App\Enums\ConsentType;
 use App\Notifications\Auth\ResetPasswordNotification;
+use App\Services\IpGeolocationService;
+use App\Services\LoyaltyService;
+use App\Support\LegalWindow;
 use App\Traits\IsPlatformClient;
 use Carbon\Carbon;
+use Illuminate\Contracts\Notifications\Dispatcher;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Scout\Searchable;
 use Spatie\Permission\Traits\HasRoles;
-use Illuminate\Support\Facades\Log;
 
 class User extends Authenticatable
 {
@@ -108,18 +117,18 @@ class User extends Authenticatable
             'telegram_alerts_off' => 'boolean',
             'enable_custom_hour_rate' => 'boolean',
             'enable_3d_dashboard' => 'boolean',
-            'lifetime_spend'               => 'decimal:2',
+            'lifetime_spend' => 'decimal:2',
             'profile_completion_percentage' => 'integer',
-            'loyalty_points_balance'        => 'integer',
-            'loyalty_lifetime_points'       => 'integer',
-            'loyalty_tier_id'               => 'integer',
-            'last_activity_at'              => 'datetime',
-            'last_login'                    => 'datetime',
-            'winback_unsubscribed_at'       => 'datetime',
-            'openai_api_key'                => \App\Casts\GracefulEncrypted::class,
-            'gemini_api'                    => \App\Casts\GracefulEncrypted::class,
-            'autosms_verification_secret'   => \App\Casts\GracefulEncrypted::class,
-            'kyc_notes'                     => \App\Casts\GracefulEncrypted::class,
+            'loyalty_points_balance' => 'integer',
+            'loyalty_lifetime_points' => 'integer',
+            'loyalty_tier_id' => 'integer',
+            'last_activity_at' => 'datetime',
+            'last_login' => 'datetime',
+            'winback_unsubscribed_at' => 'datetime',
+            'openai_api_key' => GracefulEncrypted::class,
+            'gemini_api' => GracefulEncrypted::class,
+            'autosms_verification_secret' => GracefulEncrypted::class,
+            'kyc_notes' => GracefulEncrypted::class,
         ];
     }
 
@@ -130,8 +139,8 @@ class User extends Authenticatable
                 try {
                     $ip = request()?->ip();
                     if ($ip) {
-                        /** @var \App\Services\IpGeolocationService $geoService */
-                        $geoService = app(\App\Services\IpGeolocationService::class);
+                        /** @var IpGeolocationService $geoService */
+                        $geoService = app(IpGeolocationService::class);
                         $currency = $geoService->getCurrencyForIp($ip);
                         if ($currency) {
                             $user->currency_id = $currency->id;
@@ -150,8 +159,8 @@ class User extends Authenticatable
         static::created(function ($user) {
             // Award welcome loyalty points (Endowed Progress — user starts with a head start)
             try {
-                /** @var \App\Services\LoyaltyService $loyaltyService */
-                $loyaltyService = app(\App\Services\LoyaltyService::class);
+                /** @var LoyaltyService $loyaltyService */
+                $loyaltyService = app(LoyaltyService::class);
                 $loyaltyService->awardPointsForEvent(
                     user: $user,
                     eventType: 'user_welcome',
@@ -163,8 +172,6 @@ class User extends Authenticatable
             }
         });
     }
-
-
 
     /**
      * Cleanly resolves a User model from a User instance, ID, email, or user-like object.
@@ -272,7 +279,7 @@ class User extends Authenticatable
         return $this->hasMany(Ticket::class, 'user_id');
     }
 
-    public function loyaltyTier(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function loyaltyTier(): BelongsTo
     {
         return $this->belongsTo(LoyaltyTier::class, 'loyalty_tier_id');
     }
@@ -351,7 +358,7 @@ class User extends Authenticatable
         return $this->hasMany(Message::class, 'sender_id');
     }
 
-    public function deviceTokens()
+    public function deviceTokens(): HasMany
     {
         return $this->hasMany(DeviceToken::class);
     }
@@ -542,8 +549,8 @@ class User extends Authenticatable
 
     public function notifications()
     {
-        return $this->morphMany(\Illuminate\Notifications\DatabaseNotification::class, 'notifiable')
-            ->where('notifications.created_at', '>=', \App\Support\LegalWindow::cutoffDatabase())
+        return $this->morphMany(DatabaseNotification::class, 'notifiable')
+            ->where('notifications.created_at', '>=', LegalWindow::cutoffDatabase())
             ->latest();
     }
 
@@ -580,7 +587,7 @@ class User extends Authenticatable
             ->selectRaw('MIN(date_end) as min_date')
             ->selectRaw('MAX(date_end) as max_date')
             ->selectRaw('SUM(amount) as sum_amount')
-            ->selectRaw($secondsExpression . ' as sum_seconds')
+            ->selectRaw($secondsExpression.' as sum_seconds')
             ->groupBy(DB::raw('DATE(date_start)'));
     }
 
@@ -621,7 +628,7 @@ class User extends Authenticatable
         while (true) {
             $this->refresh();
             $balance = (float) $this->user_balance;
-            
+
             $oldestUnpaid = $this->invoices()
                 ->withoutLegalWindow()
                 ->where('unpaid', '>', 0)
@@ -629,22 +636,22 @@ class User extends Authenticatable
                 ->where('is_suspended', false)
                 ->orderBy('id', 'asc')
                 ->first();
-                
-            if (!$oldestUnpaid) {
+
+            if (! $oldestUnpaid) {
                 break;
             }
-            
-            $unpaidInUserCurrency = (float) \App\Models\CurrenciesExchange::RateToday(
+
+            $unpaidInUserCurrency = (float) CurrenciesExchange::RateToday(
                 $oldestUnpaid->unpaid,
                 $oldestUnpaid->currency_id ?? $oldestUnpaid->currency,
                 $this->currency_id
             );
-            
+
             if ($balance >= $unpaidInUserCurrency) {
                 try {
                     $oldestUnpaid->bill_invoice(true);
                 } catch (\Exception $e) {
-                    \Illuminate\Support\Facades\Log::error("Failed to auto-pay invoice #{$oldestUnpaid->id} in try_pay_unpaid_invoices: " . $e->getMessage());
+                    Log::error("Failed to auto-pay invoice #{$oldestUnpaid->id} in try_pay_unpaid_invoices: ".$e->getMessage());
                     break;
                 }
             } else {
@@ -686,9 +693,9 @@ class User extends Authenticatable
                 $client_balance->created_at = Carbon::parse($createdAt);
                 $client_balance->updated_at = Carbon::parse($createdAt);
             } catch (\Exception $e) {
-                \Illuminate\Support\Facades\Log::error("Failed to parse createdAt date in User::add_balance: " . $e->getMessage(), [
+                Log::error('Failed to parse createdAt date in User::add_balance: '.$e->getMessage(), [
                     'createdAt' => $createdAt,
-                    'user_id' => $this->id
+                    'user_id' => $this->id,
                 ]);
             }
         }
@@ -1014,7 +1021,7 @@ class User extends Authenticatable
 
         $total = 0;
         foreach ($unpaidInvoices as $invoice) {
-            $total += \App\Models\CurrenciesExchange::RateToday(
+            $total += CurrenciesExchange::RateToday(
                 $invoice->unpaid,
                 $invoice->currency_id ?? $invoice->currency,
                 $this->currency_id
@@ -1025,7 +1032,7 @@ class User extends Authenticatable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\PartnerClient>
+     * @return HasMany<PartnerClient>
      */
     public function partnerClients(): HasMany
     {
@@ -1033,15 +1040,15 @@ class User extends Authenticatable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\PartnerClient>
+     * @return HasOne<PartnerClient>
      */
-    public function partnerClient(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function partnerClient(): HasOne
     {
         return $this->hasOne(PartnerClient::class, 'user_id')->latestOfMany();
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\UserConsentLog>
+     * @return HasMany<UserConsentLog>
      */
     public function consentLogs(): HasMany
     {
@@ -1049,16 +1056,16 @@ class User extends Authenticatable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\DataSubjectRequest>
+     * @return HasMany<DataSubjectRequest>
      */
     public function dataSubjectRequests(): HasMany
     {
         return $this->hasMany(DataSubjectRequest::class, 'user_id');
     }
 
-    public function hasGrantedConsent(\App\Enums\ConsentType|string $consentType): bool
+    public function hasGrantedConsent(ConsentType|string $consentType): bool
     {
-        $type = $consentType instanceof \App\Enums\ConsentType ? $consentType->value : $consentType;
+        $type = $consentType instanceof ConsentType ? $consentType->value : $consentType;
         $latest = $this->consentLogs()
             ->where('consent_type', $type)
             ->orderByDesc('id')
@@ -1068,9 +1075,9 @@ class User extends Authenticatable
             return false;
         }
 
-        $action = $latest->action instanceof \App\Enums\ConsentAction ? $latest->action->value : (string) $latest->action;
+        $action = $latest->action instanceof ConsentAction ? $latest->action->value : (string) $latest->action;
 
-        return $action === \App\Enums\ConsentAction::Granted->value;
+        return $action === ConsentAction::Granted->value;
     }
 
     /**
@@ -1082,6 +1089,6 @@ class User extends Authenticatable
             return;
         }
 
-        app(\Illuminate\Contracts\Notifications\Dispatcher::class)->send($this, $instance);
+        app(Dispatcher::class)->send($this, $instance);
     }
 }

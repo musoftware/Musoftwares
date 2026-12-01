@@ -36,7 +36,8 @@ class AmountReceivedNotification extends Notification implements ShouldQueue
      */
     public function via($notifiable)
     {
-        return ['mail', 'fcm'];
+        // the phone hears about it from BalancePushObserver, for every way money reaches the balance
+        return ['mail'];
     }
 
     /**

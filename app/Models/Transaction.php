@@ -6,6 +6,7 @@ use App\Helpers\BalancesHelper;
 use App\Helpers\FinanceHelper;
 use App\Helpers\TextHelper;
 use App\Models\Concerns\ScopesToLegalWindow;
+use App\Observers\BalancePushObserver;
 use App\Observers\TransactionObserver;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -41,7 +42,7 @@ class Transaction extends Model
      */
     protected static function booted(): void
     {
-        static::observe(TransactionObserver::class);
+        static::observe([TransactionObserver::class, BalancePushObserver::class]);
 
         static::saving(function ($transaction) {
             // Force user currency conversion if different

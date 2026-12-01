@@ -11,15 +11,19 @@ use App\Events\InvoicePaid;
 use App\Events\SerialUserDeviceStatusChanged;
 use App\Helpers\MuFcmChannel;
 use App\Listeners\NotificationEventListener;
+use App\Models\Message;
 use App\Models\User;
 use App\Notifications\AmountReceivedNotification;
+use App\Notifications\AppPushNotification;
 use App\Notifications\ContractSignedNotification;
 use App\Notifications\InvoiceCancelledNotification;
 use App\Notifications\InvoiceCreatedNotification;
 use App\Notifications\InvoiceItemAddedNotification;
 use App\Notifications\InvoicePaidNotification;
+use App\Notifications\NewMessageNotification;
 use App\Notifications\SerialUserDeviceStatusChangedNotification;
 use App\Notifications\SubscriptionPaymentFailedNotification;
+use App\Notifications\TimerSavedNotification;
 use App\Notifications\WithdrawalApprovedNotification;
 use App\Notifications\WithdrawalRequestedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -69,13 +73,14 @@ class FcmNotificationsTest extends TestCase
             'invoice_created' => [new InvoiceCreatedNotification($invoice)],
             'invoice_item_added' => [new InvoiceItemAddedNotification($invoice, $item)],
             'invoice_cancelled' => [new InvoiceCancelledNotification($invoice)],
-            'amount_received' => [new AmountReceivedNotification(50, 1)],
+            // money received reaches the phone through BalancePushObserver (AppPushTest); this one is mail only
+            'app_push' => [new AppPushNotification('Title', 'Body', ['type' => 'balance'])],
             'withdrawal_requested' => [new WithdrawalRequestedNotification((object) ['id' => 1, 'amount' => 50, 'currency' => 'USD'])],
             'withdrawal_approved' => [new WithdrawalApprovedNotification((object) ['id' => 1, 'amount' => 50, 'currency' => 'USD'])],
             'subscription_failed' => [new SubscriptionPaymentFailedNotification('ERP')],
             'contract_signed' => [new ContractSignedNotification((object) ['id' => 1])],
             'device_status_changed' => [new SerialUserDeviceStatusChangedNotification((object) ['id' => 1, 'device_id' => 'DEV1'], 'active', 'inactive')],
-            'timer_saved' => [new \App\Notifications\TimerSavedNotification((object) [
+            'timer_saved' => [new TimerSavedNotification((object) [
                 'id' => 1,
                 'date_start' => '2026-07-23 10:00:00',
                 'date_end' => '2026-07-23 11:30:00',
@@ -89,10 +94,10 @@ class FcmNotificationsTest extends TestCase
                         'user_id' => 99,
                         'currency_id' => 1,
                         'user' => (object) ['id' => 99, 'name' => 'Test Client'],
-                    ]
+                    ],
                 ],
             ])],
-            'new_message' => [new \App\Notifications\NewMessageNotification(new \App\Models\Message([
+            'new_message' => [new NewMessageNotification(new Message([
                 'id' => 1,
                 'conversation_id' => 5,
                 'sender_id' => 2,

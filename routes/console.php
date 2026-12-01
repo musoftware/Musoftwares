@@ -19,12 +19,16 @@ use App\Console\Commands\ProcessEarningsClearing;
 use App\Console\Commands\ProcessLoyaltyDueReminders;
 use App\Console\Commands\ProcessWinbackCampaigns;
 use App\Console\Commands\PublishBlogArticle;
+use App\Console\Commands\ReleaseUnpaidGiftDiscounts;
 use App\Console\Commands\RenewSubscriptions;
+use App\Console\Commands\SendDailyGiftReminder;
 use App\Console\Commands\SendDailyNewServicesDigest;
+use App\Console\Commands\SendGiftCouponReminder;
 use App\Console\Commands\SendSoftwareOrderReminders;
 use App\Console\Commands\SendSubscriptionExpiryReminders;
 use App\Console\Commands\TranslateMarketplaceServices;
 use App\Models\AdminSettings;
+use App\Services\GiftReminders;
 use App\Services\Telegram\InvoiceReminders;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -65,6 +69,9 @@ Schedule::command(ProcessEarningsClearing::class)->everyMinute()->withoutOverlap
 
 // Process pending FBMB database lookups every minute
 Schedule::command(ProcessPendingFbmbLookups::class)->everyMinute()->withoutOverlapping(10);
+
+// The app's daily gift reminder: each app user at a random minute between 11:00 and 21:00 Cairo time
+Schedule::call(fn () => app(GiftReminders::class)->sendDue())->name('app-gift-reminders')->everyFiveMinutes()->withoutOverlapping(10);
 
 // Auto-complete delivered marketplace orders hourly
 Schedule::command(CompleteDeliveredMarketplaceOrders::class)->hourly();
@@ -255,16 +262,16 @@ Schedule::command(CreateEncryptedBackupCommand::class, [
     ->withoutOverlapping(30);
 
 // One evening reminder to phone app users whose daily streak ends tonight
-Schedule::command(\App\Console\Commands\SendDailyGiftReminder::class)
+Schedule::command(SendDailyGiftReminder::class)
     ->dailyAt('19:00')
     ->timezone('Africa/Cairo')
     ->withoutOverlapping(5);
 
 // The weekly app coupon: end discounts that were not paid in time, and remind its owners
-Schedule::command(\App\Console\Commands\ReleaseUnpaidGiftDiscounts::class)
+Schedule::command(ReleaseUnpaidGiftDiscounts::class)
     ->everyTenMinutes()
     ->withoutOverlapping(10);
-Schedule::command(\App\Console\Commands\SendGiftCouponReminder::class)
+Schedule::command(SendGiftCouponReminder::class)
     ->dailyAt('18:00')
     ->timezone('Africa/Cairo')
     ->withoutOverlapping(5);
