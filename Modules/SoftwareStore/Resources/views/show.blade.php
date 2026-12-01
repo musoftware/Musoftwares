@@ -32,6 +32,12 @@
                     <a href="#order" class="h-12 px-8 inline-flex items-center justify-center rounded-xl bg-[var(--sw-accent)] text-white font-semibold">
                         {{ __('software.buy') }}
                     </a>
+                    @if (app(\Modules\AppBuilder\Services\SystemTrials::class)->offers($product->slug))
+                        <a href="{{ route('system-trials.show', $product->slug) }}" rel="nofollow"
+                           class="h-12 px-8 inline-flex items-center justify-center rounded-xl bg-white text-[var(--sw-ink)] font-semibold hover:bg-white/90">
+                            {{ __('software.try_system') }}
+                        </a>
+                    @endif
                     <a href="{{ $inquiryLink }}" target="_blank" rel="noopener noreferrer"
                        class="h-12 px-8 inline-flex items-center justify-center rounded-xl border border-white/25 text-white font-semibold hover:bg-white/10">
                         {{ __('software.ask_whatsapp') }}

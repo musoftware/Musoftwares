@@ -2,11 +2,24 @@
 
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
+use Modules\AppBuilder\Http\Controllers\Admin\AdminBuilderController;
+use Modules\AppBuilder\Http\Controllers\Admin\AdminImportController;
+use Modules\AppBuilder\Http\Controllers\Admin\AdminRequestController;
+use Modules\AppBuilder\Http\Controllers\Admin\AdminSystemTrialController;
 use Modules\AppBuilder\Http\Controllers\BuilderChatController;
 use Modules\AppBuilder\Http\Controllers\BuilderDeliveryController;
+use Modules\AppBuilder\Http\Controllers\BuilderInspectionController;
 use Modules\AppBuilder\Http\Controllers\BuilderPaymentController;
+use Modules\AppBuilder\Http\Controllers\EngineerQuestionController;
+use Modules\AppBuilder\Http\Controllers\LinkLookController;
+use Modules\AppBuilder\Http\Controllers\LiveTrialController;
+use Modules\AppBuilder\Http\Controllers\SiteTourController;
+use Modules\AppBuilder\Http\Controllers\SystemTrialController;
+use Modules\AppBuilder\Http\Controllers\SystemTrialWorkerController;
 use Modules\AppBuilder\Http\Controllers\WorkerJobController;
 use Modules\AppBuilder\Http\Middleware\AuthenticateBuilderWorker;
+use Modules\AppBuilder\Http\Middleware\OnlyProjectOwner;
+use Modules\AppBuilder\Http\Middleware\RecordWorkerActivity;
 use Modules\AppBuilder\Http\Middleware\SignedInWithGoogle;
 
 // the payment provider calls this one, so it is the only /ai address that does not ask for a Google sign-in
@@ -16,10 +29,10 @@ Route::middleware(['web', SignedInWithGoogle::class])->prefix('ai')->name('build
     Route::get('/', [BuilderChatController::class, 'index'])->name('index');
     Route::post('/messages', [BuilderChatController::class, 'start'])->middleware('throttle:10,1')->name('start');
     // a customer brings a project of their own (a Google Drive link) for a paid inspection
-    Route::post('/inspect', [\Modules\AppBuilder\Http\Controllers\BuilderInspectionController::class, 'start'])->middleware('throttle:5,1')->name('inspect.start');
+    Route::post('/inspect', [BuilderInspectionController::class, 'start'])->middleware('throttle:5,1')->name('inspect.start');
 
     // a chat that belongs to an account opens only for that account and for admins
-    Route::whereUuid('project')->middleware(\Modules\AppBuilder\Http\Middleware\OnlyProjectOwner::class)->group(function () {
+    Route::whereUuid('project')->middleware(OnlyProjectOwner::class)->group(function () {
         Route::get('/{project}', [BuilderChatController::class, 'show'])->name('show');
         Route::get('/{project}/state', [BuilderChatController::class, 'state'])->middleware('throttle:60,1')->name('state');
         Route::post('/{project}/messages', [BuilderChatController::class, 'send'])->middleware('throttle:15,1')->name('send');
@@ -34,35 +47,47 @@ Route::middleware(['web', SignedInWithGoogle::class])->prefix('ai')->name('build
         Route::get('/{project}/files/{attachment}', [BuilderChatController::class, 'file'])->whereNumber('attachment')->middleware('throttle:120,1')->name('file');
         Route::get('/{project}/study', [BuilderChatController::class, 'study'])->name('study');
         Route::post('/{project}/study/pay', [BuilderPaymentController::class, 'payStudy'])->middleware('throttle:10,1')->name('study.pay');
-        Route::post('/{project}/inspect', [\Modules\AppBuilder\Http\Controllers\BuilderInspectionController::class, 'bring'])->middleware('throttle:5,1')->name('inspect');
-        Route::post('/{project}/inspect/pay', [\Modules\AppBuilder\Http\Controllers\BuilderInspectionController::class, 'pay'])->middleware('throttle:10,1')->name('inspect.pay');
+        Route::post('/{project}/inspect', [BuilderInspectionController::class, 'bring'])->middleware('throttle:5,1')->name('inspect');
+        Route::post('/{project}/inspect/pay', [BuilderInspectionController::class, 'pay'])->middleware('throttle:10,1')->name('inspect.pay');
         Route::post('/{project}/requests/pay', [BuilderPaymentController::class, 'payRequests'])->middleware('throttle:10,1')->name('requests.pay');
         Route::post('/{project}/requests/{item}/cancel', [BuilderPaymentController::class, 'cancelRequest'])->whereNumber('item')->middleware('throttle:20,1')->name('requests.cancel');
         Route::post('/{project}/push', [BuilderChatController::class, 'push'])->middleware('throttle:10,60')->name('push');
-        Route::post('/{project}/trial', [\Modules\AppBuilder\Http\Controllers\LiveTrialController::class, 'request'])->middleware('throttle:6,60')->name('trial');
+        Route::post('/{project}/trial', [LiveTrialController::class, 'request'])->middleware('throttle:6,60')->name('trial');
         Route::get('/{project}/download', [BuilderDeliveryController::class, 'download'])->middleware('throttle:20,1')->name('download');
         Route::get('/{project}/app/{path?}', [BuilderDeliveryController::class, 'preview'])->where('path', '.*')->middleware('throttle:240,1')->name('preview');
     });
 });
 
+// A 24-hour trial of a ready system, asked for from its /services page; Google sign-in first
+Route::middleware(['web', SignedInWithGoogle::class.':trial'])->prefix('services/{slug}/try')->where(['slug' => '[a-z0-9-]+'])
+    ->name('system-trials.')->group(function () {
+        Route::get('/', [SystemTrialController::class, 'show'])->name('show');
+        Route::post('/', [SystemTrialController::class, 'start'])->middleware('throttle:5,60')->name('start');
+        Route::get('/status', [SystemTrialController::class, 'status'])->middleware('throttle:60,1')->name('status');
+    });
+
 // The owner's worker: token only, no session, no CSRF. It calls out to here; the site never calls the worker.
-Route::middleware([AuthenticateBuilderWorker::class, SubstituteBindings::class, 'throttle:120,1', \Modules\AppBuilder\Http\Middleware\RecordWorkerActivity::class])
+Route::middleware([AuthenticateBuilderWorker::class, SubstituteBindings::class, 'throttle:120,1', RecordWorkerActivity::class])
     ->prefix('api/builder/worker')->name('builder.worker.')->whereUuid('project')->group(function () {
         Route::post('/claim', [WorkerJobController::class, 'claim'])->name('claim');
-        Route::get('/trials', [\Modules\AppBuilder\Http\Controllers\LiveTrialController::class, 'pending'])->name('trials');
-        Route::post('/trials/{project}/started', [\Modules\AppBuilder\Http\Controllers\LiveTrialController::class, 'started'])->name('trials.started');
-        Route::post('/trials/{project}/failed', [\Modules\AppBuilder\Http\Controllers\LiveTrialController::class, 'failed'])->name('trials.failed');
+        Route::get('/trials', [LiveTrialController::class, 'pending'])->name('trials');
+        Route::post('/trials/{project}/started', [LiveTrialController::class, 'started'])->name('trials.started');
+        Route::post('/trials/{project}/failed', [LiveTrialController::class, 'failed'])->name('trials.failed');
+        Route::get('/system-trials', [SystemTrialWorkerController::class, 'index'])->name('system-trials');
+        Route::post('/system-trials/{trial}/starting', [SystemTrialWorkerController::class, 'starting'])->whereUuid('trial')->name('system-trials.starting');
+        Route::post('/system-trials/{trial}/started', [SystemTrialWorkerController::class, 'started'])->whereUuid('trial')->name('system-trials.started');
+        Route::post('/system-trials/{trial}/failed', [SystemTrialWorkerController::class, 'failed'])->whereUuid('trial')->name('system-trials.failed');
         Route::get('/jobs/{project}/source', [WorkerJobController::class, 'source'])->name('source');
         Route::get('/jobs/{project}/chat', [WorkerJobController::class, 'chat'])->name('chat');
         Route::get('/jobs/{project}/attachments/{attachment}', [WorkerJobController::class, 'attachment'])->whereNumber('attachment')->name('attachment');
         Route::post('/jobs/{project}/progress', [WorkerJobController::class, 'progress'])->name('progress');
         Route::post('/jobs/{project}/commits', [WorkerJobController::class, 'commits'])->name('commits');
-        Route::get('/looks', [\Modules\AppBuilder\Http\Controllers\LinkLookController::class, 'pending'])->name('looks');
-        Route::post('/looks/{message}', [\Modules\AppBuilder\Http\Controllers\LinkLookController::class, 'store'])->whereNumber('message')->name('looks.store');
-        Route::get('/tours', [\Modules\AppBuilder\Http\Controllers\SiteTourController::class, 'pending'])->name('tours');
-        Route::post('/tours/{tour}', [\Modules\AppBuilder\Http\Controllers\SiteTourController::class, 'store'])->whereNumber('tour')->name('tours.store');
-        Route::get('/engineer-questions',[\Modules\AppBuilder\Http\Controllers\EngineerQuestionController::class, 'pending'])->name('engineer-questions');
-        Route::post('/engineer-questions/{question}', [\Modules\AppBuilder\Http\Controllers\EngineerQuestionController::class, 'store'])->whereNumber('question')->name('engineer-questions.store');
+        Route::get('/looks', [LinkLookController::class, 'pending'])->name('looks');
+        Route::post('/looks/{message}', [LinkLookController::class, 'store'])->whereNumber('message')->name('looks.store');
+        Route::get('/tours', [SiteTourController::class, 'pending'])->name('tours');
+        Route::post('/tours/{tour}', [SiteTourController::class, 'store'])->whereNumber('tour')->name('tours.store');
+        Route::get('/engineer-questions', [EngineerQuestionController::class, 'pending'])->name('engineer-questions');
+        Route::post('/engineer-questions/{question}', [EngineerQuestionController::class, 'store'])->whereNumber('question')->name('engineer-questions.store');
         Route::post('/jobs/{project}/snapshot', [WorkerJobController::class, 'snapshot'])->name('snapshot');
         Route::post('/jobs/{project}/question', [WorkerJobController::class, 'question'])->name('question');
         Route::get('/jobs/{project}/answers', [WorkerJobController::class, 'answers'])->name('answers');
@@ -75,29 +100,31 @@ Route::middleware([AuthenticateBuilderWorker::class, SubstituteBindings::class, 
 
 // -- Admin: every chat, and a way for the owner to step in ------------------------------------------
 Route::middleware(['web', 'auth', 'verified', 'admin'])->prefix('admin/builder')->name('admin.builder.')->whereUuid('project')->group(function () {
-    Route::get('/', [\Modules\AppBuilder\Http\Controllers\Admin\AdminBuilderController::class, 'index'])->name('index');
-    Route::post('/import', [\Modules\AppBuilder\Http\Controllers\Admin\AdminImportController::class, 'store'])->name('import');
-    Route::post('/push-test', [\Modules\AppBuilder\Http\Controllers\Admin\AdminRequestController::class, 'testPush'])->middleware('throttle:5,1')->name('push-test');
+    Route::get('/', [AdminBuilderController::class, 'index'])->name('index');
+    Route::post('/import', [AdminImportController::class, 'store'])->name('import');
+    Route::get('/system-trials', [AdminSystemTrialController::class, 'index'])->name('system-trials');
+    Route::post('/system-trials/{trial}/end', [AdminSystemTrialController::class, 'end'])->whereUuid('trial')->name('system-trials.end');
+    Route::post('/push-test', [AdminRequestController::class, 'testPush'])->middleware('throttle:5,1')->name('push-test');
     // the owner approves each new project and each request before the engineer starts it
-    Route::post('/{project}/approve', [\Modules\AppBuilder\Http\Controllers\Admin\AdminRequestController::class, 'approveProject'])->name('approve');
-    Route::post('/{project}/back-to-price', [\Modules\AppBuilder\Http\Controllers\Admin\AdminRequestController::class, 'backToPrice'])->name('back-to-price');
-    Route::post('/{project}/requests/{item}/save', [\Modules\AppBuilder\Http\Controllers\Admin\AdminRequestController::class, 'save'])->whereNumber('item')->name('requests.save');
-    Route::post('/{project}/requests/{item}/approve', [\Modules\AppBuilder\Http\Controllers\Admin\AdminRequestController::class, 'approve'])->whereNumber('item')->name('requests.approve');
-    Route::post('/{project}/requests/{item}/reject', [\Modules\AppBuilder\Http\Controllers\Admin\AdminRequestController::class, 'reject'])->whereNumber('item')->name('requests.reject');
-    Route::post('/{project}/requests/{item}/rollback', [\Modules\AppBuilder\Http\Controllers\Admin\AdminRequestController::class, 'rollback'])->whereNumber('item')->name('requests.rollback');
-    Route::post('/{project}/release', [\Modules\AppBuilder\Http\Controllers\Admin\AdminImportController::class, 'release'])->name('release');
-    Route::get('/{project}/release', [\Modules\AppBuilder\Http\Controllers\Admin\AdminImportController::class, 'showProject']);
-    Route::get('/{project}', [\Modules\AppBuilder\Http\Controllers\Admin\AdminBuilderController::class, 'show'])->name('show');
+    Route::post('/{project}/approve', [AdminRequestController::class, 'approveProject'])->name('approve');
+    Route::post('/{project}/back-to-price', [AdminRequestController::class, 'backToPrice'])->name('back-to-price');
+    Route::post('/{project}/requests/{item}/save', [AdminRequestController::class, 'save'])->whereNumber('item')->name('requests.save');
+    Route::post('/{project}/requests/{item}/approve', [AdminRequestController::class, 'approve'])->whereNumber('item')->name('requests.approve');
+    Route::post('/{project}/requests/{item}/reject', [AdminRequestController::class, 'reject'])->whereNumber('item')->name('requests.reject');
+    Route::post('/{project}/requests/{item}/rollback', [AdminRequestController::class, 'rollback'])->whereNumber('item')->name('requests.rollback');
+    Route::post('/{project}/release', [AdminImportController::class, 'release'])->name('release');
+    Route::get('/{project}/release', [AdminImportController::class, 'showProject']);
+    Route::get('/{project}', [AdminBuilderController::class, 'show'])->name('show');
     // a file the customer sent in the chat, so the owner can open it
-    Route::get('/{project}/files/{attachment}', [\Modules\AppBuilder\Http\Controllers\Admin\AdminBuilderController::class, 'file'])->whereNumber('attachment')->name('file');
-    Route::post('/{project}/messages', [\Modules\AppBuilder\Http\Controllers\Admin\AdminBuilderController::class, 'message'])->name('message');
-    Route::post('/{project}/secrets', [\Modules\AppBuilder\Http\Controllers\Admin\AdminBuilderController::class, 'storeSecret'])->name('secrets.store');
-    Route::post('/{project}/mark-paid', [\Modules\AppBuilder\Http\Controllers\Admin\AdminBuilderController::class, 'markPaid'])->name('mark-paid');
-    Route::post('/{project}/inspect/mark-paid', [\Modules\AppBuilder\Http\Controllers\BuilderInspectionController::class, 'markPaid'])->name('inspect.mark-paid');
-    Route::post('/{project}/requests/mark-paid', [\Modules\AppBuilder\Http\Controllers\Admin\AdminBuilderController::class, 'markRequestsPaid'])->name('requests.mark-paid');
-    Route::post('/{project}/extra', [\Modules\AppBuilder\Http\Controllers\Admin\AdminBuilderController::class, 'extra'])->name('extra');
-    Route::post('/{project}/chat-ban', [\Modules\AppBuilder\Http\Controllers\Admin\AdminBuilderController::class, 'chatBan'])->name('chat-ban');
-    Route::post('/{project}/retry', [\Modules\AppBuilder\Http\Controllers\Admin\AdminBuilderController::class, 'retry'])->name('retry');
-    Route::post('/{project}/design', [\Modules\AppBuilder\Http\Controllers\Admin\AdminBuilderController::class, 'design'])->name('design');
-    Route::delete('/{project}/secrets/{secret}', [\Modules\AppBuilder\Http\Controllers\Admin\AdminBuilderController::class, 'destroySecret'])->whereNumber('secret')->name('secrets.destroy');
+    Route::get('/{project}/files/{attachment}', [AdminBuilderController::class, 'file'])->whereNumber('attachment')->name('file');
+    Route::post('/{project}/messages', [AdminBuilderController::class, 'message'])->name('message');
+    Route::post('/{project}/secrets', [AdminBuilderController::class, 'storeSecret'])->name('secrets.store');
+    Route::post('/{project}/mark-paid', [AdminBuilderController::class, 'markPaid'])->name('mark-paid');
+    Route::post('/{project}/inspect/mark-paid', [BuilderInspectionController::class, 'markPaid'])->name('inspect.mark-paid');
+    Route::post('/{project}/requests/mark-paid', [AdminBuilderController::class, 'markRequestsPaid'])->name('requests.mark-paid');
+    Route::post('/{project}/extra', [AdminBuilderController::class, 'extra'])->name('extra');
+    Route::post('/{project}/chat-ban', [AdminBuilderController::class, 'chatBan'])->name('chat-ban');
+    Route::post('/{project}/retry', [AdminBuilderController::class, 'retry'])->name('retry');
+    Route::post('/{project}/design', [AdminBuilderController::class, 'design'])->name('design');
+    Route::delete('/{project}/secrets/{secret}', [AdminBuilderController::class, 'destroySecret'])->whereNumber('secret')->name('secrets.destroy');
 });

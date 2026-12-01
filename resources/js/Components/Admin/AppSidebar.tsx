@@ -46,6 +46,7 @@ const sections: Section[] = [
     label: "admin.sidebar_section_ai",
     items: [
       { title: "admin.sidebar_builder", url: "/admin/builder", icon: Wand2 },
+      { title: "admin.sidebar_system_trials", url: "/admin/builder/system-trials", icon: Laptop },
       { title: "admin.sidebar_assistant_chats", url: "/admin/assistant-chats", icon: MessageSquare },
       { title: "admin.sidebar_prompt_gallery", url: "/admin/prompts", icon: BookOpen },
     ],

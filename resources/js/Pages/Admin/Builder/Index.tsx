@@ -228,6 +228,7 @@ export default function BuilderIndex({ projects, today, waitingOnly, learning, d
                     <h1 className="text-2xl font-bold">{t('AI builder chats', 'محادثات منشئ البرامج')}</h1>
                     <div className="flex flex-wrap gap-2">
                         <TestPush />
+                        <Link href="/admin/builder/system-trials" className="rounded-lg border px-4 py-2 text-sm font-semibold">{t('System trials', 'تجارب الأنظمة')}</Link>
                         <Link href={waitingOnly ? `/admin/builder?${tabQuery}` : `/admin/builder?${tabQuery}waiting=1`} className="rounded-lg border px-4 py-2 text-sm font-semibold">
                             {waitingOnly ? t('Show all', 'اعرض الكل') : t('Waiting for an answer', 'مستني رد')}
                         </Link>

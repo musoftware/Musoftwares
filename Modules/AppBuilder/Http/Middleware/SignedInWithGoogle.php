@@ -2,6 +2,8 @@
 
 namespace Modules\AppBuilder\Http\Middleware;
 
+use App\Models\User;
+use App\Services\ReferralService;
 use Closure;
 use Illuminate\Http\Request;
 use Modules\AppBuilder\Models\BuilderProject;
@@ -11,10 +13,11 @@ use Symfony\Component\HttpFoundation\Response;
  * The AI builder is used only from an account that signed in with Google, so nobody can make throwaway accounts
  * with made-up emails to get free chats or trials. A visitor (or an account that never came through Google) first
  * sees a short page that asks, with one button to Google, and comes back to the same page. Admins are not asked.
+ * Used as `SignedInWithGoogle::class.':trial'` on the system trial pages, which ask in their own words.
  */
 class SignedInWithGoogle
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, string $purpose = 'chat'): Response
     {
         if (self::allows($request->user())) {
             return $next($request);
@@ -22,7 +25,7 @@ class SignedInWithGoogle
 
         // an invite in the address (/ai?ref=code) is kept before the sign-in, so the new account comes after it
         if (is_string($request->query('ref')) && $request->query('ref') !== '') {
-            app(\App\Services\ReferralService::class)->rememberInvite($request, $request->query('ref'));
+            app(ReferralService::class)->rememberInvite($request, $request->query('ref'));
         }
         $google = route('social.google.redirect', ['redirect' => $this->pageToComeBackTo($request)]);
 
@@ -31,12 +34,14 @@ class SignedInWithGoogle
         }
 
         // a page opened in the browser asks first; a form sent without a session goes back to the start page
-        return $request->isMethod('GET')
-            ? response()->view('appbuilder::google-sign-in', ['googleUrl' => $google])
-            : redirect()->route('builder.index');
+        if (! $request->isMethod('GET')) {
+            return $purpose === 'trial' ? redirect()->route('system-trials.show', $request->route('slug')) : redirect()->route('builder.index');
+        }
+
+        return response()->view('appbuilder::google-sign-in', ['googleUrl' => $google, 'texts' => $purpose === 'trial' ? 'builder.system_trial.google_gate' : 'builder.google_gate']);
     }
 
-    public static function allows(?\App\Models\User $user): bool
+    public static function allows(?User $user): bool
     {
         return $user !== null && ($user->provider_id !== null || $user->isAdmin());
     }

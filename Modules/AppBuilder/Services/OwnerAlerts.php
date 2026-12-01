@@ -3,6 +3,7 @@
 namespace Modules\AppBuilder\Services;
 
 use App\Models\User;
+use App\Services\Telegram\TelegramApi;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Modules\AppBuilder\Models\BuilderProject;
@@ -26,13 +27,21 @@ class OwnerAlerts
         $url ??= route('admin.builder.show', $project);
         $card ??= ['text' => $title."\n\n".mb_substr($line, 0, 900), 'actions' => [], 'links' => [['افتح', $url]]];
 
-        return (int) $this->telegram($card) + $this->push($project, $title, mb_substr($line, 0, 400), $url);
+        return (int) $this->telegram($card) + $this->push($title, mb_substr($line, 0, 400), $url, ['project_id' => $project->id]);
+    }
+
+    /** An alert that belongs to no chat (a system trial, for example). */
+    public function plain(string $title, string $line, string $url): int
+    {
+        $card = ['text' => $title."\n\n".mb_substr($line, 0, 900), 'actions' => [], 'links' => [['افتح', $url]]];
+
+        return (int) $this->telegram($card) + $this->push($title, mb_substr($line, 0, 400), $url, ['title' => $title]);
     }
 
     /** Every admin who linked Telegram from their settings gets it there, with its buttons. */
     private function telegram(array $card): bool
     {
-        $telegram = app(\App\Services\Telegram\TelegramApi::class);
+        $telegram = app(TelegramApi::class);
         if (! $telegram->configured()) {
             return false;
         }
@@ -42,7 +51,8 @@ class OwnerAlerts
             ->contains(true);
     }
 
-    private function push(BuilderProject $project, string $title, string $line, string $url): int
+    /** @param  array<string, mixed>  $context  for the log line when the push fails */
+    private function push(string $title, string $line, string $url, array $context): int
     {
         $admins = $this->admins();
         if ($admins->isEmpty()) {
@@ -52,7 +62,7 @@ class OwnerAlerts
         try {
             Notification::send($admins, new BuilderOwnerAlert($title, $line, $url));
         } catch (Throwable $error) {
-            Log::warning('App builder: owner push failed', ['project_id' => $project->id, 'error' => $error->getMessage()]);
+            Log::warning('App builder: owner push failed', $context + ['error' => $error->getMessage()]);
 
             return 0;
         }
