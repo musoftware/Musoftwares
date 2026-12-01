@@ -7,8 +7,20 @@ import { useConfirm } from '@/hooks/useConfirm';
 import { cn, formatMoney } from '@/lib/utils';
 import { __ } from '@/lib/i18n';
 
+/** A desktop program sold with a license, bought on its own page. */
+interface Program {
+    slug: string;
+    name: string;
+    price: number;
+    currency: string;
+    period: string;
+    image: string | null;
+    url: string;
+}
+
 interface PlansProps {
     serviceItems: ServiceItem[];
+    programs?: Program[];
     activeSubscription: ActiveSub | null;
     walletBalance: number;
     currency: string;
@@ -16,7 +28,7 @@ interface PlansProps {
 }
 
 /** Build a plan from modules, then pay from the wallet or by card. */
-export default function Plans({ serviceItems, activeSubscription, walletBalance, currency, proratedRefund = 0 }: PlansProps) {
+export default function Plans({ serviceItems, programs = [], activeSubscription, walletBalance, currency, proratedRefund = 0 }: PlansProps) {
     const { confirm, confirmDialog } = useConfirm();
     const hasActiveSub = !!(activeSubscription?.owned_features && activeSubscription.owned_features.length > 0);
     const [isNewSystem, setIsNewSystem] = useState<boolean>(!hasActiveSub);
@@ -102,6 +114,28 @@ export default function Plans({ serviceItems, activeSubscription, walletBalance,
                     );
                 }}
             />
+            {programs.length > 0 && (
+                <section aria-labelledby="programs-title" className="space-y-3">
+                    <div>
+                        <h2 id="programs-title" className="text-lg font-semibold text-[#1d1d1f] dark:text-white">{__('client_money.plans.programs_title')}</h2>
+                        <p className="text-sm text-[#1d1d1f]/60 dark:text-zinc-400">{__('client_money.plans.programs_hint')}</p>
+                    </div>
+                    <ul className="grid gap-3 sm:grid-cols-2">
+                        {programs.map((program) => (
+                            <li key={program.slug}>
+                                <a href={program.url} className="flex min-h-11 items-center gap-3 rounded-2xl border border-black/10 bg-white p-4 hover:bg-[#f5f5f7] dark:border-white/10 dark:bg-zinc-900 dark:hover:bg-zinc-800">
+                                    {program.image && <img src={program.image} alt="" className="h-12 w-12 shrink-0 rounded-xl object-contain" loading="lazy" />}
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block truncate font-semibold text-[#1d1d1f] dark:text-white" dir="auto">{program.name}</span>
+                                        <span className="block text-sm text-[#1d1d1f]/60 dark:text-zinc-400" dir="auto">{formatMoney(program.price, program.currency)} {program.period}</span>
+                                    </span>
+                                    <span className="shrink-0 text-sm font-semibold text-[#0071e3]">{__('client_money.plans.program_buy')}</span>
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
             {confirmDialog}
         </ClientPage>
     );

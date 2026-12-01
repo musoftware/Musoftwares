@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\MissingExchangeRateException;
 use App\Helpers\TimerHelper;
 use App\Models\CurrenciesExchange;
 use App\Models\Currency;
@@ -12,6 +13,7 @@ use App\Models\User;
 use App\Models\UserSubscription;
 use Carbon\Carbon;
 use Illuminate\Validation\ValidationException;
+use Modules\SoftwareStore\Models\SoftwareProduct;
 use Modules\Tools\Models\ToolSubscription;
 
 class SubscriptionService extends BaseService
@@ -291,11 +293,21 @@ class SubscriptionService extends BaseService
         return $toTargetCurrency($totalEGP);
     }
 
+    /** Refuses a cart with something no longer sold (CRM, booking, tools...), so nobody pays for it. */
+    public function validateForSale($items): void
+    {
+        $notForSale = array_diff((array) $items, app(PricingService::class)->forSale());
+        if ($notForSale !== []) {
+            throw ValidationException::withMessages(['error' => __('client_money.plans.not_for_sale')]);
+        }
+    }
+
     public function validateAddonParents($items, $user = null)
     {
         if (! $items || ! is_array($items)) {
             return;
         }
+        $this->validateForSale($items);
 
         $addonsConfig = config('saas.addons', []);
         foreach ($items as $item) {
@@ -426,7 +438,7 @@ class SubscriptionService extends BaseService
         if ($usdCurrency && $currencyId && $usdCurrency->id != $currencyId) {
             try {
                 $rate = CurrenciesExchange::RateToday(1, $usdCurrency->id, $currencyId);
-            } catch (\App\Exceptions\MissingExchangeRateException) {
+            } catch (MissingExchangeRateException) {
                 $currencyCode = $currencyCode === 'EGP' ? 'EGP' : 'USD';
             }
         }
@@ -435,7 +447,7 @@ class SubscriptionService extends BaseService
         if ($usdCurrency && $egpCurrencyId) {
             try {
                 $egpRate = CurrenciesExchange::RateToday(1, $usdCurrency->id, $egpCurrencyId) ?: 50;
-            } catch (\App\Exceptions\MissingExchangeRateException) {
+            } catch (MissingExchangeRateException) {
                 $egpRate = 50;
             }
         }
@@ -519,11 +531,40 @@ class SubscriptionService extends BaseService
         return [
             'plans' => [],
             'serviceItems' => $serviceItems,
+            'programs' => $this->programsForSale(),
             'activeSubscription' => $activeSub,
             'walletBalance' => (float) $user->available_balance(),
             'currency' => $currencyDetails['currencyCode'],
             'proratedRefund' => 0.0,
         ];
+    }
+
+    /**
+     * Desktop programs licensed through the serial system that have a live /services page and a price.
+     * The serial system's other programs are made for single customers and are never listed.
+     *
+     * @return list<array{slug: string, name: string, price: float, currency: string, period: string, image: ?string, url: string}>
+     */
+    private function programsForSale(): array
+    {
+        return SoftwareProduct::query()
+            ->where('is_active', true)
+            ->whereHas('serialSoftware', fn ($software) => $software->where('is_active', true)->where('requires_payment', true))
+            ->with('serialSoftware')
+            ->orderBy('sort_order')
+            ->get()
+            ->filter(fn ($product) => $product->salePrice() > 0)
+            ->map(fn ($product) => [
+                'slug' => $product->slug,
+                'name' => (string) $product->localized('name'),
+                'price' => $product->salePrice(),
+                'currency' => $product->saleCurrency(),
+                'period' => $product->periodLabel(),
+                'image' => $product->imageUrl(),
+                'url' => $product->purchaseUrl(),
+            ])
+            ->values()
+            ->all();
     }
 
     public function getManagePageData(User $user)

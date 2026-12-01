@@ -8,22 +8,29 @@ return [
     */
     'system_to_module' => [
         'goldsaversys' => 'gold',
-        'affsys'       => 'affiliate',
-        'bookingsys'   => 'booking',
-        'toolsys'      => 'tool',
-        'investorsys'  => 'investor',
+        'affsys' => 'affiliate',
+        'bookingsys' => 'booking',
+        'toolsys' => 'tool',
+        'investorsys' => 'investor',
     ],
 
     /*
     |--------------------------------------------------------------------------
     | Base Module Pricing (EGP/Year)
     |--------------------------------------------------------------------------
+    | The month is a tenth of the year (a year gives two months free).
+    | Only the modules in `for_sale` are offered, bought or renewed. The others
+    | stay listed so old subscriptions keep their name until they end.
     */
+    'for_sale' => ['erp', 'sms-payment-gateway', 'gold-saver'],
+
     'modules' => [
-        'erp' => 10000,
+        // 50 EGP a month (owner, 2026-12-01)
+        'erp' => 500,
         'crm' => 5000,
         'sms-payment-gateway' => 1000,
-        'gold-saver' => 5000,
+        // 100 EGP a month, the same as the Gold Pro plan sold inside the gold system
+        'gold-saver' => 1000,
         'booking' => 3000,
         'tool' => 1000,
         'affiliate-pos' => 4000,
@@ -99,19 +106,19 @@ return [
         // ── ERP Add-ons (disabled for now) ──
         // ── GOLD SAVER ──
         // Add-on catalog removed — Gold Saver now ships with every feature included at the single 500 price.
-        
+
         // ── AFFILIATE + POS ──
-        'affiliate-storefront'      => ['price' => 500, 'name' => 'Online Storefront',    'desc' => 'Public branded e-commerce page',       'icon' => 'Globe',           'parent' => 'affiliate-pos'],
-        'affiliate-multi-vendor'    => ['price' => 500, 'name' => 'Multi-Vendor Portal',  'desc' => 'Allow vendors to list products',       'icon' => 'Users',           'parent' => 'affiliate-pos'],
-        'affiliate-moderators'      => ['price' => 500, 'name' => 'Team Moderators',      'desc' => 'Sub-accounts for affiliates',          'icon' => 'Shield',          'parent' => 'affiliate-pos'],
-        'affiliate-advanced-returns'=> ['price' => 500, 'name' => 'Advanced Returns',     'desc' => 'Automated returning & replacing',      'icon' => 'RefreshCcw',      'parent' => 'affiliate-pos'],
-        'affiliate-custom-domain'   => ['price' => 500, 'name' => 'Custom Domain',        'desc' => 'Use your own domain for the store',    'icon' => 'Link',            'parent' => 'affiliate-pos'],
-        'affiliate-pos-system'      => ['price' => 500, 'name' => 'POS System',           'desc' => 'Cashier, barcode, & receipts',         'icon' => 'MonitorSmartphone', 'parent' => 'affiliate-pos'],
-        'affiliate-whatsapp'        => ['price' => 500, 'name' => 'WhatsApp Alerts',      'desc' => 'Order & shipping notifications',       'icon' => 'MessageSquare',   'parent' => 'affiliate-pos'],
-        'affiliate-analytics'       => ['price' => 500, 'name' => 'Advanced Analytics',   'desc' => 'Conversion rates & ROI tracking',      'icon' => 'BarChart',        'parent' => 'affiliate-pos'],
-        'affiliate-wallet'          => ['price' => 500, 'name' => 'Advanced Wallet',      'desc' => 'Payment requests & withdrawals',       'icon' => 'Wallet',          'parent' => 'affiliate-pos'],
-        'affiliate-api'             => ['price' => 500, 'name' => 'API Access',           'desc' => 'Programmatic store access',            'icon' => 'Code',            'parent' => 'affiliate-pos'],
-        'affiliate-white-label'     => ['price' => 500, 'name' => 'White Label',          'desc' => 'Remove all system branding',           'icon' => 'Star',            'parent' => 'affiliate-pos'],
-        'affiliate-multi-language'  => ['price' => 500, 'name' => 'Multi Language',       'desc' => 'Multiple storefront languages',        'icon' => 'Globe',           'parent' => 'affiliate-pos'],
+        'affiliate-storefront' => ['price' => 500, 'name' => 'Online Storefront',    'desc' => 'Public branded e-commerce page',       'icon' => 'Globe',           'parent' => 'affiliate-pos'],
+        'affiliate-multi-vendor' => ['price' => 500, 'name' => 'Multi-Vendor Portal',  'desc' => 'Allow vendors to list products',       'icon' => 'Users',           'parent' => 'affiliate-pos'],
+        'affiliate-moderators' => ['price' => 500, 'name' => 'Team Moderators',      'desc' => 'Sub-accounts for affiliates',          'icon' => 'Shield',          'parent' => 'affiliate-pos'],
+        'affiliate-advanced-returns' => ['price' => 500, 'name' => 'Advanced Returns',     'desc' => 'Automated returning & replacing',      'icon' => 'RefreshCcw',      'parent' => 'affiliate-pos'],
+        'affiliate-custom-domain' => ['price' => 500, 'name' => 'Custom Domain',        'desc' => 'Use your own domain for the store',    'icon' => 'Link',            'parent' => 'affiliate-pos'],
+        'affiliate-pos-system' => ['price' => 500, 'name' => 'POS System',           'desc' => 'Cashier, barcode, & receipts',         'icon' => 'MonitorSmartphone', 'parent' => 'affiliate-pos'],
+        'affiliate-whatsapp' => ['price' => 500, 'name' => 'WhatsApp Alerts',      'desc' => 'Order & shipping notifications',       'icon' => 'MessageSquare',   'parent' => 'affiliate-pos'],
+        'affiliate-analytics' => ['price' => 500, 'name' => 'Advanced Analytics',   'desc' => 'Conversion rates & ROI tracking',      'icon' => 'BarChart',        'parent' => 'affiliate-pos'],
+        'affiliate-wallet' => ['price' => 500, 'name' => 'Advanced Wallet',      'desc' => 'Payment requests & withdrawals',       'icon' => 'Wallet',          'parent' => 'affiliate-pos'],
+        'affiliate-api' => ['price' => 500, 'name' => 'API Access',           'desc' => 'Programmatic store access',            'icon' => 'Code',            'parent' => 'affiliate-pos'],
+        'affiliate-white-label' => ['price' => 500, 'name' => 'White Label',          'desc' => 'Remove all system branding',           'icon' => 'Star',            'parent' => 'affiliate-pos'],
+        'affiliate-multi-language' => ['price' => 500, 'name' => 'Multi Language',       'desc' => 'Multiple storefront languages',        'icon' => 'Globe',           'parent' => 'affiliate-pos'],
     ],
 ];

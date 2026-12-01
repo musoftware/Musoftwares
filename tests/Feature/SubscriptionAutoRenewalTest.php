@@ -9,12 +9,13 @@ use Carbon\Carbon;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Tests\Feature\Concerns\SeedsUsdEgpRates;
 use Tests\TestCase;
 
 class SubscriptionAutoRenewalTest extends TestCase
 {
     use RefreshDatabase;
-    use \Tests\Feature\Concerns\SeedsUsdEgpRates;
+    use SeedsUsdEgpRates;
 
     protected User $user;
 
@@ -193,5 +194,25 @@ class SubscriptionAutoRenewalTest extends TestCase
         $subscription = $subscription->fresh();
         $this->assertEquals('active', $subscription->status);
         $this->assertEquals($expiryTime->toDateTimeString(), $subscription->expires_at->toDateTimeString());
+    }
+
+    public function test_a_module_we_stopped_selling_ends_instead_of_renewing_for_free(): void
+    {
+        $subscription = UserSubscription::create([
+            'user_id' => $this->user->id,
+            'object' => 'booking',
+            'status' => 'active',
+            'started_at' => Carbon::now()->subMonth(),
+            'expires_at' => Carbon::now()->subMinutes(10),
+            'auto_renew' => true,
+        ]);
+        $this->user->forceFill(['user_balance' => 5000])->save();
+
+        Artisan::call('subscription:renew');
+
+        $subscription = $subscription->fresh();
+        $this->assertEquals('expired', $subscription->status);
+        $this->assertFalse((bool) $subscription->auto_renew);
+        $this->assertEquals(5000, $this->user->fresh()->user_balance);
     }
 }

@@ -112,6 +112,14 @@ class RenewSubscriptions extends Command
             return 'was already renewed by another run.';
         }
 
+        // a module we stopped selling (CRM, booking, tools...) ends here; without this it renewed for free forever.
+        // Free objects that were never on the price list (listing, marketplace...) still renew as before.
+        if ($item === null && $this->pricingService->wasSold($subscription->object)) {
+            $subscription->update(['status' => 'expired', 'auto_renew' => false]);
+
+            return 'ended: '.$itemName.' is no longer sold.';
+        }
+
         $basePrice = (float) ($item['monthly_price'] ?? 0);
         if ($basePrice <= 0) {
             $this->renewSubscription($subscription);

@@ -4,25 +4,29 @@ namespace Tests\Feature;
 
 use App\Models\CurrenciesExchange;
 use App\Models\Currency;
+use App\Models\SerialSoftware;
 use App\Models\User;
 use App\Models\UserSubscription;
 use App\Services\PricingService;
 use App\Services\SubscriptionService;
 use Carbon\Carbon;
+use Database\Seeders\CurrenciesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
+use Modules\SoftwareStore\Models\SoftwareProduct;
+use Tests\Feature\Concerns\SeedsUsdEgpRates;
 use Tests\TestCase;
 
 class SubscriptionModuleTest extends TestCase
 {
     use RefreshDatabase;
-    use \Tests\Feature\Concerns\SeedsUsdEgpRates;
+    use SeedsUsdEgpRates;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->seedUsdEgpRates();
-        $this->seed(\Database\Seeders\CurrenciesSeeder::class);
+        $this->seed(CurrenciesSeeder::class);
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -183,8 +187,6 @@ class SubscriptionModuleTest extends TestCase
         $this->assertFalse($service->hasActiveSubscription($user, 'erp'));
     }
 
-
-
     // ─────────────────────────────────────────────────────────────
     //  5. PricingService: getServiceItems()
     // ─────────────────────────────────────────────────────────────
@@ -210,45 +212,38 @@ class SubscriptionModuleTest extends TestCase
 
         $erp = collect($items)->firstWhere('id', 'erp');
 
-        // ERP is 10000 EGP/yr => 1000 EGP/mo
-        $this->assertEquals(1000, $erp['monthly_price']);
-        $this->assertEquals(10000, $erp['yearly_price']);
+        // ERP is 500 EGP/yr => 50 EGP/mo (owner, 2026-12-01)
+        $this->assertEquals(50, $erp['monthly_price']);
+        $this->assertEquals(500, $erp['yearly_price']);
     }
 
     // ─────────────────────────────────────────────────────────────
     //  6. Subscribe Flow: Purchase addon with parent owned
     // ─────────────────────────────────────────────────────────────
 
-    public function test_user_can_purchase_addon_if_they_own_parent_module()
+    public function test_only_erp_sms_and_gold_are_for_sale(): void
     {
-        $user = User::factory()->create([
-            'user_balance' => 1000,
-            'currency_id' => 1,
-        ]);
+        $ids = collect((new PricingService)->getServiceItems())->pluck('id')->all();
 
-        // User already owns Booking
+        $this->assertSame(['erp', 'sms-payment-gateway', 'gold-saver'], $ids);
+        $gold = collect((new PricingService)->getServiceItems())->firstWhere('id', 'gold-saver');
+        $this->assertEquals(100, $gold['monthly_price']);
+    }
+
+    public function test_a_module_no_longer_sold_cannot_be_bought_even_by_an_owner(): void
+    {
+        $user = User::factory()->create(['user_balance' => 50000, 'currency_id' => 1]);
         UserSubscription::create([
-            'user_id' => $user->id,
-            'object' => 'booking',
-            'status' => 'active',
-            'started_at' => now(),
-            'expires_at' => now()->addDays(365),
-            'auto_renew' => true,
+            'user_id' => $user->id, 'object' => 'booking', 'status' => 'active',
+            'started_at' => now(), 'expires_at' => now()->addDays(365), 'auto_renew' => true,
         ]);
 
-        $response = $this->actingAs($user)->post(route('subscriptions.subscribe'), [
-            'items' => ['booking-wa-reminders'],
-            'billing_cycle' => '1_month',
-            'is_new_system' => false,
-        ]);
+        $this->actingAs($user)->post(route('subscriptions.subscribe'), [
+            'items' => ['booking-wa-reminders'], 'billing_cycle' => '1_month', 'is_new_system' => false,
+        ])->assertSessionHasErrors(['error']);
 
-        $response->assertSessionHas('success');
-
-        $this->assertDatabaseHas('user_subscriptions', [
-            'user_id' => $user->id,
-            'object' => 'booking-wa-reminders',
-            'status' => 'active',
-        ]);
+        $this->assertDatabaseMissing('user_subscriptions', ['user_id' => $user->id, 'object' => 'booking-wa-reminders']);
+        $this->assertEquals(50000, $user->fresh()->user_balance);
     }
 
     public function test_user_cannot_purchase_addon_without_parent_module()
@@ -269,32 +264,19 @@ class SubscriptionModuleTest extends TestCase
         $response->assertSessionHasErrors(['error']);
     }
 
-    public function test_user_can_purchase_module_and_addon_together()
+    public function test_old_modules_and_tools_are_refused_at_checkout(): void
     {
-        $user = User::factory()->create([
-            'user_balance' => 50000,
-            'currency_id' => 1,
-        ]);
+        $user = User::factory()->create(['user_balance' => 50000, 'currency_id' => 1]);
+        config(['tools' => ['paid-1' => ['is_free' => false, 'title' => 'Tool 1']]]);
 
-        $response = $this->actingAs($user)->post(route('subscriptions.subscribe'), [
-            'items' => ['booking', 'booking-wa-reminders'],
-            'billing_cycle' => '1_month',
-            'is_new_system' => false,
-        ]);
+        foreach ([['booking', 'booking-wa-reminders'], ['crm'], ['tool-paid-1'], ['erp', 'investor']] as $items) {
+            $this->actingAs($user)->post(route('subscriptions.subscribe'), [
+                'items' => $items, 'billing_cycle' => '1_month', 'is_new_system' => false,
+            ])->assertSessionHasErrors(['error']);
+        }
 
-        $response->assertSessionHas('success');
-
-        $this->assertDatabaseHas('user_subscriptions', [
-            'user_id' => $user->id,
-            'object' => 'booking',
-            'status' => 'active',
-        ]);
-
-        $this->assertDatabaseHas('user_subscriptions', [
-            'user_id' => $user->id,
-            'object' => 'booking-wa-reminders',
-            'status' => 'active',
-        ]);
+        $this->assertSame(0, UserSubscription::where('user_id', $user->id)->count());
+        $this->assertEquals(50000, $user->fresh()->user_balance);
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -402,13 +384,32 @@ class SubscriptionModuleTest extends TestCase
             ->has('subscriptions', 1)
             ->where('subscriptions.0.plan_slug', 'erp')
             ->where('subscriptions.0.status', 'active')
-            ->where('subscriptions.0.amount', 19.99)
+            ->where('subscriptions.0.amount', 0.99)
         );
     }
 
     // ─────────────────────────────────────────────────────────────
     //  11. Plans Page: Shows owned features
     // ─────────────────────────────────────────────────────────────
+
+    public function test_plans_page_lists_paid_serial_programs_with_a_live_page_only(): void
+    {
+        $sell = fn (string $slug, bool $paid, bool $live) => SoftwareProduct::create([
+            'slug' => $slug, 'name_en' => $slug, 'name_ar' => $slug, 'is_active' => $live, 'price' => 1500, 'currency' => 'EGP',
+            'serial_software_id' => SerialSoftware::create([
+                'name' => $slug, 'is_active' => true, 'requires_payment' => $paid, 'price' => 1500, 'currency' => 'EGP', 'default_status' => 'inactive',
+            ])->id,
+        ]);
+        $sell('shop-manager-pro', true, true);
+        $sell('email-sender-pro', true, false);
+        $sell('customer-bot', false, true);
+
+        $this->actingAs(User::factory()->create(['currency_id' => 1]))->get(route('subscriptions.plans'))
+            ->assertInertia(fn ($page) => $page->component('Client/Subscriptions/Plans')
+                ->has('programs', 1)
+                ->where('programs.0.slug', 'shop-manager-pro')
+                ->where('programs.0.url', route('website-services.show', 'shop-manager-pro')));
+    }
 
     public function test_plans_page_shows_owned_features()
     {
@@ -441,8 +442,6 @@ class SubscriptionModuleTest extends TestCase
             ->has('activeSubscription.owned_features', 2)
         );
     }
-
-
 
     // ─────────────────────────────────────────────────────────────
     //  13. active_modules: Module access check
@@ -543,29 +542,16 @@ class SubscriptionModuleTest extends TestCase
     //  16. Free Tools Subscription Flow
     // ─────────────────────────────────────────────────────────────
 
-    public function test_subscribe_succeeds_for_free_tools_with_zero_balance()
+    public function test_a_free_tool_is_no_longer_offered_either(): void
     {
-        $user = User::factory()->create([
-            'user_balance' => 0,
-            'currency_id' => 1,
-        ]);
+        $user = User::factory()->create(['user_balance' => 0, 'currency_id' => 1]);
+        config(['tools' => ['test-free-tool' => ['is_free' => true, 'title' => 'Test Free Tool']]]);
 
-        config(['tools' => [
-            'test-free-tool' => ['is_free' => true, 'title' => 'Test Free Tool'],
-        ]]);
+        $this->actingAs($user)->post(route('subscriptions.subscribe'), [
+            'items' => ['tool-test-free-tool'], 'billing_cycle' => '1_month', 'is_new_system' => false,
+        ])->assertSessionHasErrors(['error']);
 
-        $response = $this->actingAs($user)->post(route('subscriptions.subscribe'), [
-            'items' => ['tool-test-free-tool'],
-            'billing_cycle' => '1_month',
-            'is_new_system' => false,
-        ]);
-
-        $response->assertSessionHas('success');
-        $this->assertDatabaseHas('user_subscriptions', [
-            'user_id' => $user->id,
-            'object' => 'tool-test-free-tool',
-            'status' => 'active',
-        ]);
+        $this->assertDatabaseMissing('user_subscriptions', ['user_id' => $user->id, 'object' => 'tool-test-free-tool']);
     }
 
     public function test_subscribe_fails_for_paid_tools_with_zero_balance()
@@ -592,41 +578,6 @@ class SubscriptionModuleTest extends TestCase
         ]);
     }
 
-    public function test_volume_discount_applied_to_paid_tools()
-    {
-        $user = User::factory()->create([
-            'user_balance' => 10000,
-            'currency_id' => 1,
-        ]);
-
-        config(['tools' => [
-            'paid-1' => ['is_free' => false, 'title' => 'Tool 1'],
-            'paid-2' => ['is_free' => false, 'title' => 'Tool 2'],
-            'free-1' => ['is_free' => true, 'title' => 'Free 1'],
-        ]]);
-
-        $response = $this->actingAs($user)->post(route('subscriptions.subscribe'), [
-            'items' => ['tool-paid-1', 'tool-paid-2', 'tool-free-1'],
-            'billing_cycle' => '1_month',
-            'is_new_system' => false,
-        ]);
-
-        $response->assertSessionHas('success');
-
-        $this->assertDatabaseHas('user_subscriptions', [
-            'user_id' => $user->id,
-            'object' => 'tool-paid-1',
-        ]);
-        $this->assertDatabaseHas('user_subscriptions', [
-            'user_id' => $user->id,
-            'object' => 'tool-free-1',
-        ]);
-
-        $user->refresh();
-        // 100 EGP + 90 EGP (10% volume discount) = 190 EGP / 50 rate = $3.80 -> psychological_price = $3.99
-        $this->assertEquals(10000 - 3.99, $user->user_balance);
-    }
-
     public function test_billing_route_redirects_to_subscriptions_manage()
     {
         $response = $this->get('/billing');
@@ -639,4 +590,3 @@ class SubscriptionModuleTest extends TestCase
         $response->assertRedirect('/subscriptions/manage');
     }
 }
-
