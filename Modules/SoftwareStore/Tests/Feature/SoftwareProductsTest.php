@@ -67,6 +67,19 @@ class SoftwareProductsTest extends TestCase
         $this->get('/services')->assertOk()->assertSee('GridReader')->assertDontSee('Hidden One');
     }
 
+    public function test_each_section_title_is_a_link_to_share(): void
+    {
+        $this->product();
+        $this->product(['slug' => 'clinic-system', 'name_en' => 'Clinic System']);
+
+        $this->get('/services?lang=ar')->assertOk()
+            ->assertSee('id="systems"', false)
+            ->assertSee('<a href="#systems" data-section-link="systems"', false)
+            ->assertSee('<a href="#programs" data-section-link="programs"', false)
+            ->assertSee('<a href="#tools" data-section-link="tools"', false)
+            ->assertSee(__('software.section_link'));
+    }
+
     public function test_each_seeded_program_has_its_own_landing_page(): void
     {
         $this->seed(SoftwareProductSeeder::class);

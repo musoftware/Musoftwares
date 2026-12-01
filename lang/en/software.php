@@ -5,6 +5,8 @@ return [
     'meta_description' => 'Desktop programs and marketing services you can buy online with no account: bulk messaging, lead data, email campaigns, official WhatsApp setup and more.',
     'subtitle' => 'Desktop programs, business systems and done-for-you services. Clear prices, no login to order.',
     'try_system' => 'Try it free for 24 hours',
+    'section_link' => 'Copy the link to this section',
+    'section_link_copied' => 'Link copied',
     'buy' => 'Buy now',
     'details' => 'See details',
     'price_not_set' => 'This program is not open for sale yet.',

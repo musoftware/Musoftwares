@@ -19,7 +19,7 @@
 
     @forelse ($groups as $key => $items)
         <section id="{{ $key }}" class="max-w-[1100px] mx-auto px-4 sm:px-6 {{ $loop->first ? '' : 'mt-16' }} scroll-mt-24">
-            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">{{ __('software.groups.'.$key) }}</h2>
+            @include('softwarestore::landing.section-title', ['id' => $key, 'title' => __('software.groups.'.$key)])
             <p class="mt-2 mb-6 text-sm text-[#1d1d1f]/60">{{ __('software.group_hint.'.$key) }}</p>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 @foreach ($items as $product)
@@ -57,9 +57,29 @@
     @endforelse
 
     <section id="tools" class="max-w-[1100px] mx-auto px-4 sm:px-6 mt-16 scroll-mt-24">
-        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">{{ __('free_tools.section.title') }}</h2>
+        @include('softwarestore::landing.section-title', ['id' => 'tools', 'title' => __('free_tools.section.title')])
         <p class="mt-2 text-sm text-[#1d1d1f]/60">{{ __('free_tools.section.hint') }}</p>
         @include('softwarestore::tools.grid')
     </section>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    // a section title is its own link: tapping it puts the section in the address and copies the link to share
+    (function () {
+        document.querySelectorAll('[data-section-link]').forEach(function (link) {
+            link.addEventListener('click', function () {
+                var url = location.origin + location.pathname + location.search + '#' + link.dataset.sectionLink;
+                var done = function () {
+                    var note = document.getElementById('copied-' + link.dataset.sectionLink);
+                    if (!note) return;
+                    note.hidden = false;
+                    setTimeout(function () { note.hidden = true; }, 2000);
+                };
+                if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () {});
+            });
+        });
+    })();
+</script>
+@endpush
