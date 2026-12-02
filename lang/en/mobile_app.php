@@ -28,7 +28,7 @@ return [
         'step_allow' => 'Open the file. If the phone asks, allow your browser to install apps.',
         'step_install' => 'Press Install, then open the app and sign in.',
         'button' => 'Download for Android',
-        'file' => 'APK file, :size MB, updated :date',
+        'file' => 'Version :version, APK file, :size MB, updated :date',
     ],
     'inside' => [
         'title' => 'What is inside',

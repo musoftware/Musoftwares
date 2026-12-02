@@ -49,7 +49,7 @@
                 </ol>
                 @if ($apkUrl)
                     <a href="{{ $apkUrl }}" download class="mt-7 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#0071e3] hover:bg-[#0077ed] px-6 text-sm font-semibold text-white">{{ __('mobile_app.android.button') }}</a>
-                    <p class="mt-3 text-center text-xs text-[#1d1d1f]/60">{{ __('mobile_app.android.file', ['size' => $apkSize, 'date' => $apkDate]) }}</p>
+                    <p class="mt-3 text-center text-xs text-[#1d1d1f]/60">{{ __('mobile_app.android.file', ['version' => $apkVersion, 'size' => $apkSize, 'date' => $apkDate]) }}</p>
                 @else
                     <p class="mt-7 min-h-12 rounded-xl bg-[#f5f5f7] px-4 py-3 text-center text-sm text-[#1d1d1f]/70">{{ __('mobile_app.soon') }}</p>
                 @endif

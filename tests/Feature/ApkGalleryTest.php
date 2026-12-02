@@ -185,4 +185,21 @@ class ApkGalleryTest extends TestCase
         $download->assertHeader('content-type', 'application/vnd.android.package-archive');
         $this->assertSame(1, $release->refresh()->downloads_count);
     }
+
+    /** The page and the app's update popup read the same release, so they never show two versions. */
+    public function test_the_download_page_shows_the_version_the_update_popup_offers(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('apk-gallery/files/musoftwares-v16.apk', "PK\x03\x04newer");
+        AndroidApk::create([
+            'name' => 'Musoftwares', 'slug' => 'musoftwares-self', 'package_name' => 'com.musoftwares.app',
+            'version_name' => '1.6.0', 'version_code' => 7, 'apk_path' => 'apk-gallery/files/musoftwares-v16.apk',
+            'apk_filename' => 'musoftwares-v1.6.0.apk', 'apk_size' => 10, 'is_published' => true,
+        ]);
+
+        $this->getJson('/api/mobile/app-update')->assertJsonPath('version_name', '1.6.0')->assertJsonPath('version_code', 7);
+        $this->get('/download-app?lang=en')->assertOk()
+            ->assertSee('Version 1.6.0', false)
+            ->assertSee(route('mobile.app-update.download', ['v' => 7]), false);
+    }
 }

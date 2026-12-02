@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Mobile\AndroidAppRelease;
 use App\Services\MobileSignIn;
 use App\Support\PageSeo;
 use Illuminate\Http\RedirectResponse;
@@ -13,19 +14,19 @@ class MobileAppController extends Controller
 {
     private const CHALLENGE_RULE = ['required', 'string', 'regex:/^[A-Za-z0-9_-]{43}$/'];
 
-    public function download(): View
+    /** The Android file is the same release the app's update popup offers (AndroidAppRelease). */
+    public function download(AndroidAppRelease $releases): View
     {
-        $apk = (string) config('mobile_app.android_apk');
-        $path = public_path($apk);
-        $hasApk = is_file($path);
+        $release = $releases->current();
         $webApp = (string) config('mobile_app.web_app');
 
         return view('public.download-app', PageSeo::for('download_app') + [
             'testflightUrl' => config('mobile_app.testflight_url'),
             'webAppUrl' => is_file(public_path($webApp.'/index.html')) ? url($webApp).'/' : null,
-            'apkUrl' => $hasApk ? asset($apk).'?v='.filemtime($path) : null,
-            'apkSize' => $hasApk ? round(filesize($path) / 1048576, 1) : null,
-            'apkDate' => $hasApk ? date('Y-m-d', filemtime($path)) : null,
+            'apkUrl' => $release ? route('mobile.app-update.download', ['v' => $release['version_code']]) : null,
+            'apkVersion' => $release['version_name'] ?? null,
+            'apkSize' => $release ? round($release['apk_size'] / 1048576, 1) : null,
+            'apkDate' => $release ? date('Y-m-d', $release['updated_at']) : null,
         ]);
     }
 
