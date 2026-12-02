@@ -60,6 +60,7 @@ class AdminSoftwareProductController extends Controller
                 'sections' => $product->sectionOrder(),
                 'colors' => $product->themeColors(),
                 'feed_url' => url("/updates/{$product->slug}/latest.yml"),
+                'is_phone_app' => $product->group() === 'apps',
                 'page_url' => $product->purchaseUrl(),
             ],
             'allSections' => SoftwareProduct::ALL_SECTIONS,
@@ -177,9 +178,10 @@ class AdminSoftwareProductController extends Controller
             'release_notes' => 'nullable|string|max:5000',
         ]);
 
-        $installer = $this->pickByExtension($request->file('files'), 'exe');
+        $extension = self::installerExtension($product);
+        $installer = $this->pickByExtension($request->file('files'), $extension);
         if (! $installer) {
-            return back()->withErrors(['files' => __('software.installer_missing')]);
+            return back()->withErrors(['files' => __('software.installer_missing', ['ext' => $extension])]);
         }
 
         $version = $data['version'] ?? $this->versionFromFileName($installer->getClientOriginalName());
@@ -197,9 +199,16 @@ class AdminSoftwareProductController extends Controller
         return back()->with('success', __('software.saved'));
     }
 
+    /** Windows programs ship a setup .exe; phone apps ship the Android .apk. */
+    private static function installerExtension(SoftwareProduct $product): string
+    {
+        return $product->group() === 'apps' ? 'apk' : 'exe';
+    }
+
     private function createRelease(SoftwareProduct $product, UploadedFile $installer, ?UploadedFile $blockmap, string $version, ?string $notes): void
     {
-        $fileName = "{$product->slug}-setup-{$version}.exe";
+        $extension = self::installerExtension($product);
+        $fileName = $extension === 'apk' ? "{$product->slug}-{$version}.apk" : "{$product->slug}-setup-{$version}.exe";
         $folder = "software-releases/{$product->slug}";
         $path = $installer->storeAs($folder, $fileName, 'local');
 

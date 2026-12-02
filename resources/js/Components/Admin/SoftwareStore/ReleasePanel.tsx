@@ -15,8 +15,8 @@ export interface Release {
 
 const formatMb = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
-/** Upload the new setup file. Users get the update by themselves. */
-export function ReleasePanel({ productId, releases, feedUrl }: { productId: number; releases: Release[]; feedUrl: string }) {
+/** Upload the new setup file. Windows programs update by themselves; buyers of a phone app download the new APK from their order. */
+export function ReleasePanel({ productId, releases, feedUrl, phoneApp = false }: { productId: number; releases: Release[]; feedUrl: string; phoneApp?: boolean }) {
     const { errors } = usePage().props as { errors?: Record<string, string> };
     const [files, setFiles] = useState<File[]>([]);
     const [version, setVersion] = useState('');
@@ -46,14 +46,19 @@ export function ReleasePanel({ productId, releases, feedUrl }: { productId: numb
             <div className="rounded-md border p-4 space-y-4">
                 <h3 className="font-semibold">{t('Publish a new version', 'نشر نسخة جديدة')}</h3>
                 <p className="text-sm text-muted-foreground">
-                    {t(
-                        'Choose the new setup file (.exe) and press Publish. Every installed copy updates by itself.',
-                        'اختار ملف التثبيت الجديد (.exe) واضغط نشر. كل النسخ المثبتة بتتحدث لوحدها.',
-                    )}
+                    {phoneApp
+                        ? t(
+                              'Choose the new Android file (.apk) and press Publish. Buyers download it from their order page.',
+                              'اختار ملف أندرويد الجديد (.apk) واضغط نشر. اللي اشتروا بينزّلوه من صفحة طلبهم.',
+                          )
+                        : t(
+                              'Choose the new setup file (.exe) and press Publish. Every installed copy updates by itself.',
+                              'اختار ملف التثبيت الجديد (.exe) واضغط نشر. كل النسخ المثبتة بتتحدث لوحدها.',
+                          )}
                 </p>
                 <label className="block space-y-1 text-sm">
-                    <span>{t('Setup file (you can add its .blockmap file too)', 'ملف التثبيت (ممكن تضيف ملف .blockmap معاه)')}</span>
-                    <Input type="file" accept=".exe,.blockmap" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
+                    <span>{phoneApp ? t('Android file (.apk)', 'ملف أندرويد (.apk)') : t('Setup file (you can add its .blockmap file too)', 'ملف التثبيت (ممكن تضيف ملف .blockmap معاه)')}</span>
+                    <Input type="file" accept={phoneApp ? '.apk' : '.exe,.blockmap'} multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
                     {errors?.files && <span className="text-red-600">{errors.files}</span>}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
@@ -110,9 +115,11 @@ export function ReleasePanel({ productId, releases, feedUrl }: { productId: numb
                     </TableBody>
                 </Table>
             </div>
-            <p className="text-xs text-muted-foreground break-all" dir="ltr">
-                {t('Update address used by the program', 'عنوان التحديث اللي البرنامج بيقراه')}: {feedUrl}
-            </p>
+            {!phoneApp && (
+                <p className="text-xs text-muted-foreground break-all" dir="ltr">
+                    {t('Update address used by the program', 'عنوان التحديث اللي البرنامج بيقراه')}: {feedUrl}
+                </p>
+            )}
         </div>
     );
 }

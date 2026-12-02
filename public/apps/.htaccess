@@ -1,0 +1,15 @@
+# Browser trials of the phone apps (Flutter web), one folder per app plus the shared renderer in canvaskit/.
+# The app files keep the same names after a rebuild, so the browser must check again; the renderer never changes
+# for one Flutter version, so it may be cached for a week.
+AddType application/wasm .wasm
+<IfModule mod_headers.c>
+    <FilesMatch ".*">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+    <If "%{REQUEST_URI} =~ m#^/apps/canvaskit/#">
+        Header set Cache-Control "public, max-age=604800"
+    </If>
+</IfModule>
+<IfModule mod_expires.c>
+    ExpiresActive Off
+</IfModule>

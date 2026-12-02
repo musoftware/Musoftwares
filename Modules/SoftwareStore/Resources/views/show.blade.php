@@ -38,6 +38,12 @@
                             {{ __('software.try_system') }}
                         </a>
                     @endif
+                    @if ($trialUrl = $product->browserTrialUrl())
+                        <a href="{{ $trialUrl }}" target="_blank" rel="noopener nofollow"
+                           class="h-12 px-6 inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-white text-[var(--sw-ink)] font-semibold hover:bg-white/90">
+                            {{ __('software.try_app') }}
+                        </a>
+                    @endif
                     <a href="{{ $inquiryLink }}" target="_blank" rel="noopener noreferrer"
                        class="h-12 px-6 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-white/25 text-white font-semibold hover:bg-white/10">
                         {{ __('software.ask_whatsapp') }}

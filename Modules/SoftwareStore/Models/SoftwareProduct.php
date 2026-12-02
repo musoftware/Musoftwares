@@ -118,16 +118,31 @@ class SoftwareProduct extends Model
         return (float) ($this->pricedBySerialSystem() ? $this->serialSoftware->price : $this->price);
     }
 
-    /** Whole numbers without decimals, anything else with two (46.80). */
-    /** Which block of the /services page this product belongs to: programs, systems or services. */
+    /** Which block of the /services page this product belongs to: apps (phone apps), programs, systems or services. */
     public function group(): string
     {
         return match (true) {
             in_array($this->slug, self::SERVICE_SLUGS, true) => 'services',
             str_ends_with($this->slug, '-system'), str_ends_with($this->slug, '-platform') => 'systems',
+            str_ends_with($this->slug, '-app') => 'apps',
             default => 'programs',
         };
     }
+
+    /**
+     * The browser trial of a phone app (a Flutter web build in public/apps/{slug}), or null when there is none.
+     * The trial counts 24 hours itself and keeps its data in the visitor's browser, so it needs no server.
+     */
+    public function browserTrialUrl(): ?string
+    {
+        if ($this->group() !== 'apps' || ! is_file(public_path("apps/{$this->slug}/index.html"))) {
+            return null;
+        }
+
+        return url("apps/{$this->slug}/");
+    }
+
+    /** Whole numbers without decimals, anything else with two (46.80). */
 
     public function money(float $amount): string
     {

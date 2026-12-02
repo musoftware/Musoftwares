@@ -20,7 +20,7 @@ class SoftwareProductController extends Controller
             ->orderBy('id')
             ->get();
 
-        $groups = collect(['programs', 'systems', 'services'])
+        $groups = collect(['systems', 'apps', 'programs', 'services'])
             ->mapWithKeys(fn (string $key) => [$key => $products->filter(fn (SoftwareProduct $product) => $product->group() === $key)])
             ->filter(fn ($items) => $items->isNotEmpty());
 

@@ -31,6 +31,7 @@ class SiteMegaMenu
     private const STORE_GROUPS = [
         'services' => ['url' => '/services#services', 'ar' => 'مواقع وتسويق', 'en' => 'Websites and marketing'],
         'systems' => ['url' => '/services#systems', 'ar' => 'أنظمة إدارة جاهزة', 'en' => 'Ready business systems'],
+        'apps' => ['url' => '/services#apps', 'ar' => 'تطبيقات موبايل جاهزة', 'en' => 'Ready phone apps'],
     ];
 
     /** Groups that come after the products and tools. */

@@ -32,6 +32,7 @@ interface Product {
     colors: { accent: string; ink: string };
     releases: Release[];
     feed_url: string;
+    is_phone_app: boolean;
     page_url: string;
 }
 
@@ -253,7 +254,7 @@ export default function Edit({ product, allSections, serialSoftwares }: Props) {
                     </TabsContent>
 
                     <TabsContent value="updates" className="pt-4">
-                        <ReleasePanel productId={product.id} releases={product.releases} feedUrl={product.feed_url} />
+                        <ReleasePanel productId={product.id} releases={product.releases} feedUrl={product.feed_url} phoneApp={product.is_phone_app} />
                     </TabsContent>
                 </Tabs>
 

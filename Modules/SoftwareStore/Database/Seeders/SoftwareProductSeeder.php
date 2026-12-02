@@ -42,7 +42,10 @@ class SoftwareProductSeeder extends Seeder
             $product = SoftwareProduct::firstOrNew(['slug' => $program['slug']]);
             $product->exists ? $this->addMissing($product, $program) : $this->createFrom($product, $program);
 
-            $serialName = self::SERIAL_NAMES[$program['slug']] ?? null;
+            $serialName = self::SERIAL_NAMES[$program['slug']] ?? PhoneAppsCatalog::SERIAL_NAMES[$program['slug']] ?? null;
+            if (isset(PhoneAppsCatalog::SERIAL_NAMES[$program['slug']])) {
+                $this->ensureAppLicense($serialName, PhoneAppsCatalog::PRICES[$program['slug']]);
+            }
             if ($serialName) {
                 $targetSerial = SerialSoftware::where('name', $serialName)->first();
                 if ($targetSerial) {
@@ -51,6 +54,28 @@ class SoftwareProductSeeder extends Seeder
             }
             $product->save();
         }
+    }
+
+    /**
+     * A phone app's license record, made before any phone checks in. The serial system creates unknown programs
+     * as active, which would make a new app free, so the record starts closed: paid, yearly, with a short trial.
+     * An existing record is left as the admin set it.
+     */
+    private function ensureAppLicense(string $name, int $price): void
+    {
+        SerialSoftware::withTrashed()->firstOrCreate(['name' => $name], [
+            'is_active' => true,
+            'default_status' => SerialSoftware::DEFAULT_STATUS_INACTIVE,
+            'pricing_type' => SerialSoftware::PRICING_SINGLE,
+            'requires_payment' => true,
+            'price' => $price,
+            'currency' => 'EGP',
+            'billing_cycle' => SerialSoftware::CYCLE_ANNUAL,
+            'show_price' => true,
+            'show_whatsapp' => true,
+            'trial_enabled' => true,
+            'trial_days' => PhoneAppsCatalog::IN_APP_TRIAL_DAYS,
+        ]);
     }
 
     private function renameLegacyProducts(): void
@@ -129,7 +154,7 @@ class SoftwareProductSeeder extends Seeder
 
     private function programs(): array
     {
-        return [$this->gridReader(), $this->emailSender(), $this->whatsappSender(), $this->marketingSuite(), $this->whatsappOfficial(), InboxSenderCatalog::program(), MapsLeadsCatalog::program(), EmailFinderCatalog::program(), TelegramSenderCatalog::program(), ShopManagerCatalog::program(), ...SystemsCatalog::programs(), ...GeneralServicesCatalog::programs()];
+        return [$this->gridReader(), $this->emailSender(), $this->whatsappSender(), $this->marketingSuite(), $this->whatsappOfficial(), InboxSenderCatalog::program(), MapsLeadsCatalog::program(), EmailFinderCatalog::program(), TelegramSenderCatalog::program(), ShopManagerCatalog::program(), ...SystemsCatalog::programs(), ...GeneralServicesCatalog::programs(), ...PhoneAppsCatalog::programs()];
     }
 
     private function gridReader(): array
