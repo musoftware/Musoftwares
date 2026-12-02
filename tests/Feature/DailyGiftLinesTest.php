@@ -37,11 +37,19 @@ class DailyGiftLinesTest extends TestCase
         return $this->withHeaders(['Accept-Language' => $language])->getJson('/api/mobile/daily')->json('surprise');
     }
 
-    public function test_the_lines_that_were_in_the_code_are_in_the_table(): void
+    public function test_there_is_a_line_for_every_day_of_the_year_and_none_twice(): void
     {
-        $this->assertSame(count((array) trans('daily_gift.tips', [], 'ar')), DailyGiftLine::where('kind', 'tip')->count());
-        $this->assertSame(count((array) trans('daily_gift.jokes', [], 'ar')), DailyGiftLine::where('kind', 'joke')->count());
-        $this->assertNotNull(DailyGiftLine::first()->text_en);
+        foreach ((array) trans('daily_gift.tips', [], 'ar') as $old) {
+            $this->assertDatabaseHas('daily_gift_lines', ['kind' => 'tip', 'text_ar' => $old]);
+        }
+        $this->assertSame(365, DailyGiftLine::active()->count());
+        $this->assertSame(243, DailyGiftLine::where('kind', 'tip')->count());
+        $this->assertSame(122, DailyGiftLine::where('kind', 'joke')->count());
+        $this->assertSame(0, DailyGiftLine::whereNull('text_en')->count());
+
+        (require database_path('migrations/2026_12_02_150000_add_a_year_of_daily_gift_lines.php'))->up();
+        $this->assertSame(365, DailyGiftLine::count(), 'running it again adds nothing');
+        $this->assertSame(365, DailyGiftLine::distinct()->count('text_ar'));
     }
 
     public function test_the_app_shows_a_line_the_owner_added_in_both_languages(): void
