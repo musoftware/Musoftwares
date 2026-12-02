@@ -139,7 +139,7 @@ class SoftwareProduct extends Model
             return null;
         }
 
-        return url("apps/{$this->slug}/");
+        return url("apps/{$this->slug}").'/';
     }
 
     /** Whole numbers without decimals, anything else with two (46.80). */

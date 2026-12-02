@@ -163,8 +163,8 @@ class PhoneAppsCatalogTest extends TestCase
         }
 
         try {
-            $this->assertSame(url('apps/debt-book-app/'), $product->browserTrialUrl());
-            $this->get('/services/debt-book-app')->assertOk()->assertSee(url('apps/debt-book-app/'), false)->assertSee(__('software.try_app'));
+            $this->assertSame(url('apps/debt-book-app').'/', $product->browserTrialUrl());
+            $this->get('/services/debt-book-app')->assertOk()->assertSee(url('apps/debt-book-app').'/', false)->assertSee(__('software.try_app'));
             $this->get('/services')->assertOk()->assertSee(__('software.groups.apps'));
         } finally {
             if (! $hadBuild) {
