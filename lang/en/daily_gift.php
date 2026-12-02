@@ -32,4 +32,9 @@ return [
         'A file named final-final-2 means a third final is coming.',
         'Coffee does not fix bugs. It helps you find them faster.',
     ],
+    'admin' => [
+        'title' => 'Daily gift lines',
+        'saved' => 'The line was saved.',
+        'deleted' => 'The line was deleted.',
+    ],
 ];

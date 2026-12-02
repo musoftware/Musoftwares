@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AppCheckin;
+use App\Models\DailyGiftLine;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 
@@ -63,13 +64,23 @@ class DailyGift
         return $this->state($user->refresh(), $points);
     }
 
-    /** The same all day for one person, different the next day. @return array{kind: string, text: string} */
-    private function surprise(User $user): array
+    /**
+     * The same all day for one person, different the next day: a joke one day in three, a tip otherwise.
+     * The lines come from the admin (daily_gift_lines); when a kind has none switched on, the other kind is used.
+     *
+     * @return array{kind: string, text: string}|null
+     */
+    private function surprise(User $user): ?array
     {
-        $day = Carbon::now(self::TIMEZONE)->dayOfYear;
-        $kind = ($day + $user->id) % 3 === 0 ? 'joke' : 'tip';
-        $list = (array) __('daily_gift.'.$kind.'s');
+        $seed = Carbon::now(self::TIMEZONE)->dayOfYear + $user->id;
+        $wanted = $seed % 3 === 0 ? 'joke' : 'tip';
+        $lines = DailyGiftLine::active()->orderBy('id')->get()->groupBy('kind');
+        $kind = $lines->has($wanted) ? $wanted : $lines->keys()->first();
+        if ($kind === null) {
+            return null;
+        }
+        $line = $lines[$kind][$seed % $lines[$kind]->count()];
 
-        return ['kind' => $kind, 'text' => $list[($day + $user->id) % count($list)]];
+        return ['kind' => $kind, 'text' => $line->textFor(app()->getLocale())];
     }
 }

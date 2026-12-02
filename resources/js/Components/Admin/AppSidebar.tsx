@@ -15,7 +15,7 @@ import {
   SidebarFooter
 } from '@/Components/ui/sidebar';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
-import { LayoutDashboard, Users, Building2, DollarSign, Settings, ChevronRight, Briefcase, CreditCard, Link2, ListTodo, BarChart3, Wand2, Mail, BookOpen, LayoutTemplate, ClipboardCheck, Laptop, ShoppingBag, LifeBuoy, MessageSquare, Clock, Ticket, Smartphone } from 'lucide-react';
+import { LayoutDashboard, Users, Building2, DollarSign, Settings, ChevronRight, Briefcase, CreditCard, Link2, ListTodo, BarChart3, Wand2, Mail, BookOpen, LayoutTemplate, ClipboardCheck, Laptop, ShoppingBag, LifeBuoy, MessageSquare, Clock, Ticket, Smartphone, Gift } from 'lucide-react';
 import { Link, usePage } from '@inertiajs/react';
 import ApplicationLogo from '@/Components/ApplicationLogo';
 import SidebarFavorites, { DEFAULT_FAVORITES, MenuLink, StarToggle, saveFavorites } from '@/Components/Admin/SidebarFavorites';
@@ -159,6 +159,11 @@ const sections: Section[] = [
         title: "admin.sidebar_apk_gallery",
         url: "/admin/apk-gallery",
         icon: Smartphone,
+      },
+      {
+        title: "admin.sidebar_daily_gift_lines",
+        url: "/admin/daily-gift-lines",
+        icon: Gift,
       },
       {
         title: "admin.sidebar_shop",

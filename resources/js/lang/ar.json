@@ -2303,6 +2303,7 @@
         "sidebar_contract_price_list": "قائمة الأسعار",
         "sidebar_programs": "البرامج",
         "sidebar_apk_gallery": "معرض تطبيقات APK",
+        "sidebar_daily_gift_lines": "جمل هدية اليوم",
         "sidebar_contracts": "العقود",
         "sidebar_cost_transactions": "معاملات التكاليف",
         "sidebar_costs": "التكاليف",
@@ -5026,7 +5027,12 @@
             "العميل قال: عايزه زي فيسبوك بالظبط، بس أبسط وبكرة.",
             "ملف اسمه final-final-2 يعني لسه فيه final تالت جاي.",
             "القهوة مش بتصلح الأخطاء، بس بتخليك تشوفها أسرع."
-        ]
+        ],
+        "admin": {
+            "title": "جمل هدية اليوم",
+            "saved": "اتحفظت الجملة.",
+            "deleted": "اتمسحت الجملة."
+        }
     },
     "dashboard": {
         "search": "بحث...",
@@ -18226,7 +18232,7 @@
             "step_allow": "افتح الملف. لو الموبايل سألك، اسمح للمتصفح يثبت تطبيقات.",
             "step_install": "دوس تثبيت، وافتح التطبيق وسجل دخولك.",
             "button": "حمل نسخة أندرويد",
-            "file": "ملف APK، حجمه :size ميجا، آخر تحديث :date"
+            "file": "الإصدار :version، ملف APK حجمه :size ميجا، آخر تحديث :date"
         },
         "inside": {
             "title": "جوه التطبيق",

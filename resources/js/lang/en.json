@@ -2303,6 +2303,7 @@
         "sidebar_contract_price_list": "Price list",
         "sidebar_programs": "Programs",
         "sidebar_apk_gallery": "APK Gallery",
+        "sidebar_daily_gift_lines": "Daily gift lines",
         "sidebar_contracts": "Contracts",
         "sidebar_cost_transactions": "Cost Transactions",
         "sidebar_costs": "Costs",
@@ -5026,7 +5027,12 @@
             "The client wants it exactly like Facebook, only simpler, and by tomorrow.",
             "A file named final-final-2 means a third final is coming.",
             "Coffee does not fix bugs. It helps you find them faster."
-        ]
+        ],
+        "admin": {
+            "title": "Daily gift lines",
+            "saved": "The line was saved.",
+            "deleted": "The line was deleted."
+        }
     },
     "dashboard": {
         "search": "Search...",
@@ -18245,7 +18251,7 @@
             "step_allow": "Open the file. If the phone asks, allow your browser to install apps.",
             "step_install": "Press Install, then open the app and sign in.",
             "button": "Download for Android",
-            "file": "APK file, :size MB, updated :date"
+            "file": "Version :version, APK file, :size MB, updated :date"
         },
         "inside": {
             "title": "What is inside",

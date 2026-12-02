@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAndroidApkController;
+use App\Http\Controllers\Admin\AdminDailyGiftLineController;
 use App\Http\Controllers\Admin\AdminAssistantChatController;
 use App\Http\Controllers\Admin\AdminBlogArticleController;
 use App\Http\Controllers\Admin\AdminBusyTimesController;
@@ -842,6 +843,7 @@ Route::middleware(['auth', 'verified', 'onboarding', 'admin'])->prefix('admin')-
 
     Route::resource('free-downloads', AdminFreeDownloadController::class)->except(['create', 'show', 'edit']);
     Route::resource('apk-gallery', AdminAndroidApkController::class)->except(['show']);
+    Route::resource('daily-gift-lines', AdminDailyGiftLineController::class)->only(['index', 'store', 'update', 'destroy']);
 
     // ── Incoming Webhooks (Admin Settings) ────────────────────────
     Route::get('settings/incoming-webhooks', [IncomingWebhooksController::class, 'index'])->name('settings.incoming-webhooks.index');
