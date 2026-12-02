@@ -21,6 +21,9 @@ class PhoneAppsCatalog
         'rent-book-app' => 'Igari',
         'invoices-quotes-app' => 'Bayan',
         'farm-records-app' => 'Ezba',
+        'bride-trousseau-app' => 'Gehazy',
+        'child-vaccines-app' => 'Tateemati',
+        'home-medicines-app' => 'Dawaya',
     ];
 
     /** Where the website hands a sign-in code back to an app; each app registers this scheme on Android. */
@@ -39,6 +42,9 @@ class PhoneAppsCatalog
         'rent-book-app' => 4000,
         'invoices-quotes-app' => 4000,
         'farm-records-app' => 4500,
+        'bride-trousseau-app' => 2500,
+        'child-vaccines-app' => 3000,
+        'home-medicines-app' => 3000,
     ];
 
     private const FIRST_SORT_ORDER = 40;
@@ -196,6 +202,9 @@ class PhoneAppsCatalog
             'rent-book-app' => PhoneAppsCopyProperty::rentBook(),
             'invoices-quotes-app' => PhoneAppsCopyShops::invoicesQuotes(),
             'farm-records-app' => PhoneAppsCopyProperty::farmRecords(),
+            'bride-trousseau-app' => PhoneAppsCopyFamily::brideTrousseau(),
+            'child-vaccines-app' => PhoneAppsCopyFamily::childVaccines(),
+            'home-medicines-app' => PhoneAppsCopyFamily::homeMedicines(),
         ];
     }
 }
