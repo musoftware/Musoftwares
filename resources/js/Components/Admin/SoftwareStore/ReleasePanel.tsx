@@ -15,7 +15,7 @@ export interface Release {
 
 const formatMb = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
-/** Upload the new setup file. Windows programs update by themselves; buyers of a phone app download the new APK from their order. */
+/** Upload the new setup file. Windows programs update by themselves; buyers of a phone app's code download the new zip from their order. */
 export function ReleasePanel({ productId, releases, feedUrl, phoneApp = false }: { productId: number; releases: Release[]; feedUrl: string; phoneApp?: boolean }) {
     const { errors } = usePage().props as { errors?: Record<string, string> };
     const [files, setFiles] = useState<File[]>([]);
@@ -48,8 +48,8 @@ export function ReleasePanel({ productId, releases, feedUrl, phoneApp = false }:
                 <p className="text-sm text-muted-foreground">
                     {phoneApp
                         ? t(
-                              'Choose the new Android file (.apk) and press Publish. Buyers download it from their order page.',
-                              'اختار ملف أندرويد الجديد (.apk) واضغط نشر. اللي اشتروا بينزّلوه من صفحة طلبهم.',
+                              'Choose the new source code file (.zip) and press Publish. Buyers download it from their order page.',
+                              'اختار ملف الكود الجديد (.zip) واضغط نشر. اللي اشتروا بينزّلوه من صفحة طلبهم.',
                           )
                         : t(
                               'Choose the new setup file (.exe) and press Publish. Every installed copy updates by itself.',
@@ -57,8 +57,8 @@ export function ReleasePanel({ productId, releases, feedUrl, phoneApp = false }:
                           )}
                 </p>
                 <label className="block space-y-1 text-sm">
-                    <span>{phoneApp ? t('Android file (.apk)', 'ملف أندرويد (.apk)') : t('Setup file (you can add its .blockmap file too)', 'ملف التثبيت (ممكن تضيف ملف .blockmap معاه)')}</span>
-                    <Input type="file" accept={phoneApp ? '.apk' : '.exe,.blockmap'} multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
+                    <span>{phoneApp ? t('Source code file (.zip)', 'ملف الكود (.zip)') : t('Setup file (you can add its .blockmap file too)', 'ملف التثبيت (ممكن تضيف ملف .blockmap معاه)')}</span>
+                    <Input type="file" accept={phoneApp ? '.zip' : '.exe,.blockmap'} multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
                     {errors?.files && <span className="text-red-600">{errors.files}</span>}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">

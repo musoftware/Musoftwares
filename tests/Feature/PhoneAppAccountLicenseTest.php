@@ -28,6 +28,19 @@ class PhoneAppAccountLicenseTest extends TestCase
         $this->seedUsdEgpRates();
         $this->seed(SoftwareProductSeeder::class);
         SoftwareProduct::where('slug', 'debt-book-app')->update(['is_active' => true]);
+        // the paid path, kept for when the owner sells app subscriptions; the apps start free
+        SerialSoftware::where('name', self::PROGRAM)->update(['requires_payment' => true, 'price' => 300, 'trial_enabled' => true, 'trial_days' => 3]);
+        SoftwareProduct::where('slug', 'debt-book-app')->update(['serial_software_id' => SerialSoftware::where('name', self::PROGRAM)->value('id')]);
+    }
+
+    public function test_a_free_app_works_for_any_signed_in_account_on_any_number_of_phones(): void
+    {
+        SerialSoftware::where('name', self::PROGRAM)->update(['requires_payment' => false]);
+        Sanctum::actingAs(User::factory()->create());
+
+        foreach (['MOB-PHONE-0001', 'MOB-PHONE-0002', 'MOB-PHONE-0003'] as $phone) {
+            $this->check($phone)->assertOk()->assertJson(['status' => 'active', 'reason' => null, 'purchase_url' => null, 'can_claim_trial' => false]);
+        }
     }
 
     private function check(string $device, array $extra = []): TestResponse

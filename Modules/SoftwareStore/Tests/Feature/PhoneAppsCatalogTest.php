@@ -45,19 +45,19 @@ class PhoneAppsCatalogTest extends TestCase
         }
     }
 
-    public function test_the_pages_state_the_limits_and_the_source_code_price(): void
+    public function test_the_pages_sell_the_code_say_the_app_is_free_and_state_the_limits(): void
     {
         $program = PhoneAppsCatalog::programs()[0];
         $english = json_encode($program['landing']['en'], JSON_UNESCAPED_UNICODE);
-        $price = PhoneAppsCatalog::PRICES[$program['slug']];
 
-        foreach (['no sync between phones', 'no iPhone version', 'Android 7 or newer', number_format($price * 10).' EGP'] as $fact) {
+        foreach (['free to use from the apps gallery', 'full source code', 'no sync between phones', 'tested on Android only', 'no sign-in and no license'] as $fact) {
             $this->assertStringContainsString($fact, $english, $fact);
         }
-        $this->assertStringNotContainsString('fully offline', $english);
+        $this->assertStringNotContainsString('yearly license', strtolower($english));
+        $this->assertSame(PhoneAppsCatalog::PRICES[$program['slug']], $program['price']);
     }
 
-    public function test_the_seeder_makes_closed_license_records_and_puts_the_apps_in_their_own_group(): void
+    public function test_the_seeder_makes_free_license_records_and_sells_the_code_with_no_license_link(): void
     {
         $this->seedUsdEgpRates();
         $this->seed(SoftwareProductSeeder::class);
@@ -68,49 +68,20 @@ class PhoneAppsCatalogTest extends TestCase
 
             $this->assertSame('apps', $product->group());
             $this->assertFalse($product->is_active, 'a new product starts hidden');
-            $this->assertSame($license->id, $product->serial_software_id);
-            $this->assertSame(SerialSoftware::DEFAULT_STATUS_INACTIVE, $license->default_status, 'a new phone is not active until it pays');
-            $this->assertTrue($license->requires_payment);
-            $this->assertSame(SerialSoftware::CYCLE_ANNUAL, $license->billing_cycle);
-            $this->assertSame(365, $product->licenseDays());
-            $this->assertEquals(PhoneAppsCatalog::PRICES[$slug], $license->price);
+            $this->assertNull($product->serial_software_id, 'buying the code makes no app license');
+            $this->assertEquals(PhoneAppsCatalog::PRICES[$slug], $product->price);
+            $this->assertFalse($license->requires_payment, 'the app is free to use');
+            $this->assertSame(SerialSoftware::DEFAULT_STATUS_ACTIVE, $license->default_status);
         }
     }
 
-    /** The same request the app's LicenseService sends at start. */
-    public function test_a_new_phone_is_not_active_and_gets_a_buy_link_with_its_code(): void
+    public function test_a_phone_checking_in_is_active_because_the_app_is_free(): void
     {
         $this->seedUsdEgpRates();
         $this->seed(SoftwareProductSeeder::class);
-        SoftwareProduct::where('slug', 'debt-book-app')->update(['is_active' => true]);
 
-        $response = $this->postJson('/api/serial/device', [
-            'program_name' => PhoneAppsCatalog::SERIAL_NAMES['debt-book-app'],
-            'process_name' => PhoneAppsCatalog::SERIAL_NAMES['debt-book-app'],
-            'device_id' => 'MOB-1A2B3C4D-5E6F',
-            'machine_name' => 'samsung SM-A155F',
-            'os_version' => 'Android 14',
-        ]);
-
-        $response->assertOk()->assertJson(['status' => 'inactive', 'requires_payment' => true, 'trial_enabled' => true, 'can_claim_trial' => true]);
-        $this->assertSame(PhoneAppsCatalog::IN_APP_TRIAL_DAYS, $response->json('trial_days'));
-        $this->assertStringEndsWith('/services/debt-book-app?device=MOB-1A2B3C4D-5E6F', $response->json('purchase_url'));
-    }
-
-    /** A phone that checks in before the seeder runs makes the serial system create the program as active. */
-    public function test_a_record_made_by_an_early_check_in_is_closed_by_the_seeder(): void
-    {
-        $name = PhoneAppsCatalog::SERIAL_NAMES['debt-book-app'];
-        $this->postJson('/api/serial/device', ['program_name' => $name, 'device_id' => 'MOB-EARLY-0001'])->assertOk();
-        $this->assertSame(SerialSoftware::DEFAULT_STATUS_ACTIVE, SerialSoftware::where('name', $name)->value('default_status'));
-
-        $this->seedUsdEgpRates();
-        $this->seed(SoftwareProductSeeder::class);
-
-        $license = SerialSoftware::where('name', $name)->firstOrFail();
-        $this->assertSame(SerialSoftware::DEFAULT_STATUS_INACTIVE, $license->default_status);
-        $this->assertTrue($license->requires_payment);
-        $this->postJson('/api/serial/device', ['program_name' => $name, 'device_id' => 'MOB-LATER-0002'])->assertJson(['status' => 'inactive']);
+        $this->postJson('/api/serial/device', ['program_name' => PhoneAppsCatalog::SERIAL_NAMES['debt-book-app'], 'device_id' => 'MOB-1A2B3C4D-5E6F'])
+            ->assertOk()->assertJson(['status' => 'active']);
     }
 
     public function test_an_admin_change_to_a_license_record_is_kept(): void
@@ -118,16 +89,16 @@ class PhoneAppsCatalogTest extends TestCase
         $this->seedUsdEgpRates();
         $this->seed(SoftwareProductSeeder::class);
         $name = PhoneAppsCatalog::SERIAL_NAMES['debt-book-app'];
-        SerialSoftware::where('name', $name)->update(['price' => 450, 'trial_days' => 7]);
+        SerialSoftware::where('name', $name)->update(['requires_payment' => true, 'price' => 450]);
 
         $this->seed(SoftwareProductSeeder::class);
 
         $license = SerialSoftware::where('name', $name)->firstOrFail();
+        $this->assertTrue($license->requires_payment);
         $this->assertEquals(450, $license->price);
-        $this->assertSame(7, (int) $license->trial_days);
     }
 
-    public function test_the_admin_publishes_an_apk_as_a_phone_app_release_and_a_setup_exe_is_refused(): void
+    public function test_the_admin_publishes_a_source_zip_as_a_phone_app_release_and_a_setup_exe_is_refused(): void
     {
         Storage::fake('local');
         $this->seedUsdEgpRates();
@@ -139,11 +110,11 @@ class PhoneAppsCatalogTest extends TestCase
         $url = "/admin/software-products/{$product->id}/releases";
 
         $this->actingAs($admin)->post($url, ['files' => [UploadedFile::fake()->create('kashkol-setup-1.0.0.exe', 100)]])->assertSessionHasErrors('files');
-        $this->actingAs($admin)->post($url, ['files' => [UploadedFile::fake()->create('debt-book-app-1.0.0.apk', 100)]])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post($url, ['files' => [UploadedFile::fake()->create('debt-book-app-source-1.0.0.zip', 100)]])->assertSessionHasNoErrors();
 
         $release = $product->latestRelease();
         $this->assertSame('1.0.0', $release->version);
-        $this->assertSame('debt-book-app-1.0.0.apk', $release->file_name);
+        $this->assertSame('debt-book-app-source-1.0.0.zip', $release->file_name);
         Storage::disk('local')->assertExists($release->file_path);
     }
 

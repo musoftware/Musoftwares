@@ -3,11 +3,11 @@
 namespace Modules\SoftwareStore\Database\Seeders;
 
 /**
- * The offline Android apps (Android_Projects/SYSTEMs): one yearly license per phone, checked by the serial system,
- * a 24-hour browser trial in public/apps/{slug}, and the APK as the product's release file.
- * Every page is built from a short per-app text plus shared blocks, so the facts about the license, data,
- * backup and phones are written once. The facts come from the apps' code and tests; nothing here is a promise
- * the apps do not keep (no sync between phones, no iPhone app, no tax e-invoice).
+ * The offline Android apps (Android_Projects/SYSTEMs). The owner's model (2026-12-02): the apps are free to use,
+ * from the APK gallery in the Musoftwares app with a website account, and /services sells each app's source code
+ * (the product's release file is the source zip). A 24-hour browser trial is in public/apps/{slug}.
+ * Every page is built from a short per-app text plus shared blocks. The facts come from the apps' code and tests;
+ * nothing here promises what the apps do not do (no sync between phones, no tax e-invoice, tested on Android only).
  */
 class PhoneAppsCatalog
 {
@@ -29,20 +29,17 @@ class PhoneAppsCatalog
         return 'musoftwares-'.strtolower($program).'://auth';
     }
 
-    /** Yearly price per phone in EGP. Kept on the license record too, so the app's buy button shows it. */
+    /** Price of each app's source code in EGP (10 times the yearly price the apps first had). */
     public const PRICES = [
-        'debt-book-app' => 300,
-        'mobile-cashier-app' => 600,
-        'tutor-book-app' => 350,
-        'gameya-app' => 250,
-        'workers-wages-app' => 350,
-        'rent-book-app' => 400,
-        'invoices-quotes-app' => 400,
-        'farm-records-app' => 450,
+        'debt-book-app' => 3000,
+        'mobile-cashier-app' => 6000,
+        'tutor-book-app' => 3500,
+        'gameya-app' => 2500,
+        'workers-wages-app' => 3500,
+        'rent-book-app' => 4000,
+        'invoices-quotes-app' => 4000,
+        'farm-records-app' => 4500,
     ];
-
-    /** Days of the free trial a phone can start from inside the app (the browser trial is separate). */
-    public const IN_APP_TRIAL_DAYS = 3;
 
     private const FIRST_SORT_ORDER = 40;
 
@@ -84,7 +81,7 @@ class PhoneAppsCatalog
     private static function page(array $app, string $lang): array
     {
         $copy = $app[$lang];
-        $shared = self::shared($lang, self::PRICES[$app['slug']]);
+        $shared = self::shared($lang);
 
         return [
             'kicker' => $copy['kicker'],
@@ -106,85 +103,83 @@ class PhoneAppsCatalog
         ];
     }
 
-    /** What is true of every app: the phone, the license, the data, the backup. */
-    private static function shared(string $lang, int $price): array
+    /** What is true of every app: the free app, the code you buy, the data, building it under your name. */
+    private static function shared(string $lang): array
     {
-        $source = number_format($price * 10);
-
         return [
             'ar' => [
                 'overview_title' => 'اعرف كل حاجة في دقيقة',
-                'who' => 'مناسب لمين؟',
+                'who' => 'التطبيق مناسب لمين؟',
                 'overview' => [
-                    ['title' => 'محتاج إيه؟', 'body' => 'موبايل أندرويد 7 أو أحدث. الإنترنت مطلوب أول مرة عشان التفعيل، وبعد كده الشغل كله من غير إنترنت.'],
-                    ['title' => 'بعد الدفع إيه اللي بيحصل؟', 'body' => 'الاشتراك بيتسجل على حسابك في الموقع. نزّل التطبيق من رابط التنزيل اللي بيظهرلك بعد الدفع، وادخل فيه بنفس الحساب (جوجل أو الإيميل)، والاشتراك بيشتغل لوحده.'],
+                    ['title' => 'إيه اللي بتشتريه هنا؟', 'body' => "الكود المصدري الكامل للتطبيق (Flutter) مع الأجزاء المشتركة ودليل البناء، تبني منه نسخة باسمك ولوجو نشاطك. التطبيق نفسه مجاني للاستخدام من معرض التطبيقات في تطبيق Musoftwares."],
+                    ['title' => 'بعد الدفع إيه اللي بيحصل؟', 'body' => 'بيظهرلك رابط تنزيل ملف الكود على طول. ولو محتاج مساعدة في تغيير الاسم أو النشر على جوجل بلاي، بنسعّرها حسب الطلب.'],
                 ],
                 'showcase_kicker' => 'شاشات التطبيق',
-                'pillars_kicker' => 'اللي بيفرق التطبيق ده',
+                'pillars_kicker' => 'اللي بيفرق الكود ده',
                 'pillars' => [
-                    ['icon' => 'shield', 'title' => 'بياناتك عندك انت بس', 'body' => 'كل حاجة متخزنة على موبايلك، ومفيش سيرفر بيشوفها. النسخة الاحتياطية ملف بتبعته لنفسك على جوجل درايف أو واتساب، وبترجّعه على أي موبايل.'],
+                    ['icon' => 'check', 'title' => 'كود نضيف ومختبر', 'body' => 'Flutter بقواعد مكتوبة، واختبارات آلية على كل الحسابات، ومن غير سيرفر: كل البيانات على الموبايل.'],
                 ],
-                'steps' => ['kicker' => 'خطوات البداية', 'title' => 'من التجربة لأول يوم شغل', 'items' => [
-                    ['title' => 'جرّبه في المتصفح', 'body' => 'زرار التجربة بيفتح التطبيق ببيانات تجريبية لمدة 24 ساعة، من غير تنزيل ولا تسجيل.'],
-                    ['title' => 'اشتري الاشتراك', 'body' => 'اشتراك سنوي لموبايل واحد، والدفع أونلاين.'],
-                    ['title' => 'نزّل وادخل', 'body' => 'نزّل التطبيق على موبايلك وادخل بنفس حسابك على الموقع، والاشتراك بيشتغل لوحده.'],
-                    ['title' => 'ابدأ شغلك', 'body' => 'اكتب اسم نشاطك وبياناتك، واعمل نسخة احتياطية كل فترة.'],
+                'steps' => ['kicker' => 'خطوات البداية', 'title' => 'من التجربة لتطبيق باسمك', 'items' => [
+                    ['title' => 'جرّبه ببلاش', 'body' => 'نزّله مجاناً من معرض التطبيقات، أو جرّبه في المتصفح 24 ساعة ببيانات تجريبية.'],
+                    ['title' => 'اشتري الكود', 'body' => 'دفعة واحدة، وملف الكود بينزل بعد الدفع على طول.'],
+                    ['title' => 'غيّر الاسم واللوجو', 'body' => 'الاسم والألوان والأيقونة واسم الباكدج، ودليل البناء بيشرح كل خطوة.'],
+                    ['title' => 'ابنيه وانشره', 'body' => 'اعمل APK بمفتاحك أو انشره على جوجل بلاي باسمك.'],
                 ]],
                 'metrics_kicker' => 'ملخص',
-                'metrics_title' => 'التطبيق في أرقام',
-                'metrics' => [['value' => '30', 'label' => 'يوم يشتغل من غير إنترنت خالص بعد آخر تأكيد للاشتراك']],
+                'metrics_title' => 'الكود في أرقام',
+                'metrics' => [['value' => '0', 'label' => 'سيرفر محتاجه: التطبيق شغال كله على الموبايل']],
                 'gallery' => 'صور من التطبيق',
-                'details_title' => 'تفاصيل التطبيق',
-                'details' => 'التطبيق أندرويد بيشتغل على موبايل واحد، وبياناته على الموبايل ده. مفيش مزامنة بين أكتر من موبايل، ومفيش نسخة آيفون. النسخة الاحتياطية بتنقل البيانات لموبايل تاني.',
-                'list_title' => 'اللي هتحصل عليه',
+                'details_title' => 'تفاصيل الكود',
+                'details' => 'الملف فيه التطبيق والأجزاء المشتركة: الحفظ على الموبايل، والنسخة الاحتياطية، وواتساب، وورق PDF، والشكل العربي، واختبارات الحسابات. مفيش مزامنة بين أكتر من موبايل، والتطبيق متجرب على أندرويد بس.',
+                'list_title' => 'اللي التطبيق بيعمله',
                 'faq_title' => 'أسئلة شائعة',
                 'faq' => [
-                    ['q' => 'بيشتغل من غير إنترنت؟', 'a' => 'أيوه، الشغل اليومي كله من غير إنترنت. الإنترنت مطلوب أول مرة للتفعيل، والتطبيق بيتأكد من الاشتراك من وقت للتاني. لو فضل 30 يوم من غير إنترنت خالص هيطلب يتصل مرة واحدة.'],
-                    ['q' => 'بياناتي بتروح فين؟', 'a' => 'بتفضل على موبايلك انت بس. احنا مش بنشوفها ومفيش سيرفر بيخزنها. ولو حبيت تحفظها برّه الموبايل، اعمل نسخة احتياطية وابعتها لنفسك.'],
-                    ['q' => 'لو غيرت الموبايل أو ضاع؟', 'a' => 'خليك عامل نسخة احتياطية دايماً. على الموبايل الجديد نزّل التطبيق وادخل بنفس الحساب ورجّع النسخة. ولو الاشتراك لسه على الموبايل القديم، التطبيق هيسألك تنقله للموبايل الجديد بضغطة.'],
-                    ['q' => 'ينفع على آيفون أو على أكتر من موبايل؟', 'a' => 'التطبيق أندرويد بس، والتجربة في المتصفح بتفتح على أي موبايل. وكل موبايل له ترخيص وبياناته لوحده، مفيش مزامنة بينهم.'],
-                    ['q' => 'لما الاشتراك يخلص؟', 'a' => 'التطبيق بيقف لحد ما تجدد، وبياناتك بتفضل محفوظة زي ما هي. التجديد من زرار "جدّد الاشتراك" في الإعدادات.'],
-                    ['q' => 'عايز الكود أو تعديل خاص؟', 'a' => "الكود المصدري مش جوه الاشتراك، وسعره {$source} جنيه. وأي تعديل أو تطبيق باسمك ولوجو نشاطك بنسعّره حسب الطلب. كلمنا واتساب."],
+                    ['q' => 'التطبيق نفسه بفلوس؟', 'a' => 'لا، استخدامه مجاني من معرض التطبيقات في تطبيق Musoftwares بحسابك على الموقع. الصفحة دي لبيع الكود المصدري.'],
+                    ['q' => 'أقدر أنشره باسمي؟', 'a' => 'أيوه، بعد ما تشتري الكود تغيّر الاسم واللوجو والألوان وتنشره باسمك. نسخة الكود بتشتغل من غير دخول ولا اشتراك عندنا.'],
+                    ['q' => 'محتاج إيه عشان أبنيه؟', 'a' => 'Flutter وبرنامج أندرويد ستوديو على جهازك. دليل البناء جوه الملف خطوة بخطوة.'],
+                    ['q' => 'بيشتغل على آيفون؟', 'a' => 'الكود Flutter فممكن يتبني لآيفون، بس احنا جربناه واختبرناه على أندرويد بس.'],
+                    ['q' => 'البيانات بتتخزن فين؟', 'a' => 'على موبايل المستخدم بس، ومفيش سيرفر. النسخة الاحتياطية ملف بيبعته لنفسه وبيرجّعه على أي موبايل.'],
+                    ['q' => 'عايز تعديل أو إضافة؟', 'a' => 'أي تعديل أو إضافة بنسعّرها حسب الطلب. كلمنا واتساب.'],
                 ],
                 'cta_kicker' => 'ابدأ النهارده',
-                'cta_body' => 'جرّبه الأول في المتصفح، ولما يعجبك اشتري الاشتراك السنوي وفعّله على موبايلك.',
+                'cta_body' => 'جرّب التطبيق ببلاش، ولما يعجبك اشتري الكود وابنيه باسمك.',
             ],
             'en' => [
                 'overview_title' => 'Understand everything in one minute',
-                'who' => 'Who is it for?',
+                'who' => 'Who is the app for?',
                 'overview' => [
-                    ['title' => 'What do you need?', 'body' => 'An Android 7 or newer phone. The internet is needed once to activate; after that all the work runs without internet.'],
-                    ['title' => 'What happens after payment?', 'body' => 'The license is saved on your website account. Download the app from the link shown after payment, sign in with the same account (Google or email), and the license works by itself.'],
+                    ['title' => 'What do you buy here?', 'body' => "The full source code of the app (Flutter) with the shared parts and a build guide, to build your own copy with your name and logo. The app itself is free to use from the apps gallery in the Musoftwares app."],
+                    ['title' => 'What happens after payment?', 'body' => 'The download link of the code file appears right away. If you need help changing the name or publishing on Google Play, we price it on request.'],
                 ],
                 'showcase_kicker' => 'App screens',
-                'pillars_kicker' => 'What makes this app different',
+                'pillars_kicker' => 'What makes this code different',
                 'pillars' => [
-                    ['icon' => 'shield', 'title' => 'Your data stays with you', 'body' => 'Everything is stored on your phone and no server sees it. A backup is a file you send yourself on Drive or WhatsApp, and you restore it on any phone.'],
+                    ['icon' => 'check', 'title' => 'Clean, tested code', 'body' => 'Flutter with written rules, automated tests on every calculation, and no server: all data stays on the phone.'],
                 ],
-                'steps' => ['kicker' => 'Getting started', 'title' => 'From the trial to your first working day', 'items' => [
-                    ['title' => 'Try it in the browser', 'body' => 'The trial button opens the app with sample data for 24 hours, with no download and no sign-up.'],
-                    ['title' => 'Buy the license', 'body' => 'A yearly license for one phone, paid online.'],
-                    ['title' => 'Download and sign in', 'body' => 'Download the app on your phone and sign in with the same website account; the license works by itself.'],
-                    ['title' => 'Start working', 'body' => 'Type your business name and details, and make a backup now and then.'],
+                'steps' => ['kicker' => 'Getting started', 'title' => 'From the trial to an app under your name', 'items' => [
+                    ['title' => 'Try it for free', 'body' => 'Download it free from the apps gallery, or try it in the browser for 24 hours with sample data.'],
+                    ['title' => 'Buy the code', 'body' => 'One payment, and the code file downloads right after.'],
+                    ['title' => 'Change the name and logo', 'body' => 'Name, colours, icon and package name; the build guide explains each step.'],
+                    ['title' => 'Build and publish', 'body' => 'Make an APK with your own key or publish it on Google Play under your name.'],
                 ]],
                 'metrics_kicker' => 'Summary',
-                'metrics_title' => 'The app in numbers',
-                'metrics' => [['value' => '30', 'label' => 'Days it works with no internet at all after the last license check']],
+                'metrics_title' => 'The code in numbers',
+                'metrics' => [['value' => '0', 'label' => 'Servers needed: the whole app runs on the phone']],
                 'gallery' => 'Pictures of the app',
-                'details_title' => 'App details',
-                'details' => 'The app is an Android app on one phone, and its data stays on that phone. There is no sync between phones and no iPhone version. A backup moves the data to another phone.',
-                'list_title' => 'What you get',
+                'details_title' => 'Code details',
+                'details' => 'The file has the app and the shared parts: storage on the phone, backup, WhatsApp, PDF papers, the Arabic look and the tests of the calculations. There is no sync between phones, and the app is tested on Android only.',
+                'list_title' => 'What the app does',
                 'faq_title' => 'Common questions',
                 'faq' => [
-                    ['q' => 'Does it work without internet?', 'a' => 'Yes, all the daily work runs without internet. The internet is needed once to activate, and the app checks the license now and then. After 30 days with no internet at all it asks to connect once.'],
-                    ['q' => 'Where does my data go?', 'a' => 'It stays on your phone only. We do not see it and no server stores it. To keep it outside the phone, make a backup and send it to yourself.'],
-                    ['q' => 'What if I change or lose my phone?', 'a' => 'Always keep a backup. On the new phone download the app, sign in with the same account and restore the backup. If the license is still on the old phone, the app offers to move it to the new phone in one tap.'],
-                    ['q' => 'Does it work on iPhone or on several phones?', 'a' => 'The app is Android only; the browser trial opens on any phone. Each phone has its own license and its own data, with no sync between them.'],
-                    ['q' => 'What happens when the license ends?', 'a' => 'The app stops until you renew, and your data stays as it is. Renew from the "Renew" button in the settings.'],
-                    ['q' => 'Can I get the code or a custom change?', 'a' => "The source code is not part of the license and costs {$source} EGP. Any change, or an app with your own name and logo, is priced on request. Message us on WhatsApp."],
+                    ['q' => 'Is the app itself paid?', 'a' => 'No, it is free to use from the apps gallery in the Musoftwares app with your website account. This page sells the source code.'],
+                    ['q' => 'Can I publish it under my name?', 'a' => 'Yes, after buying the code you change the name, logo and colours and publish it under your name. The code copy runs with no sign-in and no license from us.'],
+                    ['q' => 'What do I need to build it?', 'a' => 'Flutter and Android Studio on your computer. The build guide in the file goes step by step.'],
+                    ['q' => 'Does it work on iPhone?', 'a' => 'The code is Flutter, so it can be built for iPhone, but we have tried and tested it on Android only.'],
+                    ['q' => 'Where is the data stored?', 'a' => 'On the user\'s phone only, with no server. A backup is a file the user sends to themselves and restores on any phone.'],
+                    ['q' => 'Do you want a change or an addition?', 'a' => 'Any change or addition is priced on request. Message us on WhatsApp.'],
                 ],
                 'cta_kicker' => 'Start today',
-                'cta_body' => 'Try it in the browser first, and when you like it buy the yearly license and activate it on your phone.',
+                'cta_body' => 'Try the app for free, and when you like it buy the code and build it under your name.',
             ],
         ][$lang];
     }

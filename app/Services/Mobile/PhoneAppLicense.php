@@ -17,6 +17,8 @@ use Modules\SoftwareStore\Models\SoftwareProduct;
  * account (bought on /services while signed in, or given by the admin), and covers max_devices phones
  * (1 when empty). A phone past the limit is refused, unless the owner asks to move the license to it.
  * A free trial claimed on the phone (the serial system's claim-trial) also counts while it lasts.
+ * An app whose license record asks for no payment (the owner's choice: the apps are free in the APK gallery,
+ * and /services sells their source code) works for every signed-in account, on any number of phones.
  */
 final class PhoneAppLicense
 {
@@ -24,6 +26,9 @@ final class PhoneAppLicense
     public function check(User $user, string $program, string $deviceId, array $facts = [], bool $takeOver = false): array
     {
         $software = $this->software($program);
+        if (! $software->requires_payment) {
+            return $this->free($user, $software, $this->device($software, $deviceId, $facts));
+        }
         $license = SerialSoftwareLicense::where('user_id', $user->id)->where('serial_software_id', $software->id)->active()->first();
         $device = $this->device($software, $deviceId, $facts);
 
@@ -36,7 +41,14 @@ final class PhoneAppLicense
         });
     }
 
-    /** Only the phone apps sold on /services; any other program name is refused. */
+    private function free(User $user, SerialSoftware $software, SerialDevice $device): array
+    {
+        $device->update(['status' => SerialDevice::STATUS_ACTIVE, 'last_check_date' => now()]);
+
+        return $this->answer($user, $software, $device, true, null, null);
+    }
+
+    /** Only our offline phone apps; any other program name is refused. */
     private function software(string $program): SerialSoftware
     {
         abort_unless(in_array($program, PhoneAppsCatalog::SERIAL_NAMES, true), 404);

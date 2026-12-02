@@ -16,7 +16,7 @@ return [
     'deleted' => 'Deleted.',
     'video' => 'Video',
     'order_title' => 'Order this program',
-    'order_titles' => ['apps' => 'Order this app', 'programs' => 'Order this program', 'systems' => 'Order this system', 'services' => 'Order this service'],
+    'order_titles' => ['apps' => 'Buy the code', 'programs' => 'Order this program', 'systems' => 'Order this system', 'services' => 'Order this service'],
     'name' => 'Your name',
     'email' => 'Email',
     'whatsapp' => 'WhatsApp number',
@@ -64,7 +64,7 @@ return [
         'services' => 'Services',
     ],
     'group_hint' => [
-        'apps' => 'Android apps that do their daily work without internet, with your data on your own phone. Yearly license, and you can try them in the browser first.',
+        'apps' => 'Source code of ready Android apps. The apps themselves are free in the apps gallery of the Musoftwares app; here you buy the code and build it under your name.',
         'programs' => 'Windows programs with a yearly license and automatic updates.',
         'systems' => 'Full management systems for your business. Buy the source code as it is, or with any programming changes you need. One payment.',
         'services' => 'Work done for you by our team, with a clear scope and price.',

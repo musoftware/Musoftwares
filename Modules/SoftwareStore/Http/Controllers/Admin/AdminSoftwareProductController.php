@@ -199,16 +199,16 @@ class AdminSoftwareProductController extends Controller
         return back()->with('success', __('software.saved'));
     }
 
-    /** Windows programs ship a setup .exe; phone apps ship the Android .apk. */
+    /** Windows programs ship a setup .exe; a phone app product sells its source code, shipped as a .zip. */
     private static function installerExtension(SoftwareProduct $product): string
     {
-        return $product->group() === 'apps' ? 'apk' : 'exe';
+        return $product->group() === 'apps' ? 'zip' : 'exe';
     }
 
     private function createRelease(SoftwareProduct $product, UploadedFile $installer, ?UploadedFile $blockmap, string $version, ?string $notes): void
     {
         $extension = self::installerExtension($product);
-        $fileName = $extension === 'apk' ? "{$product->slug}-{$version}.apk" : "{$product->slug}-setup-{$version}.exe";
+        $fileName = $extension === 'zip' ? "{$product->slug}-source-{$version}.zip" : "{$product->slug}-setup-{$version}.exe";
         $folder = "software-releases/{$product->slug}";
         $path = $installer->storeAs($folder, $fileName, 'local');
 

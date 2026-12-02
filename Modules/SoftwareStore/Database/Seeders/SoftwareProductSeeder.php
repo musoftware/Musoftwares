@@ -42,9 +42,9 @@ class SoftwareProductSeeder extends Seeder
             $product = SoftwareProduct::firstOrNew(['slug' => $program['slug']]);
             $product->exists ? $this->addMissing($product, $program) : $this->createFrom($product, $program);
 
-            $serialName = self::SERIAL_NAMES[$program['slug']] ?? PhoneAppsCatalog::SERIAL_NAMES[$program['slug']] ?? null;
+            $serialName = self::SERIAL_NAMES[$program['slug']] ?? null;
             if (isset(PhoneAppsCatalog::SERIAL_NAMES[$program['slug']])) {
-                $this->ensureAppLicense($serialName, PhoneAppsCatalog::PRICES[$program['slug']]);
+                $this->ensureFreeAppLicense(PhoneAppsCatalog::SERIAL_NAMES[$program['slug']]);
             }
             if ($serialName) {
                 $targetSerial = SerialSoftware::where('name', $serialName)->first();
@@ -57,35 +57,20 @@ class SoftwareProductSeeder extends Seeder
     }
 
     /**
-     * A phone app's license record, made before any phone checks in. The serial system creates unknown programs
-     * as active, which would make a new app free, so the record starts closed: paid, yearly, with a short trial.
-     * A record the serial system made by itself (a phone checked in first: no payment, no price) is closed the
-     * same way. A record the admin set up is left as it is.
+     * A phone app's license record: the apps are free to use (APK gallery), and the product sells the source code,
+     * so the record is made free and the product is not linked to it. A record the admin changed is left as it is.
      */
-    private function ensureAppLicense(string $name, int $price): void
+    private function ensureFreeAppLicense(string $name): void
     {
-        $license = SerialSoftware::withTrashed()->firstOrNew(['name' => $name]);
-        $madeByCheckIn = $license->exists && ! $license->requires_payment && $license->price === null;
-        if ($license->exists && ! $madeByCheckIn) {
-            return;
-        }
-        $license->fill([
+        SerialSoftware::withTrashed()->firstOrCreate(['name' => $name], [
             'is_active' => true,
-            'default_status' => SerialSoftware::DEFAULT_STATUS_INACTIVE,
-            'pricing_type' => SerialSoftware::PRICING_SINGLE,
-            'requires_payment' => true,
-            'price' => $price,
-            'currency' => 'EGP',
-            'billing_cycle' => SerialSoftware::CYCLE_ANNUAL,
-            'show_price' => true,
-            'show_whatsapp' => true,
-            'trial_enabled' => true,
-            'trial_days' => PhoneAppsCatalog::IN_APP_TRIAL_DAYS,
+            'default_status' => SerialSoftware::DEFAULT_STATUS_ACTIVE,
+            'pricing_type' => SerialSoftware::PRICING_FREE,
+            'requires_payment' => false,
+            'billing_cycle' => SerialSoftware::CYCLE_LIFETIME,
+            'show_price' => false,
+            'trial_enabled' => false,
         ]);
-        $license->save();
-        if ($license->trashed()) {
-            $license->restore();
-        }
     }
 
     private function renameLegacyProducts(): void
