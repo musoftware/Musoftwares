@@ -40,16 +40,28 @@ class StoreSeo
         return $product->localized('name').($words ? ': '.$words : '').__('seo.suffix');
     }
 
+    /** A phone app's description also says the app is free and what its code costs, the two facts a shared link must carry. */
     public function description(SoftwareProduct $product): string
     {
         $copy = $product->landingCopy();
+        $text = strip_tags($copy['subheadline'] ?? $product->localized('tagline') ?? '');
+        if ($product->group() === 'apps') {
+            $text = rtrim($text, '. ').'. '.__('software.app_share_note', ['price' => $product->money($product->startingPrice())]);
+        }
 
-        return Str::limit(strip_tags($copy['subheadline'] ?? $product->localized('tagline') ?? ''), 158, '');
+        return Str::limit($text, 220, '');
     }
 
-    /** Best picture for social cards: the first screenshot, then the icon. */
+    /**
+     * Best picture for social cards: the product's share card (images/share/products/{slug}-{lang}.png, 1200x630,
+     * with its name and price), then the first screenshot, then the icon.
+     */
     public function ogImage(SoftwareProduct $product): string
     {
+        $card = 'images/share/products/'.$product->slug.'-'.(app()->getLocale() === 'ar' ? 'ar' : 'en').'.png';
+        if (is_file(public_path($card))) {
+            return asset($card);
+        }
         $url = $product->galleryUrlsFor()[0] ?? $product->imageUrl();
 
         return $url ?: asset('images/apple/web-mobile-suite.jpg');

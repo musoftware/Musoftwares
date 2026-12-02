@@ -3,6 +3,7 @@
 return [
     'title' => 'Programs and Services',
     'meta_description' => ':systems ready business systems, such as pharmacies, supermarkets, restaurants, clinics and schools, :apps free Android apps with their source code, and programs and marketing services. Buy online and start today.',
+    'app_share_note' => 'The app is free, and its source code costs :price EGP.',
     'share_title' => 'Musoftwares store: ready systems, apps and programs for your business',
     'subtitle' => 'Desktop programs, business systems and done-for-you services. Clear prices, no login to order.',
     'try_system' => 'Try it free for 24 hours',
