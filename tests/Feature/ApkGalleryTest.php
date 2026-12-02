@@ -153,6 +153,26 @@ class ApkGalleryTest extends TestCase
         $this->assertSame(1, $live->refresh()->downloads_count);
 
         $this->withHeaders($headers)->get("/api/mobile/apks/{$draft->id}/download")->assertNotFound();
+
+        // a cut download continues from where it stopped, and is not counted twice
+        $rest = $this->withHeaders($headers + ['Range' => 'bytes=4-'])->get("/api/mobile/apks/{$live->id}/download");
+        $rest->assertStatus(206);
+        $rest->assertHeader('content-range', 'bytes 4-13/14');
+        $this->assertSame('live-bytes', $rest->streamedContent());
+        $this->assertSame(1, $live->refresh()->downloads_count);
+    }
+
+    /** The server has no public storage link, so icons are kept in public/uploads where the phone can load them. */
+    public function test_icons_are_served_from_uploads(): void
+    {
+        Storage::fake('public');
+        Storage::fake('public_uploads');
+        Storage::disk('public')->put('apk-gallery/files/a.apk', "PK\x03\x04bytes");
+        Storage::disk('public_uploads')->put('apk-gallery/icons/a.png', 'png');
+        $apk = AndroidApk::create(['name' => 'A', 'slug' => 'a', 'version_name' => '1.0.0', 'version_code' => 1, 'icon_path' => 'apk-gallery/icons/a.png',
+            'apk_path' => 'apk-gallery/files/a.apk', 'apk_filename' => 'a.apk', 'apk_size' => 9, 'is_published' => true]);
+
+        $this->assertSame(Storage::disk('public_uploads')->url('apk-gallery/icons/a.png'), $apk->iconUrl());
     }
 
     public function test_app_update_endpoint_prefers_latest_gallery_release_and_downloads(): void

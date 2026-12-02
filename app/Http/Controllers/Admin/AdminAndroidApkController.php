@@ -50,7 +50,7 @@ class AdminAndroidApkController extends Controller
         $data['slug'] = $this->uniqueSlug($validated['name']);
 
         if ($request->hasFile('icon')) {
-            $data['icon_path'] = $request->file('icon')->store('apk-gallery/icons', 'public');
+            $data['icon_path'] = $request->file('icon')->store('apk-gallery/icons', 'public_uploads');
         }
 
         $data += $this->storeApkFile($request->file('apk_file'), $data['slug'], $validated['version_name']);
@@ -75,9 +75,10 @@ class AdminAndroidApkController extends Controller
 
         if ($request->hasFile('icon')) {
             if ($apkGallery->icon_path) {
+                Storage::disk('public_uploads')->delete($apkGallery->icon_path);
                 Storage::disk('public')->delete($apkGallery->icon_path);
             }
-            $data['icon_path'] = $request->file('icon')->store('apk-gallery/icons', 'public');
+            $data['icon_path'] = $request->file('icon')->store('apk-gallery/icons', 'public_uploads');
         }
 
         if ($request->hasFile('apk_file')) {

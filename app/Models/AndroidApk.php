@@ -89,7 +89,10 @@ class AndroidApk extends Model
             return null;
         }
 
-        return Storage::disk('public')->url($this->icon_path);
+        // icons live in public/uploads (the server has no public storage link); older ones were on the public disk
+        $uploads = Storage::disk('public_uploads');
+
+        return $uploads->exists($this->icon_path) ? $uploads->url($this->icon_path) : Storage::disk('public')->url($this->icon_path);
     }
 
     /** @return array<string, mixed> */

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api\Mobile;
 
 use App\Http\Controllers\Controller;
 use App\Services\Mobile\AndroidAppRelease;
+use App\Support\ApkDownload;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
@@ -28,15 +30,14 @@ class AppUpdateController extends Controller
         ]);
     }
 
-    public function download(AndroidAppRelease $releases): BinaryFileResponse
+    public function download(Request $request, AndroidAppRelease $releases): BinaryFileResponse
     {
         $release = $releases->current();
         abort_if($release === null, 404, __('apk_gallery.file_missing'));
-        $release['gallery']?->increment('downloads_count');
+        if (ApkDownload::isFirstPart($request)) {
+            $release['gallery']?->increment('downloads_count');
+        }
 
-        return response()->download($release['file_path'], $release['apk_filename'], [
-            'Content-Type' => 'application/vnd.android.package-archive',
-            'Cache-Control' => 'no-store',
-        ]);
+        return ApkDownload::send($release['file_path'], $release['apk_filename']);
     }
 }

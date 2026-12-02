@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Mobile;
 
 use App\Http\Controllers\Controller;
 use App\Models\AndroidApk;
+use App\Support\ApkDownload;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -67,13 +68,10 @@ class ApkGalleryController extends Controller
             abort(404, __('apk_gallery.file_missing'));
         }
 
-        $androidApk->increment('downloads_count');
+        if (ApkDownload::isFirstPart($request)) {
+            $androidApk->increment('downloads_count');
+        }
 
-        $fullPath = Storage::disk('public')->path($androidApk->apk_path);
-
-        return response()->download($fullPath, $androidApk->apk_filename, [
-            'Content-Type' => 'application/vnd.android.package-archive',
-            'Cache-Control' => 'no-store',
-        ]);
+        return ApkDownload::send(Storage::disk('public')->path($androidApk->apk_path), $androidApk->apk_filename);
     }
 }
