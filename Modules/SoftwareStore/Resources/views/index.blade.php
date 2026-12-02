@@ -1,4 +1,5 @@
-@extends('layouts.public', ['title' => __('software.title').__('seo.suffix'), 'description' => __('software.meta_description'), 'canonical' => \App\Support\LocaleUrl::canonical(route('services.index'))])
+@php $storeSeo = app(\Modules\SoftwareStore\Services\StoreSeo::class); @endphp
+@extends('layouts.public', ['title' => __('software.share_title'), 'description' => $storeSeo->indexDescription($products), 'image' => $storeSeo->indexImage(), 'canonical' => \App\Support\LocaleUrl::canonical(route('services.index'))])
 
 @include('softwarestore::landing.seo-index', ['products' => $products])
 

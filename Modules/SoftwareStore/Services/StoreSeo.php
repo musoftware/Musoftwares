@@ -75,6 +75,25 @@ class StoreSeo
         return $graph;
     }
 
+    /**
+     * The store's description for search results and shared links, with the real number of systems and apps,
+     * so a link shared on Facebook says what the store has today, not what the whole site says.
+     *
+     * @param  Collection<int, SoftwareProduct>  $products
+     */
+    public function indexDescription(Collection $products): string
+    {
+        $count = fn (string $group) => $products->filter(fn (SoftwareProduct $p) => $p->group() === $group)->count();
+
+        return __('software.meta_description', ['systems' => $count('systems'), 'apps' => $count('apps')]);
+    }
+
+    /** The picture shown when /services is shared (1200x630, one per language). */
+    public function indexImage(): string
+    {
+        return asset('images/share/services-'.(app()->getLocale() === 'ar' ? 'ar' : 'en').'.png');
+    }
+
     /** @param Collection<int, SoftwareProduct> $products */
     public function indexGraph(Collection $products): array
     {
@@ -83,8 +102,8 @@ class StoreSeo
         return [
             [
                 '@type' => 'CollectionPage',
-                'name' => __('software.title'),
-                'description' => __('software.meta_description'),
+                'name' => __('software.share_title'),
+                'description' => $this->indexDescription($products),
                 'url' => $url,
                 'inLanguage' => app()->getLocale(),
                 'mainEntity' => [

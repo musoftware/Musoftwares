@@ -2,7 +2,8 @@
 
 return [
     'title' => 'Programs and Services',
-    'meta_description' => 'Desktop programs and marketing services you can buy online with no account: bulk messaging, lead data, email campaigns, official WhatsApp setup and more.',
+    'meta_description' => ':systems ready business systems, such as pharmacies, supermarkets, restaurants, clinics and schools, :apps free Android apps with their source code, and programs and marketing services. Buy online and start today.',
+    'share_title' => 'Musoftwares store: ready systems, apps and programs for your business',
     'subtitle' => 'Desktop programs, business systems and done-for-you services. Clear prices, no login to order.',
     'try_system' => 'Try it free for 24 hours',
     'section_link' => 'Copy the link to this section',
