@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Mobile\AdminMoneyController;
 use App\Http\Controllers\Api\Mobile\AiProjectsController;
 use App\Http\Controllers\Api\Mobile\ApkGalleryController;
 use App\Http\Controllers\Api\Mobile\AppUpdateController;
+use App\Http\Controllers\Api\Mobile\PhoneAppLicenseController;
 use App\Http\Controllers\Api\Mobile\AuthController;
 use App\Http\Controllers\Api\Mobile\BillingController;
 use App\Http\Controllers\Api\Mobile\CommunityController;
@@ -36,6 +37,7 @@ Route::prefix('mobile')->name('mobile.')->middleware(['force.json', MobileApp::c
             Route::post('daily', [DailyGiftController::class, 'open'])->name('daily.open');
         });
         Route::post('devices', [AuthController::class, 'device'])->middleware('throttle:20,1')->name('devices');
+        Route::post('phone-apps/license', [PhoneAppLicenseController::class, 'show'])->middleware('throttle:30,1')->name('phone-apps.license');
         Route::get('referral', ReferralApiController::class)->middleware(['verified', 'throttle:30,1'])->name('referral');
 
         Route::middleware(['verified', 'throttle:60,1'])->group(function () {

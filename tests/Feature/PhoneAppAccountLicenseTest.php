@@ -1,0 +1,118 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\SerialSoftware;
+use App\Models\SerialSoftwareLicense;
+use App\Models\User;
+use App\Services\MobileSignIn;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
+use Laravel\Sanctum\Sanctum;
+use Modules\SoftwareStore\Database\Seeders\SoftwareProductSeeder;
+use Modules\SoftwareStore\Models\SoftwareProduct;
+use Tests\Feature\Concerns\SeedsUsdEgpRates;
+use Tests\TestCase;
+
+/** The offline phone apps sign in with the website account; the license belongs to the account. */
+class PhoneAppAccountLicenseTest extends TestCase
+{
+    use RefreshDatabase;
+    use SeedsUsdEgpRates;
+
+    private const PROGRAM = 'Kashkol';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seedUsdEgpRates();
+        $this->seed(SoftwareProductSeeder::class);
+        SoftwareProduct::where('slug', 'debt-book-app')->update(['is_active' => true]);
+    }
+
+    private function check(string $device, array $extra = []): TestResponse
+    {
+        return $this->postJson('/api/mobile/phone-apps/license', ['program_name' => self::PROGRAM, 'device_id' => $device, 'machine_name' => 'samsung SM-A155F', 'os_version' => 'Android 14', ...$extra]);
+    }
+
+    private function buy(User $user, int $phones = 1): void
+    {
+        SerialSoftwareLicense::create([
+            'user_id' => $user->id, 'serial_software_id' => SerialSoftware::where('name', self::PROGRAM)->value('id'),
+            'status' => SerialSoftwareLicense::STATUS_ACTIVE, 'expires_at' => now()->addYear(), 'max_devices' => $phones,
+        ]);
+    }
+
+    public function test_an_account_without_a_license_gets_the_buy_link_and_the_trial(): void
+    {
+        Sanctum::actingAs($user = User::factory()->create());
+
+        $this->check('MOB-PHONE-0001')->assertOk()->assertJson([
+            'status' => 'inactive', 'user_email' => $user->email, 'can_claim_trial' => true, 'trial_days' => 3,
+            'purchase_url' => SoftwareProduct::where('slug', 'debt-book-app')->first()->purchaseUrl('MOB-PHONE-0001'),
+        ]);
+    }
+
+    public function test_a_bought_license_works_on_one_phone_and_moves_only_when_asked(): void
+    {
+        Sanctum::actingAs($user = User::factory()->create());
+        $this->buy($user);
+
+        $this->check('MOB-PHONE-0001')->assertJson(['status' => 'active', 'reason' => null, 'purchase_url' => null]);
+        $this->check('MOB-PHONE-0001')->assertJson(['status' => 'active']);
+        $this->check('MOB-PHONE-0002')->assertJson(['status' => 'inactive', 'reason' => 'device_limit']);
+
+        $this->check('MOB-PHONE-0002', ['take_over' => true])->assertJson(['status' => 'active']);
+        $this->check('MOB-PHONE-0001')->assertJson(['status' => 'inactive', 'reason' => 'device_limit']);
+    }
+
+    public function test_the_admin_can_allow_more_phones(): void
+    {
+        Sanctum::actingAs($user = User::factory()->create());
+        $this->buy($user, phones: 2);
+
+        $this->check('MOB-PHONE-0001')->assertJson(['status' => 'active']);
+        $this->check('MOB-PHONE-0002')->assertJson(['status' => 'active']);
+        $this->check('MOB-PHONE-0003')->assertJson(['status' => 'inactive', 'reason' => 'device_limit']);
+    }
+
+    public function test_an_ended_license_stops_the_app(): void
+    {
+        Sanctum::actingAs($user = User::factory()->create());
+        $this->buy($user);
+        SerialSoftwareLicense::query()->update(['expires_at' => now()->subDay()]);
+
+        $this->check('MOB-PHONE-0001')->assertJson(['status' => 'inactive']);
+    }
+
+    public function test_a_trial_claimed_on_the_phone_counts_until_it_ends(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $this->postJson('/api/serial/device/claim-trial', ['program_name' => self::PROGRAM, 'device_id' => 'MOB-PHONE-0001'])->assertOk();
+
+        $this->check('MOB-PHONE-0001')->assertJson(['status' => 'active', 'can_claim_trial' => false]);
+        $this->travel(4)->days();
+        $this->check('MOB-PHONE-0001')->assertJson(['status' => 'inactive', 'can_claim_trial' => false]);
+    }
+
+    public function test_only_signed_in_accounts_and_only_our_phone_apps(): void
+    {
+        $this->check('MOB-PHONE-0001')->assertUnauthorized();
+
+        Sanctum::actingAs(User::factory()->create());
+        $this->postJson('/api/mobile/phone-apps/license', ['program_name' => 'GridReader', 'device_id' => 'MOB-PHONE-0001'])->assertNotFound();
+    }
+
+    public function test_the_website_hands_the_sign_in_code_back_to_the_app_that_asked(): void
+    {
+        $user = User::factory()->create();
+        $verifier = str_repeat('a', 64);
+        $challenge = MobileSignIn::challengeOf($verifier);
+
+        $this->actingAs($user)->get("/mobile/connect?app=Kashkol&challenge={$challenge}")->assertOk()->assertSee('name="app" value="Kashkol"', false);
+        $location = $this->actingAs($user)->post('/mobile/connect', ['challenge' => $challenge, 'app' => 'Kashkol'])->assertRedirect()->headers->get('Location');
+        $this->assertStringStartsWith('musoftwares-kashkol://auth?code=', $location);
+
+        $this->actingAs($user)->post('/mobile/connect', ['challenge' => $challenge, 'app' => 'SomeOtherApp'])->assertSessionHasErrors('app');
+    }
+}

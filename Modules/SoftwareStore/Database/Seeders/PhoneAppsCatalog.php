@@ -23,6 +23,12 @@ class PhoneAppsCatalog
         'farm-records-app' => 'Ezba',
     ];
 
+    /** Where the website hands a sign-in code back to an app; each app registers this scheme on Android. */
+    public static function callbackUrl(string $program): string
+    {
+        return 'musoftwares-'.strtolower($program).'://auth';
+    }
+
     /** Yearly price per phone in EGP. Kept on the license record too, so the app's buy button shows it. */
     public const PRICES = [
         'debt-book-app' => 300,
@@ -111,7 +117,7 @@ class PhoneAppsCatalog
                 'who' => 'مناسب لمين؟',
                 'overview' => [
                     ['title' => 'محتاج إيه؟', 'body' => 'موبايل أندرويد 7 أو أحدث. الإنترنت مطلوب أول مرة عشان التفعيل، وبعد كده الشغل كله من غير إنترنت.'],
-                    ['title' => 'بعد الدفع إيه اللي بيحصل؟', 'body' => 'لو فتحت صفحة الشراء من زرار "اشتري" جوه التطبيق، الموبايل بيتفعّل لوحده بعد الدفع. ولو اشتريت من الموقع على طول، نزّل التطبيق من رابط التنزيل اللي بيظهرلك بعد الدفع، وافتحه واضغط "فعّل بالإيميل" واكتب نفس الإيميل.'],
+                    ['title' => 'بعد الدفع إيه اللي بيحصل؟', 'body' => 'الاشتراك بيتسجل على حسابك في الموقع. نزّل التطبيق من رابط التنزيل اللي بيظهرلك بعد الدفع، وادخل فيه بنفس الحساب (جوجل أو الإيميل)، والاشتراك بيشتغل لوحده.'],
                 ],
                 'showcase_kicker' => 'شاشات التطبيق',
                 'pillars_kicker' => 'اللي بيفرق التطبيق ده',
@@ -121,7 +127,7 @@ class PhoneAppsCatalog
                 'steps' => ['kicker' => 'خطوات البداية', 'title' => 'من التجربة لأول يوم شغل', 'items' => [
                     ['title' => 'جرّبه في المتصفح', 'body' => 'زرار التجربة بيفتح التطبيق ببيانات تجريبية لمدة 24 ساعة، من غير تنزيل ولا تسجيل.'],
                     ['title' => 'اشتري الاشتراك', 'body' => 'اشتراك سنوي لموبايل واحد، والدفع أونلاين.'],
-                    ['title' => 'نزّل وفعّل', 'body' => 'نزّل التطبيق على موبايلك وافتحه، وهيتفعّل بالإيميل اللي اشتريت بيه.'],
+                    ['title' => 'نزّل وادخل', 'body' => 'نزّل التطبيق على موبايلك وادخل بنفس حسابك على الموقع، والاشتراك بيشتغل لوحده.'],
                     ['title' => 'ابدأ شغلك', 'body' => 'اكتب اسم نشاطك وبياناتك، واعمل نسخة احتياطية كل فترة.'],
                 ]],
                 'metrics_kicker' => 'ملخص',
@@ -135,7 +141,7 @@ class PhoneAppsCatalog
                 'faq' => [
                     ['q' => 'بيشتغل من غير إنترنت؟', 'a' => 'أيوه، الشغل اليومي كله من غير إنترنت. الإنترنت مطلوب أول مرة للتفعيل، والتطبيق بيتأكد من الاشتراك من وقت للتاني. لو فضل 30 يوم من غير إنترنت خالص هيطلب يتصل مرة واحدة.'],
                     ['q' => 'بياناتي بتروح فين؟', 'a' => 'بتفضل على موبايلك انت بس. احنا مش بنشوفها ومفيش سيرفر بيخزنها. ولو حبيت تحفظها برّه الموبايل، اعمل نسخة احتياطية وابعتها لنفسك.'],
-                    ['q' => 'لو غيرت الموبايل أو ضاع؟', 'a' => 'خليك عامل نسخة احتياطية دايماً. على الموبايل الجديد نزّل التطبيق وفعّله بالإيميل ورجّع النسخة. لو الترخيص لسه على الموبايل القديم كلمنا واتساب وننقله.'],
+                    ['q' => 'لو غيرت الموبايل أو ضاع؟', 'a' => 'خليك عامل نسخة احتياطية دايماً. على الموبايل الجديد نزّل التطبيق وادخل بنفس الحساب ورجّع النسخة. ولو الاشتراك لسه على الموبايل القديم، التطبيق هيسألك تنقله للموبايل الجديد بضغطة.'],
                     ['q' => 'ينفع على آيفون أو على أكتر من موبايل؟', 'a' => 'التطبيق أندرويد بس، والتجربة في المتصفح بتفتح على أي موبايل. وكل موبايل له ترخيص وبياناته لوحده، مفيش مزامنة بينهم.'],
                     ['q' => 'لما الاشتراك يخلص؟', 'a' => 'التطبيق بيقف لحد ما تجدد، وبياناتك بتفضل محفوظة زي ما هي. التجديد من زرار "جدّد الاشتراك" في الإعدادات.'],
                     ['q' => 'عايز الكود أو تعديل خاص؟', 'a' => "الكود المصدري مش جوه الاشتراك، وسعره {$source} جنيه. وأي تعديل أو تطبيق باسمك ولوجو نشاطك بنسعّره حسب الطلب. كلمنا واتساب."],
@@ -148,7 +154,7 @@ class PhoneAppsCatalog
                 'who' => 'Who is it for?',
                 'overview' => [
                     ['title' => 'What do you need?', 'body' => 'An Android 7 or newer phone. The internet is needed once to activate; after that all the work runs without internet.'],
-                    ['title' => 'What happens after payment?', 'body' => 'If you opened the buy page from the "Buy" button inside the app, the phone activates by itself after payment. If you bought on the site directly, download the app from the link shown after payment, open it, press "Activate with email" and type the same email.'],
+                    ['title' => 'What happens after payment?', 'body' => 'The license is saved on your website account. Download the app from the link shown after payment, sign in with the same account (Google or email), and the license works by itself.'],
                 ],
                 'showcase_kicker' => 'App screens',
                 'pillars_kicker' => 'What makes this app different',
@@ -158,7 +164,7 @@ class PhoneAppsCatalog
                 'steps' => ['kicker' => 'Getting started', 'title' => 'From the trial to your first working day', 'items' => [
                     ['title' => 'Try it in the browser', 'body' => 'The trial button opens the app with sample data for 24 hours, with no download and no sign-up.'],
                     ['title' => 'Buy the license', 'body' => 'A yearly license for one phone, paid online.'],
-                    ['title' => 'Download and activate', 'body' => 'Download the app on your phone and open it; it activates with the email you bought with.'],
+                    ['title' => 'Download and sign in', 'body' => 'Download the app on your phone and sign in with the same website account; the license works by itself.'],
                     ['title' => 'Start working', 'body' => 'Type your business name and details, and make a backup now and then.'],
                 ]],
                 'metrics_kicker' => 'Summary',
@@ -172,7 +178,7 @@ class PhoneAppsCatalog
                 'faq' => [
                     ['q' => 'Does it work without internet?', 'a' => 'Yes, all the daily work runs without internet. The internet is needed once to activate, and the app checks the license now and then. After 30 days with no internet at all it asks to connect once.'],
                     ['q' => 'Where does my data go?', 'a' => 'It stays on your phone only. We do not see it and no server stores it. To keep it outside the phone, make a backup and send it to yourself.'],
-                    ['q' => 'What if I change or lose my phone?', 'a' => 'Always keep a backup. On the new phone download the app, activate it with your email and restore the backup. If the license is still on the old phone, message us on WhatsApp and we move it.'],
+                    ['q' => 'What if I change or lose my phone?', 'a' => 'Always keep a backup. On the new phone download the app, sign in with the same account and restore the backup. If the license is still on the old phone, the app offers to move it to the new phone in one tap.'],
                     ['q' => 'Does it work on iPhone or on several phones?', 'a' => 'The app is Android only; the browser trial opens on any phone. Each phone has its own license and its own data, with no sync between them.'],
                     ['q' => 'What happens when the license ends?', 'a' => 'The app stops until you renew, and your data stays as it is. Renew from the "Renew" button in the settings.'],
                     ['q' => 'Can I get the code or a custom change?', 'a' => "The source code is not part of the license and costs {$source} EGP. Any change, or an app with your own name and logo, is priced on request. Message us on WhatsApp."],
