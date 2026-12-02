@@ -3,7 +3,7 @@
 // /download-app and the "sign the app in" page.
 return [
     'title' => 'Musoftwares on your phone',
-    'intro' => 'Follow your invoices, pay them and talk to the AI engineer. It uses the same account as the website.',
+    'intro' => 'Follow and pay your invoices, talk to the AI engineer, and download free Musoftwares apps from the built-in apps gallery. It uses the same account as the website.',
     'soon' => 'This version is coming soon.',
     'ios' => [
         'title' => 'iPhone',
@@ -23,7 +23,7 @@ return [
     ],
     'android' => [
         'title' => 'Android',
-        'about' => 'The Android version is downloaded straight from this page.',
+        'about' => 'The Android version is downloaded straight from this page, and from inside it you can download our other Android apps for free.',
         'step_download' => 'Press the button below to download the file.',
         'step_allow' => 'Open the file. If the phone asks, allow your browser to install apps.',
         'step_install' => 'Press Install, then open the app and sign in.',
@@ -32,6 +32,8 @@ return [
     ],
     'inside' => [
         'title' => 'What is inside',
+        'apps' => ['title' => 'Free apps gallery', 'body' => 'Download and install Musoftwares Android apps for free straight from the main app, with updates as they come out.'],
+        'apps_browse' => 'Browse available apps',
         'invoices' => ['title' => 'Invoices', 'body' => 'What you still owe, what you paid, and each invoice as a PDF.'],
         'payment' => ['title' => 'Payment', 'body' => 'Pay from your balance or by card, and add money to your balance.'],
         'ai' => ['title' => 'AI engineer', 'body' => 'Describe the program you need, get a price, and follow the work.'],

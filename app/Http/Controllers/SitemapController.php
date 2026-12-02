@@ -199,11 +199,12 @@ class SitemapController extends Controller
         })->all();
     }
 
-    /** Published articles; strictly ar or en so non-core auto-translated languages never pollute the sitemap. */
+    /** Published articles; strictly ar or en with valid slugs so broken or auto-translated URLs never pollute the sitemap. */
     private function publishedArticles(?string $language = null): Builder
     {
         return BlogArticle::published()
             ->whereNotNull('slug')->where('slug', '!=', '')
+            ->where('slug', 'not like', '-%')
             ->when($language === 'ar', fn (Builder $q) => $q->where('language', 'ar'))
             ->when($language === 'en', fn (Builder $q) => $q->where('language', 'en'))
             ->when($language === null, fn (Builder $q) => $q->whereIn('language', self::BLOG_LANGUAGES));

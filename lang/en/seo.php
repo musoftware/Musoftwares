@@ -14,7 +14,7 @@ return [
     ],
     'download_app' => [
         'title' => 'Download the Musoftwares app for iPhone and Android',
-        'description' => 'Follow and pay your invoices and talk to the AI engineer from your phone. iPhone through TestFlight, Android as a direct download.',
+        'description' => 'Follow and pay your invoices, talk to the AI engineer, and download free Musoftwares Android apps from the main app. iPhone through TestFlight, Android as a direct download.',
     ],
     'connect_app' => [
         'title' => 'Sign in to the app',

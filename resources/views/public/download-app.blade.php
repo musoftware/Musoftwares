@@ -58,11 +58,16 @@
 
         <section class="mt-14 sm:mt-20">
             <h2 class="text-xl sm:text-2xl font-bold">{{ __('mobile_app.inside.title') }}</h2>
-            <dl class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-6">
-                @foreach (['invoices', 'payment', 'ai'] as $part)
+            <dl class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-6">
+                @foreach (['apps', 'invoices', 'payment', 'ai'] as $part)
                     <div class="border-t border-black/10 pt-4">
                         <dt class="font-semibold">{{ __("mobile_app.inside.{$part}.title") }}</dt>
-                        <dd class="mt-2 text-sm leading-relaxed text-[#1d1d1f]/70">{{ __("mobile_app.inside.{$part}.body") }}</dd>
+                        <dd class="mt-2 text-sm leading-relaxed text-[#1d1d1f]/70">
+                            {{ __("mobile_app.inside.{$part}.body") }}
+                            @if ($part === 'apps')
+                                <a href="{{ route('services.index') }}#apps" class="mt-2 inline-block font-semibold text-[#0071e3] hover:underline">{{ __('mobile_app.inside.apps_browse') }}</a>
+                            @endif
+                        </dd>
                     </div>
                 @endforeach
             </dl>

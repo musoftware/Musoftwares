@@ -110,7 +110,8 @@ class BlogController extends Controller
             : ($article->service?->cover_image ?: asset('images/default-meta.png'));
 
         $seo = app(BlogSeo::class);
-        $isCoreLanguage = in_array($article->language, ['ar', 'en'], true);
+        $isIndexable = in_array($article->language, ['ar', 'en'], true)
+            && ! str_starts_with((string) $article->slug, '-');
 
         return view('public.blog.show', [
             'article' => $article,
@@ -118,10 +119,10 @@ class BlogController extends Controller
             'description' => $article->meta_description ?: $article->excerpt,
             'image' => $imageUrl,
             'canonical' => route('blog.show', $article->slug),
-            'alternates' => $isCoreLanguage ? $seo->alternates($article) : collect(),
+            'alternates' => $isIndexable ? $seo->alternates($article) : collect(),
             'articleJson' => $seo->toJson($seo->articleGraph($article, $imageUrl)),
             'readingMinutes' => $seo->readingMinutes($article),
-            'robots' => $isCoreLanguage ? null : 'noindex, nofollow',
+            'robots' => $isIndexable ? null : 'noindex, nofollow',
         ]);
     }
 

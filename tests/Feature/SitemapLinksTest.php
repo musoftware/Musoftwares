@@ -94,4 +94,20 @@ class SitemapLinksTest extends TestCase
 
         $this->get('/blog/russian-auto-post')->assertOk()->assertSee('<meta name="robots" content="noindex, nofollow">', false);
     }
+
+    public function test_broken_leading_dash_blog_slugs_are_excluded_from_sitemap_and_noindexed(): void
+    {
+        \App\Models\BlogArticle::create([
+            'language' => 'ar', 'title' => 'مقال قديم', 'slug' => '-14', 'content' => '<p>x</p>', 'is_published' => true, 'published_at' => now()->subDay(),
+        ]);
+        \App\Models\BlogArticle::create([
+            'language' => 'ar', 'title' => 'مقال سليم', 'slug' => 'valid-arabic-post', 'content' => '<p>x</p>', 'is_published' => true, 'published_at' => now()->subDay(),
+        ]);
+
+        $arabic = $this->get('/sitemaps/blog-ar-1.xml')->assertOk()->getContent();
+        $this->assertStringContainsString(url('/blog/valid-arabic-post'), $arabic);
+        $this->assertStringNotContainsString(url('/blog/-14'), $arabic);
+
+        $this->get('/blog/-14')->assertOk()->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+    }
 }

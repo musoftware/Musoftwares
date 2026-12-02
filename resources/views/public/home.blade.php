@@ -94,6 +94,10 @@
                 <span class="font-bold text-[#1d1d1f]">{{ $t('مفيش وسطاء.', 'No middlemen.') }}</span>
                 {{ $t('اللي بتكلمه هو اللي بيبرمج وبيسلّم وبيتابع بعد التسليم.', 'The person you talk to is the one who writes the code, delivers it and supports it.') }}
             </p>
+
+            <p class="mt-6 text-center">
+                <a href="{{ route('services.index') }}" class="{{ $secondaryButton }}">{{ $t('شوف البرامج والأنظمة الجاهزة بالأسعار', 'See ready-made systems and prices') }}</a>
+            </p>
         </div>
     </section>
 
