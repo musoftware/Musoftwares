@@ -97,6 +97,22 @@ class PhoneAppsCatalogTest extends TestCase
         $this->assertStringEndsWith('/services/debt-book-app?device=MOB-1A2B3C4D-5E6F', $response->json('purchase_url'));
     }
 
+    /** A phone that checks in before the seeder runs makes the serial system create the program as active. */
+    public function test_a_record_made_by_an_early_check_in_is_closed_by_the_seeder(): void
+    {
+        $name = PhoneAppsCatalog::SERIAL_NAMES['debt-book-app'];
+        $this->postJson('/api/serial/device', ['program_name' => $name, 'device_id' => 'MOB-EARLY-0001'])->assertOk();
+        $this->assertSame(SerialSoftware::DEFAULT_STATUS_ACTIVE, SerialSoftware::where('name', $name)->value('default_status'));
+
+        $this->seedUsdEgpRates();
+        $this->seed(SoftwareProductSeeder::class);
+
+        $license = SerialSoftware::where('name', $name)->firstOrFail();
+        $this->assertSame(SerialSoftware::DEFAULT_STATUS_INACTIVE, $license->default_status);
+        $this->assertTrue($license->requires_payment);
+        $this->postJson('/api/serial/device', ['program_name' => $name, 'device_id' => 'MOB-LATER-0002'])->assertJson(['status' => 'inactive']);
+    }
+
     public function test_an_admin_change_to_a_license_record_is_kept(): void
     {
         $this->seedUsdEgpRates();

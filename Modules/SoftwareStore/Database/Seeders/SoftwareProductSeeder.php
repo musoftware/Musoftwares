@@ -59,11 +59,17 @@ class SoftwareProductSeeder extends Seeder
     /**
      * A phone app's license record, made before any phone checks in. The serial system creates unknown programs
      * as active, which would make a new app free, so the record starts closed: paid, yearly, with a short trial.
-     * An existing record is left as the admin set it.
+     * A record the serial system made by itself (a phone checked in first: no payment, no price) is closed the
+     * same way. A record the admin set up is left as it is.
      */
     private function ensureAppLicense(string $name, int $price): void
     {
-        SerialSoftware::withTrashed()->firstOrCreate(['name' => $name], [
+        $license = SerialSoftware::withTrashed()->firstOrNew(['name' => $name]);
+        $madeByCheckIn = $license->exists && ! $license->requires_payment && $license->price === null;
+        if ($license->exists && ! $madeByCheckIn) {
+            return;
+        }
+        $license->fill([
             'is_active' => true,
             'default_status' => SerialSoftware::DEFAULT_STATUS_INACTIVE,
             'pricing_type' => SerialSoftware::PRICING_SINGLE,
@@ -76,6 +82,10 @@ class SoftwareProductSeeder extends Seeder
             'trial_enabled' => true,
             'trial_days' => PhoneAppsCatalog::IN_APP_TRIAL_DAYS,
         ]);
+        $license->save();
+        if ($license->trashed()) {
+            $license->restore();
+        }
     }
 
     private function renameLegacyProducts(): void
