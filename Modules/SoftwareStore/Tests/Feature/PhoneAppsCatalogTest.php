@@ -75,6 +75,16 @@ class PhoneAppsCatalogTest extends TestCase
         }
     }
 
+    public function test_the_code_price_reads_as_one_payment_not_per_year(): void
+    {
+        $this->seedUsdEgpRates();
+        $this->seed(SoftwareProductSeeder::class);
+        SoftwareProduct::where('slug', 'debt-book-app')->update(['is_active' => true]);
+
+        $this->get('/services/debt-book-app?lang=en')->assertOk()->assertSee('one payment')->assertDontSee(trans('software.per_year', [], 'en'));
+        $this->get('/services?lang=ar')->assertOk()->assertSee('دفعة واحدة');
+    }
+
     public function test_a_phone_checking_in_is_active_because_the_app_is_free(): void
     {
         $this->seedUsdEgpRates();

@@ -47,6 +47,9 @@ class PhoneAppsCatalog
         'home-medicines-app' => 3000,
     ];
 
+    /** The code is bought once, so the price label must not fall back to "per year". */
+    private const PERIOD = ['en' => 'one payment', 'ar' => 'دفعة واحدة'];
+
     private const FIRST_SORT_ORDER = 40;
 
     public static function programs(): array
@@ -103,6 +106,7 @@ class PhoneAppsCatalog
             'steps' => $shared['steps'],
             'metrics' => ['kicker' => $shared['metrics_kicker'], 'title' => $shared['metrics_title'], 'items' => [...$copy['metrics'], ...$shared['metrics']]],
             'gallery' => ['title' => $shared['gallery']],
+            'plans' => ['period' => self::PERIOD[$lang]],
             'details' => ['title' => $shared['details_title'], 'paragraphs' => [...$copy['details'], $shared['details']], 'list_title' => $shared['list_title'], 'list' => $copy['list']],
             'faq' => ['title' => $shared['faq_title'], 'items' => [...$copy['faq'], ...$shared['faq']]],
             'cta' => ['kicker' => $shared['cta_kicker'], 'title' => $copy['cta_title'], 'body' => $shared['cta_body']],
