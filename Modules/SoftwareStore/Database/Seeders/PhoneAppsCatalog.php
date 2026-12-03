@@ -24,6 +24,10 @@ class PhoneAppsCatalog
         'bride-trousseau-app' => 'Gehazy',
         'child-vaccines-app' => 'Tateemati',
         'home-medicines-app' => 'Dawaya',
+        'study-planner-app' => 'Mozakrty',
+        'quran-memorizer-app' => 'Hafez',
+        'diet-water-app' => 'Reshaqa',
+        'farm-irrigation-app' => 'Gheet',
     ];
 
     /** Where the website hands a sign-in code back to an app; each app registers this scheme on Android. */
@@ -53,6 +57,10 @@ class PhoneAppsCatalog
         'bride-trousseau-app' => 2500,
         'child-vaccines-app' => 3000,
         'home-medicines-app' => 3000,
+        'study-planner-app' => 3000,
+        'quran-memorizer-app' => 3000,
+        'diet-water-app' => 3000,
+        'farm-irrigation-app' => 4000,
     ];
 
     /** The code is bought once, so the price label must not fall back to "per year". */
@@ -129,7 +137,7 @@ class PhoneAppsCatalog
                 'overview_title' => 'اعرف كل حاجة في دقيقة',
                 'who' => 'التطبيق مناسب لمين؟',
                 'overview' => [
-                    ['title' => 'إيه اللي بتشتريه هنا؟', 'body' => "الكود المصدري الكامل للتطبيق (Flutter) مع الأجزاء المشتركة ودليل البناء، تبني منه نسخة باسمك ولوجو نشاطك. التطبيق نفسه مجاني للاستخدام من معرض التطبيقات في تطبيق Musoftwares."],
+                    ['title' => 'إيه اللي بتشتريه هنا؟', 'body' => 'الكود المصدري الكامل للتطبيق (Flutter) مع الأجزاء المشتركة ودليل البناء، تبني منه نسخة باسمك ولوجو نشاطك. التطبيق نفسه مجاني للاستخدام من معرض التطبيقات في تطبيق Musoftwares.'],
                     ['title' => 'بعد الدفع إيه اللي بيحصل؟', 'body' => 'بيظهرلك رابط تنزيل ملف الكود على طول. ولو محتاج مساعدة في تغيير الاسم أو النشر على جوجل بلاي، بنسعّرها حسب الطلب.'],
                 ],
                 'showcase_kicker' => 'شاشات التطبيق',
@@ -166,7 +174,7 @@ class PhoneAppsCatalog
                 'overview_title' => 'Understand everything in one minute',
                 'who' => 'Who is the app for?',
                 'overview' => [
-                    ['title' => 'What do you buy here?', 'body' => "The full source code of the app (Flutter) with the shared parts and a build guide, to build your own copy with your name and logo. The app itself is free to use from the apps gallery in the Musoftwares app."],
+                    ['title' => 'What do you buy here?', 'body' => 'The full source code of the app (Flutter) with the shared parts and a build guide, to build your own copy with your name and logo. The app itself is free to use from the apps gallery in the Musoftwares app.'],
                     ['title' => 'What happens after payment?', 'body' => 'The download link of the code file appears right away. If you need help changing the name or publishing on Google Play, we price it on request.'],
                 ],
                 'showcase_kicker' => 'App screens',
@@ -217,6 +225,10 @@ class PhoneAppsCatalog
             'bride-trousseau-app' => PhoneAppsCopyFamily::brideTrousseau(),
             'child-vaccines-app' => PhoneAppsCopyFamily::childVaccines(),
             'home-medicines-app' => PhoneAppsCopyFamily::homeMedicines(),
+            'study-planner-app' => PhoneAppsCopyLife::studyPlanner(),
+            'quran-memorizer-app' => PhoneAppsCopyLife::quranMemorizer(),
+            'diet-water-app' => PhoneAppsCopyLife::dietWater(),
+            'farm-irrigation-app' => PhoneAppsCopyLife::farmIrrigation(),
         ];
     }
 }
