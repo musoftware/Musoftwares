@@ -1266,12 +1266,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 // ── Guest Payment Links ────────────────────────────────────────────────────────
 Route::prefix('pay')->name('guest.payment-links.')->group(function () {
-    Route::get('/{uuid}', [GuestPaymentLinkController::class, 'show'])->name('show');
-    Route::post('/{uuid}/initiate', [GuestPaymentLinkController::class, 'initiatePay'])->name('pay');
-
+    // The fixed pages come before /{uuid}, or "success" is read as a link id and the customer gets a 404 after paying.
     Route::get('/success', [GuestPaymentLinkController::class, 'paymentSuccess'])->name('success');
     Route::get('/failure', [GuestPaymentLinkController::class, 'paymentFailure'])->name('failure');
     Route::post('/webhook', [GuestPaymentLinkController::class, 'paymentWebhook'])->name('webhook')->withoutMiddleware([VerifyCsrfToken::class]);
+
+    Route::get('/{uuid}', [GuestPaymentLinkController::class, 'show'])->name('show');
+    Route::post('/{uuid}/initiate', [GuestPaymentLinkController::class, 'initiatePay'])->name('pay');
 });
 
 require __DIR__.'/auth.php';

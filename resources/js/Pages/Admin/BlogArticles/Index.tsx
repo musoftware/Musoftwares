@@ -208,7 +208,7 @@ export default function Index({ articles, services, filters }: IndexProps) {
                     </div>
 
                     <div className="overflow-hidden rounded-lg bg-white shadow border border-gray-200">
-                        <div className="overflow-x-auto">
+                        <div className="relative overflow-x-auto">
                             <table className="w-full text-start text-sm whitespace-nowrap">
                                 <thead className="border-b bg-gray-50">
                                     <tr>
@@ -309,7 +309,7 @@ export default function Index({ articles, services, filters }: IndexProps) {
 
             {activeTab === 'services' && (
                 <div className="overflow-hidden rounded-lg bg-white shadow border border-gray-200">
-                    <div className="overflow-x-auto">
+                    <div className="relative overflow-x-auto">
                         <table className="w-full text-start text-sm whitespace-nowrap">
                             <thead className="border-b bg-gray-50">
                                 <tr>

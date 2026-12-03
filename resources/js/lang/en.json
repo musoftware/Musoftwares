@@ -18227,7 +18227,7 @@
     },
     "mobile_app": {
         "title": "Musoftwares on your phone",
-        "intro": "Follow your invoices, pay them and talk to the AI engineer. It uses the same account as the website.",
+        "intro": "Follow and pay your invoices, talk to the AI engineer, and download free Musoftwares apps from the built-in apps gallery. It uses the same account as the website.",
         "soon": "This version is coming soon.",
         "ios": {
             "title": "iPhone",
@@ -18246,7 +18246,7 @@
         },
         "android": {
             "title": "Android",
-            "about": "The Android version is downloaded straight from this page.",
+            "about": "The Android version is downloaded straight from this page, and from inside it you can download our other Android apps for free.",
             "step_download": "Press the button below to download the file.",
             "step_allow": "Open the file. If the phone asks, allow your browser to install apps.",
             "step_install": "Press Install, then open the app and sign in.",
@@ -18255,6 +18255,11 @@
         },
         "inside": {
             "title": "What is inside",
+            "apps": {
+                "title": "Free apps gallery",
+                "body": "Download and install Musoftwares Android apps for free straight from the main app, with updates as they come out."
+            },
+            "apps_browse": "Browse available apps",
             "invoices": {
                 "title": "Invoices",
                 "body": "What you still owe, what you paid, and each invoice as a PDF."
@@ -19166,7 +19171,7 @@
         },
         "download_app": {
             "title": "Download the Musoftwares app for iPhone and Android",
-            "description": "Follow and pay your invoices and talk to the AI engineer from your phone. iPhone through TestFlight, Android as a direct download."
+            "description": "Follow and pay your invoices, talk to the AI engineer, and download free Musoftwares Android apps from the main app. iPhone through TestFlight, Android as a direct download."
         },
         "connect_app": {
             "title": "Sign in to the app",
@@ -19992,7 +19997,9 @@
     },
     "software": {
         "title": "Programs and Services",
-        "meta_description": "Desktop programs and marketing services you can buy online with no account: bulk messaging, lead data, email campaigns, official WhatsApp setup and more.",
+        "meta_description": ":systems ready business systems, such as pharmacies, supermarkets, restaurants, clinics and schools, :apps free Android apps with their source code, and programs and marketing services. Buy online and start today.",
+        "app_share_note": "The app is free, and its source code costs :price EGP.",
+        "share_title": "Musoftwares store: ready systems, apps and programs for your business",
         "subtitle": "Desktop programs, business systems and done-for-you services. Clear prices, no login to order.",
         "try_system": "Try it free for 24 hours",
         "section_link": "Copy the link to this section",

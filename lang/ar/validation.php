@@ -164,6 +164,18 @@ return [
         ]
     ],
     'attributes' => [
+        'name' => 'الاسم',
+        'email' => 'البريد الإلكتروني',
+        'password' => 'كلمة المرور',
+        'password_confirmation' => 'تأكيد كلمة المرور',
+        'current_password' => 'كلمة المرور الحالية',
+        'phone' => 'رقم الموبايل',
+        'whatsapp_number' => 'رقم الواتساب',
+        'message' => 'الرسالة',
+        'amount' => 'المبلغ',
+        'country_id' => 'الدولة',
+        'city_id' => 'المدينة',
+        'privacy_consent' => 'الموافقة على سياسة الخصوصية',
         'packages.*.name' => 'اسم الباقة :position',
         'packages.*.description' => 'وصف الباقة :position',
         'packages.*.price' => 'سعر الباقة :position',

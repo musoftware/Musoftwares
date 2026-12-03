@@ -18,7 +18,7 @@ interface Kit {
     slug: string;
     name_ar: string;
     name_en: string;
-    group: 'programs' | 'systems' | 'services';
+    group: 'programs' | 'systems' | 'apps' | 'services';
     url: string;
     links: Record<string, string>;
     ar: LangKit;
@@ -28,6 +28,7 @@ interface Kit {
 const GROUP_LABEL: Record<Kit['group'], [string, string]> = {
     programs: ['Desktop program', 'برنامج سطح مكتب'],
     systems: ['Business system', 'نظام إدارة'],
+    apps: ['Phone app', 'تطبيق موبايل'],
     services: ['Service', 'خدمة'],
 };
 

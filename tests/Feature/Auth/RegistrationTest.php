@@ -62,4 +62,19 @@ class RegistrationTest extends TestCase
         $response->assertRedirect('/register');
         $response->assertSessionHasErrors('privacy_consent');
     }
+
+    public function test_an_arabic_error_names_the_field_in_arabic(): void
+    {
+        $response = $this->from('/register?lang=ar')->post('/register?lang=ar', [
+            'name' => 'Short Password',
+            'email' => 'short_'.uniqid().'@example.com',
+            'password' => 'short',
+            'privacy_consent' => true,
+        ]);
+
+        $message = session('errors')->first('password');
+        $response->assertSessionHasErrors('password');
+        $this->assertStringContainsString('كلمة المرور', $message);
+        $this->assertStringNotContainsString('password', $message);
+    }
 }

@@ -17,7 +17,7 @@ export function SellerNav() {
 
     return (
         <div className="mb-6 border-b border-slate-200">
-            <nav className="-mb-px flex space-x-6" aria-label={__('marketplace.seller_nav_label')}>
+            <nav className="-mb-px flex gap-6 overflow-x-auto overscroll-x-contain" aria-label={__('marketplace.seller_nav_label')}>
                 {tabs.map((tab) => {
                     const isActive = url.startsWith(tab.href);
                     return (
