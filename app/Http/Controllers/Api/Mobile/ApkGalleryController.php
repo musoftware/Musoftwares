@@ -7,7 +7,6 @@ use App\Models\AndroidApk;
 use App\Support\ApkDownload;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ApkGalleryController extends Controller
@@ -64,14 +63,6 @@ class ApkGalleryController extends Controller
             abort(404);
         }
 
-        if (! Storage::disk('public')->exists($androidApk->apk_path)) {
-            abort(404, __('apk_gallery.file_missing'));
-        }
-
-        if (ApkDownload::isFirstPart($request)) {
-            $androidApk->increment('downloads_count');
-        }
-
-        return ApkDownload::send(Storage::disk('public')->path($androidApk->apk_path), $androidApk->apk_filename);
+        return ApkDownload::galleryApp($request, $androidApk);
     }
 }

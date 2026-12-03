@@ -113,6 +113,7 @@ use App\Http\Controllers\KycController;
 use App\Http\Controllers\LocaleRedirectController;
 use App\Http\Controllers\MessagesController;
 use App\Http\Controllers\MicroServiceCatalogController;
+use App\Http\Controllers\FreeApkController;
 use App\Http\Controllers\MobileAppController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OnboardingController;
@@ -175,6 +176,7 @@ Route::get('/install-app', function () {
 
 // The phone app: where to download it, and signing it in with a website session (Google included)
 Route::get('/download-app', [MobileAppController::class, 'download'])->name('download-app');
+Route::get('/apk/{androidApk:slug}', FreeApkController::class)->middleware('throttle:20,1')->name('free-apk.download');
 Route::middleware(['auth', 'throttle:20,1'])->prefix('mobile')->name('mobile-app.')->group(function () {
     Route::get('/connect', [MobileAppController::class, 'connect'])->name('connect');
     Route::post('/connect', [MobileAppController::class, 'approve'])->name('approve');

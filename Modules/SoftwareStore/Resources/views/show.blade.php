@@ -28,7 +28,16 @@
                 <h1 class="text-4xl sm:text-5xl font-extrabold leading-tight">{{ $copy['headline'] ?? $product->localized('name') }}</h1>
                 <p class="text-lg text-white/70 leading-relaxed">{{ $copy['subheadline'] ?? $product->localized('tagline') }}</p>
                 <div class="h-1 w-24 rounded bg-[var(--sw-accent)]"></div>
+                @php($freeApk = $product->freeApk())
                 <div class="flex flex-col sm:flex-row flex-wrap gap-3 pt-2">
+                    @if ($freeApk)
+                        <a href="{{ route('free-apk.download', $freeApk->slug) }}" rel="nofollow" download
+                           class="h-12 px-6 inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-xl bg-white text-[var(--sw-ink)] font-semibold hover:bg-white/90">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+                            {{ __('software.download_apk') }}
+                            <span class="rounded-md px-2 py-0.5 text-sm font-bold" style="background-color: #e6f7ec; color: #0a7a35;">{{ __('software.free') }}</span>
+                        </a>
+                    @endif
                     <a href="#order" class="h-12 px-6 inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-[var(--sw-accent)] text-white font-semibold">
                         {{ __('software.buy') }}
                     </a>
@@ -38,17 +47,14 @@
                             {{ __('software.try_system') }}
                         </a>
                     @endif
-                    @if ($trialUrl = $product->browserTrialUrl())
-                        <a href="{{ $trialUrl }}" target="_blank" rel="noopener nofollow"
-                           class="h-12 px-6 inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-white text-[var(--sw-ink)] font-semibold hover:bg-white/90">
-                            {{ __('software.try_app') }}
-                        </a>
-                    @endif
                     <a href="{{ $inquiryLink }}" target="_blank" rel="noopener noreferrer"
                        class="h-12 px-6 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-white/25 text-white font-semibold hover:bg-white/10">
                         {{ __('software.ask_whatsapp') }}
                     </a>
                 </div>
+                @if ($freeApk)
+                    <p class="text-sm text-white/60">{{ __('software.apk_details', ['size' => round($freeApk->apk_size / 1048576, 1), 'version' => $freeApk->version_name]) }}</p>
+                @endif
             </div>
             <div class="min-w-0">
                 @if ($gallery)

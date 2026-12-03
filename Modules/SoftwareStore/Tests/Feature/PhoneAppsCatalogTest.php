@@ -2,6 +2,7 @@
 
 namespace Modules\SoftwareStore\Tests\Feature;
 
+use App\Models\AndroidApk;
 use App\Models\SerialSoftware;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,7 +15,7 @@ use Spatie\Permission\Models\Role;
 use Tests\Feature\Concerns\SeedsUsdEgpRates;
 use Tests\TestCase;
 
-/** The offline phone apps: their own group, a closed yearly license per phone, the browser trial and honest limits. */
+/** The offline phone apps: their own group, a closed yearly license per phone, the free APK download and honest limits. */
 class PhoneAppsCatalogTest extends TestCase
 {
     use RefreshDatabase;
@@ -128,30 +129,26 @@ class PhoneAppsCatalogTest extends TestCase
         Storage::disk('local')->assertExists($release->file_path);
     }
 
-    public function test_the_trial_button_shows_only_when_the_browser_build_is_there(): void
+    public function test_the_app_page_offers_the_free_apk_and_no_browser_trial(): void
     {
         $this->seedUsdEgpRates();
         $this->seed(SoftwareProductSeeder::class);
-        $product = SoftwareProduct::where('slug', 'debt-book-app')->firstOrFail();
-        $product->update(['is_active' => true]);
-        $index = public_path('apps/debt-book-app/index.html');
-        $hadBuild = is_file($index);
+        SoftwareProduct::where('slug', 'debt-book-app')->update(['is_active' => true]);
+        Storage::fake('public');
+        Storage::disk('public')->put('apk-gallery/files/kashkol.apk', "PK\x03\x04kashkol-bytes");
+        $apk = AndroidApk::create(['name' => 'Kashkol', 'slug' => 'kashkol-app', 'package_name' => 'com.musoftwares.kashkol', 'version_name' => '1.1.0',
+            'version_code' => 2, 'apk_path' => 'apk-gallery/files/kashkol.apk', 'apk_filename' => 'kashkol.apk', 'apk_size' => 17, 'is_published' => true]);
 
-        if (! $hadBuild) {
-            $this->assertNull($product->browserTrialUrl());
-            @mkdir(dirname($index), 0777, true);
-            file_put_contents($index, '<!doctype html>');
-        }
+        $this->get('/services/debt-book-app?lang=ar')->assertOk()
+            ->assertSee(route('free-apk.download', 'kashkol-app'), false)
+            ->assertSee(__('software.free', [], 'ar'))
+            ->assertDontSee('apps/debt-book-app/', false);
 
-        try {
-            $this->assertSame(url('apps/debt-book-app').'/', $product->browserTrialUrl());
-            $this->get('/services/debt-book-app')->assertOk()->assertSee(url('apps/debt-book-app').'/', false)->assertSee(__('software.try_app'));
-            $this->get('/services')->assertOk()->assertSee(__('software.groups.apps'));
-        } finally {
-            if (! $hadBuild) {
-                unlink($index);
-                @rmdir(dirname($index));
-            }
-        }
+        $this->get(route('free-apk.download', 'kashkol-app'))->assertOk()->assertDownload('kashkol.apk');
+        $this->assertSame(1, $apk->fresh()->downloads_count);
+
+        $apk->update(['is_published' => false]);
+        $this->get(route('free-apk.download', 'kashkol-app'))->assertNotFound();
+        $this->get('/services/debt-book-app')->assertOk()->assertDontSee(route('free-apk.download', 'kashkol-app'), false);
     }
 }

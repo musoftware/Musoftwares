@@ -2,7 +2,9 @@
 
 namespace App\Support;
 
+use App\Models\AndroidApk;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
@@ -23,6 +25,18 @@ final class ApkDownload
         $response->setContentDisposition('attachment', $fileName);
 
         return $response;
+    }
+
+    /** Sends one APK gallery app, counting a download only when it starts, never for the rest of a cut one. */
+    public static function galleryApp(Request $request, AndroidApk $apk): BinaryFileResponse
+    {
+        abort_unless(Storage::disk('public')->exists($apk->apk_path), 404, __('apk_gallery.file_missing'));
+
+        if (self::isFirstPart($request)) {
+            $apk->increment('downloads_count');
+        }
+
+        return self::send(Storage::disk('public')->path($apk->apk_path), $apk->apk_filename);
     }
 
     /** True for a new download, false when the phone only asks for the rest of a cut one (so it is counted once). */

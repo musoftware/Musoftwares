@@ -3,6 +3,7 @@
 namespace Modules\SoftwareStore\Models;
 
 use App\Exceptions\MissingExchangeRateException;
+use App\Models\AndroidApk;
 use App\Models\CurrenciesExchange;
 use App\Models\Currency;
 use App\Models\SerialSoftware;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\URL;
+use Modules\SoftwareStore\Database\Seeders\PhoneAppsCatalog;
 
 /**
  * @property int $id
@@ -129,17 +131,12 @@ class SoftwareProduct extends Model
         };
     }
 
-    /**
-     * The browser trial of a phone app (a Flutter web build in public/apps/{slug}), or null when there is none.
-     * The trial counts 24 hours itself and keeps its data in the visitor's browser, so it needs no server.
-     */
-    public function browserTrialUrl(): ?string
+    /** The free APK of a phone app, from the APK gallery (matched by package name); null when it is not published. */
+    public function freeApk(): ?AndroidApk
     {
-        if ($this->group() !== 'apps' || ! is_file(public_path("apps/{$this->slug}/index.html"))) {
-            return null;
-        }
+        $package = PhoneAppsCatalog::packageName($this->slug);
 
-        return url("apps/{$this->slug}").'/';
+        return $package ? AndroidApk::published()->where('package_name', $package)->first() : null;
     }
 
     /** Whole numbers without decimals, anything else with two (46.80). */
