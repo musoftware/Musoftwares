@@ -9,7 +9,7 @@ use Modules\SoftwareStore\Models\SoftwareProduct;
 class StoreHighlights
 {
     private const FEATURED = [
-        'pharmacy-system', 'restaurant-pos-system', 'dental-clinic-system', 'shop-manager-pro', 'maps-leads-pro', 'company-website-design',
+        'pharmacy-system', 'restaurant-pos-system', 'dental-clinic-system', 'shop-manager-pro', 'ai-chatbot-system', 'teachers-video-platform',
     ];
 
     /** @return Collection<int, SoftwareProduct> */

@@ -13,7 +13,7 @@
         </a>
 
         <nav class="hidden lg:flex items-center gap-6 text-[14px] font-medium" aria-label="{{ $t('القائمة', 'Main menu') }}">
-            <a href="/#services" class="text-[#1d1d1f]/70 hover:text-[#0071e3] transition-colors">{{ $t('اللي بعمله', 'What I build') }}</a>
+            <a href="/#services" class="text-[#1d1d1f]/70 hover:text-[#0071e3] transition-colors">{{ $t('اللي أقدر أعمله', 'What I can build') }}</a>
             <a href="/#work" class="text-[#1d1d1f]/70 hover:text-[#0071e3] transition-colors">{{ $t('شغلي', 'My work') }}</a>
             <a href="/#how" class="text-[#1d1d1f]/70 hover:text-[#0071e3] transition-colors">{{ $t('إزاي بشتغل', 'How I work') }}</a>
             <a href="/#contact" class="text-[#1d1d1f]/70 hover:text-[#0071e3] transition-colors">{{ $t('كلمني', 'Contact') }}</a>
@@ -47,7 +47,7 @@
     <div id="site-mobile-menu" class="site-menu lg:hidden">
         <div>
             <div class="border-t border-black/5 bg-white px-5 py-3 text-[15px] font-medium text-[#1d1d1f]">
-                <a href="/#services" class="flex items-center min-h-[48px] border-b border-black/5">{{ $t('اللي بعمله', 'What I build') }}</a>
+                <a href="/#services" class="flex items-center min-h-[48px] border-b border-black/5">{{ $t('اللي أقدر أعمله', 'What I can build') }}</a>
                 <a href="/#work" class="flex items-center min-h-[48px] border-b border-black/5">{{ $t('شغلي', 'My work') }}</a>
                 <a href="/#how" class="flex items-center min-h-[48px] border-b border-black/5">{{ $t('إزاي بشتغل', 'How I work') }}</a>
                 <a href="/#contact" class="flex items-center min-h-[48px] border-b border-black/5">{{ $t('كلمني', 'Contact') }}</a>

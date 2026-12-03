@@ -103,6 +103,18 @@ class GeneralServicesTest extends TestCase
         $this->assertStringContainsString('href="/services"', $html);
     }
 
+    public function test_homepage_has_a_ready_programs_section_apart_from_what_i_build(): void
+    {
+        $this->seedServices();
+        SoftwareProduct::query()->update(['is_active' => true]);
+
+        $html = $this->get('/?lang=ar')->assertOk()->getContent();
+
+        $this->assertStringContainsString('id="ready"', $html);
+        $this->assertStringContainsString('href="'.route('website-services.show', 'pharmacy-system').'"', $html);
+        $this->assertLessThan(strpos($html, 'id="ready"'), strpos($html, 'id="services"'));
+    }
+
     public function test_legacy_company_service_urls_still_resolve(): void
     {
         $this->seedServices();

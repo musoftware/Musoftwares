@@ -75,7 +75,7 @@
     {{-- What I build --}}
     <section id="services" class="px-4 sm:px-8 py-20 sm:py-24 border-t border-black/[0.06]">
         <div class="site-shell">
-            <h2 class="{{ $sectionTitle }}">{{ $t('اللي', 'What') }} <span class="text-[#0071e3]">{{ $t('بعمله', 'I build') }}</span></h2>
+            <h2 class="{{ $sectionTitle }}">{{ $t('اللي أقدر', 'What I can') }} <span class="text-[#0071e3]">{{ $t('أعمله', 'build') }}</span></h2>
             <p class="{{ $sectionLead }}">
                 {{ $t('كل حاجة بتشتغل على السيرفر والموبايل والكمبيوتر. بختار التقنية اللي تناسب شغلك، مش اللي تناسبني.', 'Everything that runs on a server, a phone or a desktop. I pick the technology that fits your business, not the one that suits me.') }}
             </p>
@@ -95,8 +95,42 @@
                 {{ $t('اللي بتكلمه هو اللي بيبرمج وبيسلّم وبيتابع بعد التسليم.', 'The person you talk to is the one who writes the code, delivers it and supports it.') }}
             </p>
 
-            <p class="mt-6 text-center">
-                <a href="{{ route('services.index') }}" class="{{ $secondaryButton }}">{{ $t('شوف البرامج والأنظمة الجاهزة بالأسعار', 'See ready-made systems and prices') }}</a>
+        </div>
+    </section>
+
+    {{-- Ready-made programs --}}
+    <section id="ready" class="px-4 sm:px-8 py-20 sm:py-24 bg-white border-t border-black/[0.06]">
+        <div class="site-shell">
+            <h2 class="{{ $sectionTitle }}">{{ $t('اللي جاهز', 'What is') }} <span class="text-[#0071e3]">{{ $t('بالفعل', 'ready built') }}</span></h2>
+            <p class="{{ $sectionLead }}">
+                {{ $t('أنظمة خلصانة وشغالة، تقدر تبدأ بيها النهارده. ولو محتاج تعديل يناسب شغلك، بعدّلهولك.', 'Finished systems that already work, so you can start today. If you need a change to fit your business, I make it.') }}
+            </p>
+
+            @if ($featuredProducts->isNotEmpty())
+                <ul class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    @foreach ($featuredProducts as $product)
+                        @php($screenshot = $product->galleryUrlsFor()[0] ?? null)
+                        <li class="apple-reveal calm-lift overflow-hidden rounded-xl border border-black/[0.07] bg-[#fafafa]" style="--i: {{ $loop->index }}">
+                            <a href="{{ route('website-services.show', $product->slug) }}" class="group block h-full rounded-xl">
+                                @if ($screenshot)
+                                    <img src="{{ $screenshot }}" alt="{{ $product->localized('name') }}" loading="lazy" class="w-full aspect-[16/10] object-cover object-top bg-[#f5f5f7]">
+                                @elseif ($product->imageUrl())
+                                    <span class="flex w-full aspect-[16/10] items-center justify-center bg-[#f5f5f7]">
+                                        <img src="{{ $product->imageUrl() }}" alt="{{ $product->localized('name') }}" loading="lazy" class="w-20 h-20 rounded-2xl object-contain">
+                                    </span>
+                                @endif
+                                <div class="p-5">
+                                    <h3 class="text-[16px] font-bold leading-snug group-hover:text-[#0071e3] transition-colors">{{ $product->localized('name') }}</h3>
+                                    <p class="mt-2 text-[14px] leading-[1.75] text-[#6e6e73] line-clamp-2">{{ $product->localized('tagline') }}</p>
+                                </div>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+
+            <p class="mt-10 text-center">
+                <a href="{{ route('services.index') }}" class="{{ $secondaryButton }}">{{ $t('شوف كل البرامج الجاهزة بالأسعار', 'See all ready-made programs and prices') }}</a>
             </p>
         </div>
     </section>

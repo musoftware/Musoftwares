@@ -22,7 +22,7 @@ class SiteHeaderTest extends TestCase
 
             $this->assertSame(1, substr_count($html, '<header'), $page.' must have one header');
             $this->assertStringContainsString('id="site-mobile-menu"', $html, $page);
-            $this->assertStringContainsString('اللي بعمله', $html, $page);
+            $this->assertStringContainsString('اللي أقدر أعمله', $html, $page);
             $this->assertStringContainsString('كلمني', $html, $page);
             foreach (self::HEADER_LINKS as $link) {
                 $this->assertStringContainsString('href="'.$link.'"', $html, $page.' '.$link);
