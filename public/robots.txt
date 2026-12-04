@@ -6,6 +6,13 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /seller/
+Disallow: /client/
+Disallow: /dashboard
+Disallow: /login
+Disallow: /register
+Disallow: /api/
+Disallow: /assistant/
+Disallow: /mobile/connect
 Disallow: /marketplace/dashboard
 Disallow: /software-orders/
 Disallow: /updates/
@@ -52,3 +59,4 @@ Disallow: /admin/
 Disallow: /seller/
 
 Sitemap: https://www.musoftwares.com/sitemap.xml
+Sitemap: https://www.musoftwares.com/sitemaps/pages.xml

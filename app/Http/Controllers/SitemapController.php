@@ -74,6 +74,7 @@ class SitemapController extends Controller
             'how-we-work' => '0.9',
             'download-app' => '0.6',
             'white-label' => '0.7',
+            'about.mahmoud-amin' => '0.8',
             'company.about' => '0.7',
             'company.careers' => '0.7',
             'company.contact' => '0.7',
