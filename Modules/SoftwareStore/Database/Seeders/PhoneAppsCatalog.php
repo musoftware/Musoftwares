@@ -28,6 +28,15 @@ class PhoneAppsCatalog
         'quran-memorizer-app' => 'Hafez',
         'diet-water-app' => 'Reshaqa',
         'farm-irrigation-app' => 'Gheet',
+        'law-office-app' => 'Maktaby',
+        'therapy-center-app' => 'Mawaeed',
+        'car-workshop-app' => 'Warshty',
+        'gym-members-app' => 'Gymy',
+        'real-estate-broker-app' => 'Semsar',
+        'maintenance-visits-app' => 'Sianty',
+        'kids-nursery-app' => 'Hadanty',
+        'building-expenses-app' => 'Emaratna',
+        'home-budget-app' => 'Masrofy',
     ];
 
     /** Where the website hands a sign-in code back to an app; each app registers this scheme on Android. */
@@ -61,6 +70,15 @@ class PhoneAppsCatalog
         'quran-memorizer-app' => 3000,
         'diet-water-app' => 3000,
         'farm-irrigation-app' => 4000,
+        'law-office-app' => 5000,
+        'therapy-center-app' => 6000,
+        'car-workshop-app' => 4500,
+        'gym-members-app' => 4000,
+        'real-estate-broker-app' => 4000,
+        'maintenance-visits-app' => 3500,
+        'kids-nursery-app' => 3500,
+        'building-expenses-app' => 3000,
+        'home-budget-app' => 2500,
     ];
 
     /** The code is bought once, so the price label must not fall back to "per year". */
@@ -229,6 +247,15 @@ class PhoneAppsCatalog
             'quran-memorizer-app' => PhoneAppsCopyLife::quranMemorizer(),
             'diet-water-app' => PhoneAppsCopyLife::dietWater(),
             'farm-irrigation-app' => PhoneAppsCopyLife::farmIrrigation(),
+            'law-office-app' => PhoneAppsCopyWork::lawOffice(),
+            'therapy-center-app' => PhoneAppsCopyWork::therapyCenter(),
+            'car-workshop-app' => PhoneAppsCopyWork::carWorkshop(),
+            'gym-members-app' => PhoneAppsCopyWork::gymMembers(),
+            'real-estate-broker-app' => PhoneAppsCopyWork::realEstateBroker(),
+            'maintenance-visits-app' => PhoneAppsCopyWork::maintenanceVisits(),
+            'kids-nursery-app' => PhoneAppsCopyWork::kidsNursery(),
+            'building-expenses-app' => PhoneAppsCopyHome::buildingFund(),
+            'home-budget-app' => PhoneAppsCopyHome::homeBudget(),
         ];
     }
 }
