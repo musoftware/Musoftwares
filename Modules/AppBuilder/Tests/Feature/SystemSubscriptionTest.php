@@ -46,11 +46,11 @@ class SystemSubscriptionTest extends TestCase
         $this->getJson('/api/saas-host/subscriptions', $this->host())->assertOk();
     }
 
-    private function subscribe(string $subdomain = 'shifa-clinic'): SystemSubscription
+    private function subscribe(string $subdomain = 'shifa-clinic', string $plan = 'basic'): SystemSubscription
     {
         $this->hostCalls();
         $this->signInWithGoogle()->forceFill(['currency_id' => $this->egp->id])->save();
-        $this->post('/services/clinic-system/subscribe', ['business_name' => 'Shifa Clinic', 'subdomain' => $subdomain])->assertRedirect();
+        $this->post('/services/clinic-system/subscribe', ['business_name' => 'Shifa Clinic', 'subdomain' => $subdomain, 'plan' => $plan])->assertRedirect();
 
         return SystemSubscription::latest('id')->firstOrFail();
     }
@@ -66,6 +66,9 @@ class SystemSubscriptionTest extends TestCase
 
         $this->hostCalls();
         $this->get('/services/clinic-system')->assertOk()->assertSee('/services/clinic-system/subscribe')->assertSee('500 EGP');
+        $this->signInWithGoogle();
+        $this->get('/services/clinic-system/subscribe')->assertOk()->assertSee('500 EGP')->assertSee('600 EGP')->assertSee('750 EGP');
+        auth()->logout();
 
         $this->travel(6)->minutes();
         $this->get('/services/clinic-system')->assertDontSee('/services/clinic-system/subscribe');
@@ -146,7 +149,7 @@ class SystemSubscriptionTest extends TestCase
         $usd = Currency::firstOrCreate(['currency' => 'USD'], ['symbol' => '$', 'string_format' => '$%.2f']);
         $this->signInWithGoogle()->forceFill(['currency_id' => $usd->id])->save();
 
-        $this->post('/services/clinic-system/subscribe', ['business_name' => 'Shifa Clinic', 'subdomain' => 'shifa-clinic'])
+        $this->post('/services/clinic-system/subscribe', ['business_name' => 'Shifa Clinic', 'subdomain' => 'shifa-clinic', 'plan' => 'basic'])
             ->assertSessionHas('subscription_error', __('builder.subscription.refused.billing'));
 
         $this->assertSame(0, SystemSubscription::count());
@@ -191,12 +194,12 @@ class SystemSubscriptionTest extends TestCase
     {
         $this->subscribe('shifa-clinic');
 
-        $this->post('/services/clinic-system/subscribe', ['business_name' => 'Again', 'subdomain' => 'other-one'])->assertSessionHas('subscription_error');
+        $this->post('/services/clinic-system/subscribe', ['business_name' => 'Again', 'subdomain' => 'other-one', 'plan' => 'basic'])->assertSessionHas('subscription_error');
         $this->signInWithGoogle();
-        $this->post('/services/clinic-system/subscribe', ['business_name' => 'Xy Co', 'subdomain' => 'shifa-clinic'])->assertSessionHasErrors('subdomain');
-        $this->post('/services/clinic-system/subscribe', ['business_name' => 'Xy Co', 'subdomain' => 'www'])->assertSessionHasErrors('subdomain');
-        $this->post('/services/clinic-system/subscribe', ['business_name' => 'Xy Co', 'subdomain' => 'demo-ab12'])->assertSessionHasErrors('subdomain');
-        $this->post('/services/clinic-system/subscribe', ['business_name' => 'Xy Co', 'subdomain' => 'Bad_Name'])->assertSessionHasErrors('subdomain');
+        $this->post('/services/clinic-system/subscribe', ['plan' => 'basic', 'business_name' => 'Xy Co', 'subdomain' => 'shifa-clinic'])->assertSessionHasErrors('subdomain');
+        $this->post('/services/clinic-system/subscribe', ['plan' => 'basic', 'business_name' => 'Xy Co', 'subdomain' => 'www'])->assertSessionHasErrors('subdomain');
+        $this->post('/services/clinic-system/subscribe', ['plan' => 'basic', 'business_name' => 'Xy Co', 'subdomain' => 'demo-ab12'])->assertSessionHasErrors('subdomain');
+        $this->post('/services/clinic-system/subscribe', ['plan' => 'basic', 'business_name' => 'Xy Co', 'subdomain' => 'Bad_Name'])->assertSessionHasErrors('subdomain');
         $this->assertSame(1, SystemSubscription::count());
     }
 
@@ -222,6 +225,50 @@ class SystemSubscriptionTest extends TestCase
                 ->where('subscriptions.data.0.uuid', $subscription->uuid)
                 ->where('subscriptions.data.0.billing', SystemStatus::LOCKED)
                 ->where('hostOnline', true));
+    }
+
+    public function test_each_plan_bills_its_price_and_tells_the_host_its_limits(): void
+    {
+        $subscription = $this->subscribe('shifa-clinic', 'business');
+        $this->assertSame('750.00', (string) $subscription->clientSystem->monthly_price);
+        $this->payFirstMonth($subscription);
+
+        $this->getJson('/api/saas-host/subscriptions', $this->host())
+            ->assertJsonPath('start.0.limits.plan', 'business')
+            ->assertJsonPath('start.0.limits.users', 25)
+            ->assertJsonPath('start.0.limits.memory_mb', 1024)
+            ->assertJsonPath("limits.{$subscription->uuid}.storage_mb", 15360);
+    }
+
+    public function test_an_unknown_plan_is_refused(): void
+    {
+        $this->hostCalls();
+        $this->signInWithGoogle();
+        $this->post('/services/clinic-system/subscribe', ['business_name' => 'Shifa', 'subdomain' => 'shifa-clinic', 'plan' => 'free-forever'])->assertSessionHasErrors('plan');
+        $this->assertSame(0, SystemSubscription::count());
+    }
+
+    public function test_changing_the_plan_changes_the_limits_now_and_the_price_from_the_next_bill(): void
+    {
+        $subscription = $this->subscribe();
+        $this->payFirstMonth($subscription);
+        $subscription->forceFill(['status' => SystemSubscription::LIVE])->save();
+
+        $this->post('/services/clinic-system/subscribe/plan', ['plan' => 'pro'])->assertSessionHas('subscription_notice');
+
+        $this->assertSame('pro', $subscription->refresh()->plan);
+        $this->assertSame('600.00', (string) $subscription->clientSystem->monthly_price);
+        $this->getJson('/api/saas-host/subscriptions', $this->host())->assertJsonPath("limits.{$subscription->uuid}.users", 10);
+        $this->travel(1)->months();
+        Artisan::call('client-systems:bill');
+        $this->assertSame(600.0, (float) $subscription->clientSystem->bills()->latest('id')->first()->invoice->unpaid);
+    }
+
+    public function test_node_systems_are_not_rented_yet(): void
+    {
+        SoftwareProduct::create(['slug' => 'ai-chatbot-system', 'name_en' => 'Chatbot', 'name_ar' => 'شات', 'price' => 5000, 'currency' => 'EGP', 'is_active' => true]);
+        $this->hostCalls();
+        $this->get('/services/ai-chatbot-system')->assertOk()->assertDontSee('/services/ai-chatbot-system/subscribe');
     }
 
     private function admin(): \App\Models\User

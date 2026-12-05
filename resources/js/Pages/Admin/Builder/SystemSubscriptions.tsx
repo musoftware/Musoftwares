@@ -9,6 +9,7 @@ interface Subscription {
     system: string;
     business: string;
     status: string;
+    plan: string;
     billing: string | null;
     monthly: number | null;
     currency: string | null;
@@ -35,6 +36,15 @@ const BILLING: Record<string, [string, string, string]> = {
     due: ['Bill due', 'عليه فاتورة', 'text-amber-700'],
     locked: ['Locked (unpaid)', 'مقفول (مش مدفوع)', 'text-red-700'],
 };
+
+const PLAN: Record<string, [string, string]> = {
+    basic: ['Basic', 'الأساسية'],
+    pro: ['Pro', 'المتقدمة'],
+    business: ['Business', 'الشركات'],
+};
+
+/** The plan's name in the admin's language; an unknown key shows as it is. */
+const planName = (key: string) => (PLAN[key] ? t(PLAN[key][0], PLAN[key][1]) : key);
 
 const ENDABLE = ['waiting_payment', 'setting_up', 'live', 'failed'];
 
@@ -83,7 +93,7 @@ function Row({ item }: { item: Subscription }) {
                     {item.login && <span className="text-slate-600"> · {item.login}</span>}
                 </p>
                 <p className="text-xs text-slate-500" dir="ltr">
-                    {[when(item.created_at), item.monthly !== null && `${item.monthly} ${item.currency ?? ''} / ${t('month', 'شهر')}`].filter(Boolean).join(' · ')}
+                    {[when(item.created_at), planName(item.plan), item.monthly !== null && `${item.monthly} ${item.currency ?? ''} / ${t('month', 'شهر')}`].filter(Boolean).join(' · ')}
                 </p>
                 {item.failure && <p className="break-words text-sm text-red-700" dir="ltr">{item.failure}</p>}
             </div>

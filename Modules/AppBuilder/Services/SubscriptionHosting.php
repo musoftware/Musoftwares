@@ -22,7 +22,12 @@ class SubscriptionHosting
         $this->heartbeat->beat(self::HEARTBEAT);
     }
 
-    /** @return array{start: list<array<string, mixed>>, keep: list<string>} */
+    /**
+     * start: copies to make; keep: every copy that stays; limits: each kept copy's plan limits now (a plan change
+     * reaches a running copy this way).
+     *
+     * @return array{start: list<array<string, mixed>>, keep: list<string>, limits: array<string, array<string, int|float|string>>}
+     */
     public function forHost(): array
     {
         $open = SystemSubscription::with(['user:id,name,email', 'clientSystem'])
@@ -33,6 +38,7 @@ class SubscriptionHosting
         return [
             'start' => $paid->where('status', '!=', SystemSubscription::LIVE)->map(fn ($subscription) => $this->card($subscription))->values()->all(),
             'keep' => $paid->pluck('uuid')->values()->all(),
+            'limits' => $paid->mapWithKeys(fn ($subscription) => [$subscription->uuid => $this->limits($subscription)])->all(),
         ];
     }
 
@@ -105,6 +111,21 @@ class SubscriptionHosting
             || ($system->bills()->exists() && SystemStatus::of($system, now())->state !== SystemStatus::LOCKED);
     }
 
+    /**
+     * The plan's caps: users and storage_mb are enforced by the copy (saas-guard), memory_mb and cpus by Docker.
+     * A plan removed from the settings falls back to the first plan, never to no limits.
+     *
+     * @return array{plan: string, users: int, storage_mb: int, memory_mb: int, cpus: float}
+     */
+    private function limits(SystemSubscription $subscription): array
+    {
+        $plans = (array) config('saas_hosting.plans', []);
+        $key = isset($plans[$subscription->plan]) ? $subscription->plan : (string) array_key_first($plans);
+        $plan = $plans[$key];
+
+        return ['plan' => $key, 'users' => (int) $plan['users'], 'storage_mb' => (int) $plan['storage_mb'], 'memory_mb' => (int) $plan['memory_mb'], 'cpus' => (float) $plan['cpus']];
+    }
+
     /** What the agent needs to make the copy, with the license settings for the saas-guard package. */
     private function card(SystemSubscription $subscription): array
     {
@@ -118,12 +139,15 @@ class SubscriptionHosting
             'business_name' => $subscription->business_name,
             'locale' => $subscription->locale,
             'owner' => ['name' => $subscription->user?->name, 'email' => $subscription->user?->email],
+            'limits' => $this->limits($subscription),
             'env' => [
                 'SAAS_GUARD_ENABLED' => 'true',
                 'SAAS_GUARD_API_BASE' => url('/api/client-systems'),
                 'SAAS_GUARD_KEY' => $system->api_key,
                 'SAAS_GUARD_SECRET' => $system->api_secret,
                 'SAAS_GUARD_PUBLIC_KEY' => base64_encode((string) $system->signing_public_key),
+                // where the customer changes the plan; the agent writes the limits from `limits` on every change
+                'SAAS_GUARD_MANAGE_URL' => route('system-subscriptions.show', $subscription->product_slug),
             ],
         ];
     }

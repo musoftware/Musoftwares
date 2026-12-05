@@ -33,16 +33,52 @@ class SystemSubscriptions
         private readonly SystemBilling $billing,
     ) {}
 
-    /** Systems the host knows how to run (the same ready programs as the trials) and that have a price. */
+    /** Node.js systems: the license package is Laravel only, so they are not rented yet. */
+    private const NOT_RENTED = ['teachers-video-platform', 'ai-chatbot-system'];
+
+    /** Laravel systems the host knows how to run (the same ready programs as the trials) that have a price. */
     public function offers(SoftwareProduct $product): bool
     {
-        return isset(SystemTrials::CATALOG[$product->slug]) && $this->monthlyPrice($product) > 0;
+        return isset(SystemTrials::CATALOG[$product->slug])
+            && ! in_array($product->slug, self::NOT_RENTED, true)
+            && $this->monthlyPrice($product) > 0;
     }
 
-    /** The source code price over ten months, rounded to a whole number (5000 -> 500). */
-    public function monthlyPrice(SoftwareProduct $product): float
+    /** @return array<string, array{price_factor: float, users: int, storage_mb: int, memory_mb: int, cpus: float}> */
+    public function plans(): array
     {
-        return round($product->salePrice('source') / max(1, (int) config('saas_hosting.price_months', 10)));
+        return (array) config('saas_hosting.plans', []);
+    }
+
+    public function defaultPlan(): string
+    {
+        return (string) array_key_first($this->plans());
+    }
+
+    public function isPlan(?string $plan): bool
+    {
+        return $plan !== null && isset($this->plans()[$plan]);
+    }
+
+    /** The plan's monthly price: the source code price over ten months times the plan's factor, a whole number. */
+    public function monthlyPrice(SoftwareProduct $product, ?string $plan = null): float
+    {
+        $base = $product->salePrice('source') / max(1, (int) config('saas_hosting.price_months', 10));
+        $factor = (float) ($this->plans()[$plan ?? $this->defaultPlan()]['price_factor'] ?? 1);
+
+        return round($base * $factor);
+    }
+
+    /**
+     * Moves the subscription to another plan. The new limits reach the copy on the host's next call; the new
+     * price is used from the next monthly bill.
+     */
+    public function changePlan(SystemSubscription $subscription, SoftwareProduct $product, string $plan): void
+    {
+        DB::transaction(function () use ($subscription, $product, $plan) {
+            $subscription->forceFill(['plan' => $plan])->save();
+            $subscription->clientSystem?->forceFill(['monthly_price' => $this->monthlyPrice($product, $plan)])->save();
+        });
     }
 
     public function hostOnline(): bool
@@ -92,15 +128,15 @@ class SystemSubscriptions
      * nothing: when the first bill cannot be made (no exchange rate today for the customer's wallet currency),
      * nothing is kept and MissingExchangeRateException reaches the caller.
      */
-    public function start(User $user, SoftwareProduct $product, string $businessName, string $subdomain, string $locale): SystemSubscription
+    public function start(User $user, SoftwareProduct $product, string $plan, string $businessName, string $subdomain, string $locale): SystemSubscription
     {
-        return DB::transaction(function () use ($user, $product, $businessName, $subdomain, $locale) {
+        return DB::transaction(function () use ($user, $product, $plan, $businessName, $subdomain, $locale) {
             $system = ClientSystem::create([
                 'user_id' => $user->id,
                 'name' => $product->localized('name', 'en').' - '.$businessName,
                 'site_url' => 'https://'.$subdomain.'.'.config('saas_hosting.domain'),
                 'currency_id' => Currency::where('currency', $product->saleCurrency())->value('id') ?? $user->currency_id,
-                'monthly_price' => $this->monthlyPrice($product),
+                'monthly_price' => $this->monthlyPrice($product, $plan),
                 'sales_percent' => 0,
                 'grace_days' => (int) config('saas_hosting.grace_days', 3),
                 'next_bill_at' => now(),
@@ -113,6 +149,7 @@ class SystemSubscriptions
                 'starter' => SystemTrials::CATALOG[$product->slug]['starter'],
                 'business_name' => $businessName,
                 'subdomain' => $subdomain,
+                'plan' => $plan,
                 'status' => SystemSubscription::WAITING_PAYMENT,
                 'locale' => $locale,
             ]);

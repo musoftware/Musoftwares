@@ -6,7 +6,7 @@ return [
     'app_share_note' => 'The app is free, and its source code costs :price EGP.',
     'share_title' => 'Musoftwares store: ready systems, apps and programs for your business',
     'subtitle' => 'Desktop programs, business systems and done-for-you services. Clear prices, no login to order.',
-    'subscribe_system' => 'Subscribe · :price a month',
+    'subscribe_system' => 'Subscribe · from :price a month',
     'try_system' => 'Try it free for 24 hours',
     'section_link' => 'Copy the link to this section',
     'section_link_copied' => 'Link copied',

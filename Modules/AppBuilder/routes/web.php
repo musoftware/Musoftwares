@@ -77,6 +77,7 @@ Route::middleware(['web', SignedInWithGoogle::class.':subscription'])->prefix('s
         Route::post('/', [SystemSubscriptionController::class, 'start'])->middleware('throttle:5,60')->name('start');
         Route::get('/status', [SystemSubscriptionController::class, 'status'])->middleware('throttle:60,1')->name('status');
         Route::post('/end', [SystemSubscriptionController::class, 'end'])->middleware('throttle:5,60')->name('end');
+        Route::post('/plan', [SystemSubscriptionController::class, 'changePlan'])->middleware('throttle:10,60')->name('plan');
     });
 
 // The hosting server's agent: token only, no session, no CSRF. It calls out to here; the site never calls the server.

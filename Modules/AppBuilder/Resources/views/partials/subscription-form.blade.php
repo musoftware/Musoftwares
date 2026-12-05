@@ -8,6 +8,7 @@
     </ul>
     <form method="POST" action="{{ route('system-subscriptions.start', $product->slug) }}" class="space-y-4" novalidate>
         @csrf
+        @include('appbuilder::partials.subscription-plans', ['selected' => old('plan', $plans[0]['key'] ?? null)])
         <div class="space-y-1">
             <label for="business_name" class="block font-semibold">{{ __('builder.subscription.business_name') }}</label>
             <input id="business_name" name="business_name" type="text" required maxlength="120" value="{{ old('business_name') }}" autocomplete="organization"
@@ -26,7 +27,7 @@
             @error('subdomain')<p id="subdomain_error" class="text-sm text-red-700">{{ $message }}</p>@enderror
         </div>
         <button type="submit" class="h-12 px-8 inline-flex w-full items-center justify-center rounded-xl bg-[var(--sw-accent)] text-white font-semibold">
-            {{ __('builder.subscription.start', ['price' => $product->money($monthly).' '.$product->saleCurrency()]) }}
+            {{ __('builder.subscription.start') }}
         </button>
     </form>
 </section>

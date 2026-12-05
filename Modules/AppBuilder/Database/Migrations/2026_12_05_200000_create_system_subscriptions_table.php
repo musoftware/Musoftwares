@@ -28,6 +28,8 @@ return new class extends Migration
             $table->string('business_name', 120);
             // the copy's own address: {subdomain}.musoftwares.com
             $table->string('subdomain', 63)->unique();
+            // a key of config('saas_hosting.plans'): its price factor and limits
+            $table->string('plan', 20)->default('basic');
             // waiting_payment -> setting_up -> live -> ended, or failed
             $table->string('status', 16)->index();
             $table->string('url', 500)->nullable();

@@ -72,6 +72,20 @@
             <p class="rounded-xl border border-black/10 bg-white p-4 text-black/70">{{ __('builder.subscription.refused.'.$refusal) }}</p>
         @endif
 
+        @if ($subscription && $subscription->status !== 'failed')
+            <details class="rounded-2xl border border-black/10 bg-white p-6 shadow-sm">
+                <summary class="cursor-pointer font-semibold min-h-11 flex items-center">
+                    {{ __('builder.subscription.current_plan', ['plan' => __('builder.subscription.plans.'.$subscription->plan.'.name')]) }} · {{ __('builder.subscription.change_plan') }}
+                </summary>
+                <form method="POST" action="{{ route('system-subscriptions.plan', $product->slug) }}" class="space-y-4 pt-4">
+                    @csrf
+                    @include('appbuilder::partials.subscription-plans', ['selected' => $subscription->plan])
+                    <p class="text-sm text-black/60">{{ __('builder.subscription.change_plan_note') }}</p>
+                    <button type="submit" class="h-12 px-8 inline-flex w-full items-center justify-center rounded-xl border-2 border-[var(--sw-ink)] font-semibold">{{ __('builder.subscription.save_plan') }}</button>
+                </form>
+            </details>
+        @endif
+
         @if ($subscription)
             <form method="POST" action="{{ route('system-subscriptions.end', $product->slug) }}" data-confirm="{{ __('builder.subscription.end_confirm') }}">
                 @csrf

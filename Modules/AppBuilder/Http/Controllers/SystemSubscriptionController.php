@@ -29,6 +29,7 @@ class SystemSubscriptionController extends Controller
             'product' => $product,
             'subscription' => $subscription?->isOpen() ? $subscription : null,
             'monthly' => $this->subscriptions->monthlyPrice($product),
+            'plans' => $this->planCards($product),
             'payUrl' => $invoice ? $this->subscriptions->payUrl($invoice) : null,
             'refusal' => $this->subscriptions->refusal($request->user(), $product),
             'domain' => config('saas_hosting.domain'),
@@ -41,7 +42,8 @@ class SystemSubscriptionController extends Controller
         $data = $request->validate([
             'business_name' => ['required', 'string', 'min:2', 'max:120'],
             'subdomain' => ['required', 'string', 'min:3', 'max:30', 'regex:/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/'],
-        ], [], ['business_name' => __('builder.subscription.business_name'), 'subdomain' => __('builder.subscription.address')]);
+            'plan' => ['required', 'string', fn ($attribute, $value, $fail) => $this->subscriptions->isPlan($value) || $fail(__('builder.subscription.plan_unknown'))],
+        ], [], ['business_name' => __('builder.subscription.business_name'), 'subdomain' => __('builder.subscription.address'), 'plan' => __('builder.subscription.plan')]);
         $refusal = $this->subscriptions->refusal($request->user(), $product);
         if ($refusal !== null) {
             return back()->with('subscription_error', __('builder.subscription.refused.'.$refusal));
@@ -52,7 +54,7 @@ class SystemSubscriptionController extends Controller
         }
 
         try {
-            $subscription = $this->subscriptions->start($request->user(), $product, trim($data['business_name']), $data['subdomain'], app()->getLocale());
+            $subscription = $this->subscriptions->start($request->user(), $product, $data['plan'], trim($data['business_name']), $data['subdomain'], app()->getLocale());
         } catch (MissingExchangeRateException $error) {
             Log::warning('System subscription: no exchange rate for the first bill', ['user' => $request->user()->id, 'product' => $slug, 'error' => $error->getMessage()]);
 
@@ -81,6 +83,34 @@ class SystemSubscriptionController extends Controller
         }
 
         return redirect()->route('system-subscriptions.show', $slug)->with('subscription_notice', __('builder.subscription.ended'));
+    }
+
+    /** A running (or paid) subscription moves to another plan; the new price starts with the next bill. */
+    public function changePlan(Request $request, string $slug): RedirectResponse
+    {
+        $product = $this->product($slug);
+        $data = $request->validate(['plan' => ['required', 'string', fn ($attribute, $value, $fail) => $this->subscriptions->isPlan($value) || $fail(__('builder.subscription.plan_unknown'))]]);
+        $subscription = $this->subscriptions->latest($request->user(), $slug);
+        if ($subscription?->isOpen() !== true || $subscription->plan === $data['plan']) {
+            return redirect()->route('system-subscriptions.show', $slug);
+        }
+        $this->subscriptions->changePlan($subscription, $product, $data['plan']);
+
+        return redirect()->route('system-subscriptions.show', $slug)->with('subscription_notice', __('builder.subscription.plan_changed', [
+            'plan' => __('builder.subscription.plans.'.$data['plan'].'.name'),
+            'price' => $product->money($this->subscriptions->monthlyPrice($product, $data['plan'])).' '.$product->saleCurrency(),
+        ]));
+    }
+
+    /** @return list<array{key: string, price: string, users: int, storage_gb: float}> each plan with its price for this system */
+    private function planCards(SoftwareProduct $product): array
+    {
+        return collect($this->subscriptions->plans())->map(fn (array $plan, string $key) => [
+            'key' => $key,
+            'price' => $product->money($this->subscriptions->monthlyPrice($product, $key)).' '.$product->saleCurrency(),
+            'users' => (int) $plan['users'],
+            'storage_gb' => round($plan['storage_mb'] / 1024, 1),
+        ])->values()->all();
     }
 
     private function product(string $slug): SoftwareProduct

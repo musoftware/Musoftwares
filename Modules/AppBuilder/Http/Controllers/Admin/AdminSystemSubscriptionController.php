@@ -55,6 +55,7 @@ class AdminSystemSubscriptionController extends Controller
             'system' => $subscription->product_slug,
             'business' => $subscription->business_name,
             'status' => $subscription->status,
+            'plan' => $subscription->plan,
             'billing' => $system ? SystemStatus::of($system, now())->state : null,
             'monthly' => $system ? (float) $system->monthly_price : null,
             'currency' => $system?->currency?->currency,

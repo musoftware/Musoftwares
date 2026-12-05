@@ -32,7 +32,7 @@ class SystemSubscription extends Model
     public const OPEN = [self::WAITING_PAYMENT, self::SETTING_UP, self::LIVE, self::FAILED];
 
     protected $fillable = [
-        'user_id', 'client_system_id', 'product_slug', 'starter', 'business_name', 'subdomain', 'status',
+        'user_id', 'client_system_id', 'product_slug', 'starter', 'business_name', 'subdomain', 'plan', 'status',
         'url', 'login_email', 'password', 'failure', 'locale', 'started_at', 'ended_at',
     ];
 
