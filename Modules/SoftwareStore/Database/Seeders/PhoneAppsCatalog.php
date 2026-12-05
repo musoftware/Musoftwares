@@ -40,6 +40,7 @@ class PhoneAppsCatalog
         'localdrop-app' => 'LocalDrop',
         'iptv-player-app' => 'Forga',
         'fanar-app' => 'Fanar',
+        'dawwar-app' => 'Dawwar',
     ];
 
     /**
@@ -111,6 +112,7 @@ class PhoneAppsCatalog
         'localdrop-app' => 3000,
         'iptv-player-app' => 6000,
         'fanar-app' => 4000,
+        'dawwar-app' => 4000,
     ];
 
     /** The code is bought once, so the price label must not fall back to "per year". */
@@ -292,6 +294,7 @@ class PhoneAppsCatalog
             'localdrop-app' => PhoneAppsCopyTools::localDrop(),
             'iptv-player-app' => PhoneAppsCopyIptv::forga(),
             'fanar-app' => PhoneAppsCopyGames::fanar(),
+            'dawwar-app' => PhoneAppsCopyGames::dawwar(),
         ];
     }
 }
