@@ -82,6 +82,33 @@ class PhoneAppAccountLicenseTest extends TestCase
         $this->check('MOB-PHONE-0001')->assertJson(['status' => 'inactive', 'reason' => 'blocked']);
     }
 
+    public function test_a_paid_app_stays_free_for_everyone_until_the_free_period_ends(): void
+    {
+        $until = now()->addDays(10)->endOfDay();
+        SerialSoftware::where('name', self::PROGRAM)->update(['free_until' => $until, 'trial_enabled' => false]);
+        SoftwareProduct::where('slug', 'debt-book-app')->update(['serial_software_id' => null]);
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $this->check('MOB-PHONE-0001')->assertJson(['status' => 'active', 'expires_at' => $until->toIso8601String()]);
+
+        $this->travelTo($until->copy()->addMinute());
+        $answer = $this->check('MOB-PHONE-0001')->assertJson(['status' => 'inactive'])->json();
+        $this->assertStringStartsWith('https://wa.me/', $answer['purchase_url']);
+        $this->assertStringContainsString(rawurlencode($user->email), $answer['purchase_url']);
+    }
+
+    public function test_a_subscription_longer_than_the_free_period_is_the_end_the_phone_sees(): void
+    {
+        SerialSoftware::where('name', self::PROGRAM)->update(['free_until' => now()->addDays(10)]);
+        $user = User::factory()->create();
+        $this->buy($user);
+        Sanctum::actingAs($user);
+
+        $answer = $this->check('MOB-PHONE-0001')->assertJson(['status' => 'active'])->json();
+        $this->assertTrue(now()->addMonths(11)->lessThan($answer['expires_at']));
+    }
+
     private function phone(string $device): SerialDevice
     {
         return SerialDevice::where('device_id', $device)->where('serial_software_id', SerialSoftware::where('name', self::PROGRAM)->value('id'))->firstOrFail();

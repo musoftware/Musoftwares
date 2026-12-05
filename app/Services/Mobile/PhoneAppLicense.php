@@ -30,7 +30,7 @@ final class PhoneAppLicense
         if ($device->status === SerialDevice::STATUS_BLOCKED) {
             return $this->blocked($user, $software, $device);
         }
-        if (! $software->requires_payment) {
+        if ($software->isFreeNow()) {
             return $this->free($user, $software, $device);
         }
         $license = SerialSoftwareLicense::where('user_id', $user->id)->where('serial_software_id', $software->id)->active()->first();
@@ -52,11 +52,23 @@ final class PhoneAppLicense
         return $this->answer($user, $software, $device, false, null, 'blocked');
     }
 
+    /** Free for everyone; inside a free period the phone is told when it ends, so it stops on time even offline. */
     private function free(User $user, SerialSoftware $software, SerialDevice $device): array
     {
         $device->update(['status' => SerialDevice::STATUS_ACTIVE, 'last_check_date' => now()]);
 
-        return $this->answer($user, $software, $device, true, null, null);
+        return $this->answer($user, $software, $device, true, $software->requires_payment ? $this->freeEnd($user, $software) : null, null);
+    }
+
+    /** When the free period ends for this account: its own subscription counts when it lasts longer (null: never ends). */
+    private function freeEnd(User $user, SerialSoftware $software): ?CarbonInterface
+    {
+        $license = SerialSoftwareLicense::where('user_id', $user->id)->where('serial_software_id', $software->id)->active()->first();
+        if ($license && ($license->expires_at === null || $license->expires_at->greaterThan($software->free_until))) {
+            return $license->expires_at;
+        }
+
+        return $software->free_until;
     }
 
     /** Only our offline phone apps; any other program name is refused. */
@@ -121,6 +133,15 @@ final class PhoneAppLicense
         return $device->trial_claimed_at && $link ? $link->expires_at : null;
     }
 
+    /** The phone apps are not sold on a page, so the buy button asks the owner on WhatsApp, with what he needs to switch it on. */
+    private function askOnWhatsapp(User $user, SerialSoftware $software, SerialDevice $device): string
+    {
+        $number = preg_replace('/\D+/', '', (string) ($software->whatsapp_number ?: config('mobile_app.support_whatsapp')));
+        $text = "عايز أشترك في {$software->name}. حسابي: {$user->email}. كود الموبايل: {$device->device_id}";
+
+        return 'https://wa.me/'.$number.'?text='.rawurlencode($text);
+    }
+
     private function answer(User $user, SerialSoftware $software, SerialDevice $device, bool $active, ?CarbonInterface $until, ?string $reason): array
     {
         $product = SoftwareProduct::where('serial_software_id', $software->id)->where('is_active', true)->first();
@@ -136,7 +157,7 @@ final class PhoneAppLicense
             'price' => $software->price !== null ? (float) $software->price : null,
             'currency' => $software->currency ?? 'EGP',
             'whatsapp_number' => $software->whatsapp_number,
-            'purchase_url' => $offer ? $product?->purchaseUrl($device->device_id) : null,
+            'purchase_url' => $offer ? ($product?->purchaseUrl($device->device_id) ?? $this->askOnWhatsapp($user, $software, $device)) : null,
             'trial_days' => (int) ($software->trial_days ?? 0),
             'can_claim_trial' => $offer && (bool) $software->trial_enabled && $device->trial_claimed_at === null,
         ];

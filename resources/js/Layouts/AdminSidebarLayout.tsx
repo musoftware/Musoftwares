@@ -4,7 +4,7 @@ import { Languages, Menu } from 'lucide-react';
 import SafeLink from '@/Components/SafeLink';
 import ThemeToggle from '@/Components/ThemeToggle';
 import ApplicationLogo from '@/Components/ApplicationLogo';
-import { NavPanel, NavRail, SectionTabs, useAdminNav, type AdminNavState } from '@/Components/Admin/AdminNav';
+import { NavPanel, NavRail, useAdminNav, type AdminNavState } from '@/Components/Admin/AdminNav';
 import { Avatar, AvatarFallback } from '@/Components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/Components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetTitle } from '@/Components/ui/sheet';
@@ -79,7 +79,7 @@ function UserMenu({ user }: { user: any }) {
     );
 }
 
-/** On phones the whole menu sits in a drawer: the tabs on top, then the rail and the list. It closes when a page opens. */
+/** On phones the whole menu sits in a drawer: the rail and the list. It closes when a page opens. */
 function PhoneMenu({ nav }: { nav: AdminNavState }) {
     const [open, setOpen] = useState(false);
     useEffect(() => setOpen(false), [nav.path]);
@@ -93,7 +93,6 @@ function PhoneMenu({ nav }: { nav: AdminNavState }) {
                 <SheetContent side="left" className="flex w-[min(22rem,92vw)] flex-col gap-0 bg-white p-0 sm:max-w-none dark:bg-[#0f172a]">
                     <SheetTitle className="sr-only">{__('general.admin_panel')}</SheetTitle>
                     <Brand />
-                    <SectionTabs nav={nav} className="shrink-0 border-b border-slate-200 px-2 dark:border-white/10" />
                     <NavColumns nav={nav} />
                 </SheetContent>
             </Sheet>
@@ -125,7 +124,6 @@ export default function AdminSidebarLayout({ title, header, user, children, acti
                             <ThemeToggle className="h-9 w-9" />
                             <UserMenu user={user || auth?.user} />
                         </div>
-                        <SectionTabs nav={nav} className="hidden border-t border-slate-100 px-2 lg:flex dark:border-white/5" />
                     </header>
                     <div className="flex-1 p-4 sm:p-6 lg:p-8">
                         <div className="mx-auto w-full max-w-7xl">{children}</div>

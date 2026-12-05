@@ -38,6 +38,7 @@ class SerialSoftware extends Model
         'default_status',
         'pricing_type',
         'requires_payment',
+        'free_until',
         'price',
         'reseller_price',
         'currency',
@@ -53,9 +54,16 @@ class SerialSoftware extends Model
 
     protected $appends = ['logo_url'];
 
+    /** Works without a subscription now: a free program, or a paid one still inside its free period. */
+    public function isFreeNow(): bool
+    {
+        return ! $this->requires_payment || ($this->free_until !== null && $this->free_until->isFuture());
+    }
+
     protected $casts = [
         'is_active' => 'boolean',
         'requires_payment' => 'boolean',
+        'free_until' => 'datetime',
         'show_price' => 'boolean',
         'show_whatsapp' => 'boolean',
         'trial_enabled' => 'boolean',

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\AndroidApk;
 use App\Models\SerialDevice;
 use App\Models\SerialSoftware;
+use App\Models\SerialSoftwareLicense;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
@@ -109,10 +110,74 @@ class AdminApkUsersTest extends TestCase
             ->assertInertia(fn (AssertableInertia $page) => $page->where('linked', false)->where('devices', null));
     }
 
+    public function test_the_admin_makes_the_app_free_until_a_date_then_paid(): void
+    {
+        $day = now()->addDays(20)->toDateString();
+        $this->actingAs($this->admin)->put(route('admin.apk-gallery.access', $this->apk), [
+            'mode' => 'free_until', 'free_until' => $day, 'price' => 50, 'currency' => 'EGP', 'billing_cycle' => 'monthly', 'trial_days' => 3,
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $software = $this->software->fresh();
+        $this->assertTrue($software->requires_payment);
+        $this->assertSame($day, $software->free_until->toDateString());
+        $this->assertTrue($software->trial_enabled);
+        $this->assertSame(3, (int) $software->trial_days);
+        $this->actingAs($this->admin)->get(route('admin.apk-gallery.users', $this->apk))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('access.mode', 'free_until')->where('access.free_until', $day)->where('access.price', 50));
+    }
+
+    public function test_the_admin_switches_the_app_back_to_free(): void
+    {
+        $this->software->update(['requires_payment' => true, 'free_until' => now()->addDays(3), 'price' => 50]);
+
+        $this->actingAs($this->admin)->put(route('admin.apk-gallery.access', $this->apk), ['mode' => 'free', 'billing_cycle' => 'monthly', 'trial_days' => 0])->assertSessionHasNoErrors();
+
+        $this->assertFalse($this->software->fresh()->requires_payment);
+        $this->assertNull($this->software->fresh()->free_until);
+    }
+
+    public function test_a_free_period_must_end_in_the_future_and_a_paid_app_needs_a_price(): void
+    {
+        $this->actingAs($this->admin)->put(route('admin.apk-gallery.access', $this->apk), [
+            'mode' => 'free_until', 'free_until' => now()->subDay()->toDateString(), 'billing_cycle' => 'monthly', 'trial_days' => 0,
+        ])->assertSessionHasErrors(['free_until', 'price']);
+        $this->assertFalse($this->software->fresh()->requires_payment);
+    }
+
+    public function test_the_admin_gives_extends_and_stops_an_account_subscription(): void
+    {
+        $user = User::factory()->create();
+        $until = now()->addMonth()->toDateString();
+
+        $this->actingAs($this->admin)->post(route('admin.apk-gallery.subscriptions.grant', [$this->apk, $user]), ['until' => $until, 'phones' => 2])->assertSessionHasNoErrors();
+        $license = SerialSoftwareLicense::where('user_id', $user->id)->where('serial_software_id', $this->software->id)->sole();
+        $this->assertTrue($license->isActive());
+        $this->assertSame($until, $license->expires_at->toDateString());
+        $this->assertSame(2, $license->max_devices);
+
+        $this->actingAs($this->admin)->post(route('admin.apk-gallery.subscriptions.grant', [$this->apk, $user]), ['until' => null, 'phones' => 1])->assertSessionHasNoErrors();
+        $this->assertNull($license->fresh()->expires_at);
+
+        $this->actingAs($this->admin)->delete(route('admin.apk-gallery.subscriptions.stop', [$this->apk, $user]))->assertRedirect();
+        $this->assertFalse($license->fresh()->isActive());
+    }
+
+    public function test_the_page_shows_each_account_subscription(): void
+    {
+        $user = User::factory()->create();
+        $this->phone($user, 'PHONE-1');
+        SerialSoftwareLicense::create(['user_id' => $user->id, 'serial_software_id' => $this->software->id, 'status' => 'active', 'expires_at' => now()->addMonth(), 'max_devices' => 2]);
+
+        $this->actingAs($this->admin)->get(route('admin.apk-gallery.users', $this->apk))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('devices.data.0.subscription.active', true)->where('devices.data.0.subscription.phones', 2));
+    }
+
     public function test_a_normal_account_cannot_open_the_page(): void
     {
         $user = User::factory()->create(['email_verified_at' => now(), 'onboarding_completed' => true]);
 
         $this->actingAs($user)->get(route('admin.apk-gallery.users', $this->apk))->assertForbidden();
+        $this->actingAs($user)->put(route('admin.apk-gallery.access', $this->apk), ['mode' => 'free', 'billing_cycle' => 'monthly', 'trial_days' => 0])->assertForbidden();
+        $this->actingAs($user)->post(route('admin.apk-gallery.subscriptions.grant', [$this->apk, $user]), ['phones' => 1])->assertForbidden();
     }
 }

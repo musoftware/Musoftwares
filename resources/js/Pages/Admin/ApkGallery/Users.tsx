@@ -6,6 +6,8 @@ import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { ConfirmModal } from '@/Components/ui/ConfirmModal';
 import { DateDisplay } from '@/Components/ui/DateDisplay';
+import ApkAccessCard, { type AccessSettings } from '@/Components/Admin/ApkAccessCard';
+import ApkSubscriptionDialog, { type Subscriber } from '@/Components/Admin/ApkSubscriptionDialog';
 import { __ } from '@/lib/i18n';
 
 interface DeviceRow {
@@ -17,12 +19,14 @@ interface DeviceRow {
     blocked: boolean;
     first_seen: string | null;
     last_seen: string | null;
+    subscription: { active: boolean; until: string | null; phones: number } | null;
 }
 
 interface Props {
     apk: { id: number; name: string; icon_url: string | null };
     linked: boolean;
     stats: { phones: number; accounts: number; recent: number; blocked: number } | null;
+    access: AccessSettings | null;
     devices: { data: DeviceRow[]; links: { url: string | null; label: string; active: boolean }[]; total: number } | null;
     filters: { q: string; status: string };
 }
@@ -63,7 +67,32 @@ function Filters({ apkId, filters }: { apkId: number; filters: Props['filters'] 
     );
 }
 
-function DeviceCard({ device, onToggle }: { device: DeviceRow; onToggle: (device: DeviceRow) => void }) {
+const shortDate = (date: string) => new Date(date).toLocaleDateString(document.documentElement.lang || 'ar', { day: 'numeric', month: 'short', year: 'numeric' });
+
+function subscriptionText(subscription: DeviceRow['subscription']): string {
+    if (!subscription) return __('apk_gallery.subscription_none');
+    if (!subscription.active) return __('apk_gallery.subscription_off');
+    return subscription.until ? __('apk_gallery.subscription_until_text', { date: shortDate(subscription.until) }) : __('apk_gallery.subscription_forever_text');
+}
+
+type RowActions = { onToggle: (device: DeviceRow) => void; onSubscribe: (device: DeviceRow) => void; onStopSubscription: (device: DeviceRow) => void };
+
+/** The account's subscription to the app, with the buttons to give, extend or stop it. */
+function SubscriptionLine({ device, actions }: { device: DeviceRow; actions: RowActions }) {
+    const active = device.subscription?.active ?? false;
+    return (
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            <span className={active ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}>{subscriptionText(device.subscription)}</span>
+            <button type="button" onClick={() => actions.onSubscribe(device)} className="min-h-9 font-medium text-slate-900 underline-offset-4 hover:underline dark:text-white">
+                {__(active ? 'apk_gallery.subscription_extend' : 'apk_gallery.subscription_give')}
+            </button>
+            {active && <button type="button" onClick={() => actions.onStopSubscription(device)} className="min-h-9 text-red-600 underline-offset-4 hover:underline dark:text-red-400">{__('apk_gallery.subscription_stop')}</button>}
+        </div>
+    );
+}
+
+function DeviceCard({ device, actions }: { device: DeviceRow; actions: RowActions }) {
+    const onToggle = actions.onToggle;
     return (
         <li className="flex flex-col gap-3 p-4 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-center lg:gap-4">
             <div className="min-w-0">
@@ -73,6 +102,7 @@ function DeviceCard({ device, onToggle }: { device: DeviceRow; onToggle: (device
                     <span className="font-medium text-slate-500 dark:text-slate-400">{__('apk_gallery.users_no_account')}</span>
                 )}
                 {device.user && <p className="truncate text-sm text-slate-500 dark:text-slate-400"><bdi dir="ltr">{device.user.email}</bdi></p>}
+                {device.user && <SubscriptionLine device={device} actions={actions} />}
             </div>
             <div className="min-w-0 text-sm text-slate-600 dark:text-slate-300">
                 <p className="truncate">{device.phone || __('apk_gallery.users_unknown_phone')}</p>
@@ -113,7 +143,7 @@ function Pages({ links }: { links: NonNullable<Props['devices']>['links'] }) {
 }
 
 /** Who uses one phone app: each phone with its account and when it was last opened, and the switch to stop it on that phone. */
-export default function Users({ apk, linked, stats, devices, filters }: Props) {
+export default function Users({ apk, linked, stats, access, devices, filters }: Props) {
     const [pending, setPending] = useState<DeviceRow | null>(null);
     const [saving, setSaving] = useState(false);
     const toggle = (device: DeviceRow) => {
@@ -122,6 +152,18 @@ export default function Users({ apk, linked, stats, devices, filters }: Props) {
             preserveScroll: true,
             onFinish: () => { setSaving(false); setPending(null); },
         });
+    };
+    const [subscriber, setSubscriber] = useState<Subscriber | null>(null);
+    const [stopping, setStopping] = useState<DeviceRow | null>(null);
+    const stopSubscription = (device: DeviceRow) => {
+        if (!device.user) return;
+        setSaving(true);
+        router.delete(route('admin.apk-gallery.subscriptions.stop', [apk.id, device.user.id]), { preserveScroll: true, onFinish: () => { setSaving(false); setStopping(null); } });
+    };
+    const actions: RowActions = {
+        onToggle: (row) => (row.blocked ? toggle(row) : setPending(row)),
+        onSubscribe: (row) => row.user && setSubscriber({ id: row.user.id, name: row.user.name, until: row.subscription?.until ?? null, phones: row.subscription?.phones ?? 1 }),
+        onStopSubscription: setStopping,
     };
     const title = __('apk_gallery.users_title', { name: apk.name });
 
@@ -136,6 +178,7 @@ export default function Users({ apk, linked, stats, devices, filters }: Props) {
                     <p className="rounded-xl border border-slate-200 bg-white p-6 text-slate-600 dark:border-white/10 dark:bg-[#0f172a] dark:text-slate-300">{__('apk_gallery.users_not_linked')}</p>
                 ) : (
                     <>
+                        {access && <ApkAccessCard apkId={apk.id} access={access} />}
                         <p className="max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">{__('apk_gallery.users_intro')}</p>
                         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                             <Stat label="apk_gallery.users_stat_accounts" value={stats.accounts} />
@@ -159,7 +202,7 @@ export default function Users({ apk, linked, stats, devices, filters }: Props) {
                                 </div>
                             ) : (
                                 <ul className="divide-y divide-slate-100 dark:divide-white/5">
-                                    {devices.data.map((device) => <DeviceCard key={device.id} device={device} onToggle={(row) => row.blocked ? toggle(row) : setPending(row)} />)}
+                                    {devices.data.map((device) => <DeviceCard key={device.id} device={device} actions={actions} />)}
                                 </ul>
                             )}
                         </div>
@@ -177,6 +220,17 @@ export default function Users({ apk, linked, stats, devices, filters }: Props) {
                 onConfirm={() => pending && toggle(pending)}
                 onCancel={() => setPending(null)}
             />
+            <ConfirmModal
+                isOpen={stopping !== null}
+                title={__('apk_gallery.subscription_stop_title')}
+                description={__('apk_gallery.subscription_stop_text', { name: stopping?.user?.name ?? '', app: apk.name })}
+                confirmLabel={__('apk_gallery.subscription_stop')}
+                variant="danger"
+                loading={saving}
+                onConfirm={() => stopping && stopSubscription(stopping)}
+                onCancel={() => setStopping(null)}
+            />
+            <ApkSubscriptionDialog apkId={apk.id} subscriber={subscriber} onClose={() => setSubscriber(null)} />
         </AdminSidebarLayout>
     );
 }

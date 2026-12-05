@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveAndroidApkRequest;
 use App\Models\AndroidApk;
 use App\Models\SerialDevice;
+use App\Models\SerialSoftware;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -31,8 +32,10 @@ class AdminAndroidApkController extends Controller
         }
 
         $phones = $this->phonesByProgram();
+        $programs = SerialSoftware::whereIn('name', PhoneAppsCatalog::SERIAL_NAMES)->get()->keyBy('name');
         $apks = $query->paginate(20)->withQueryString()->through(fn (AndroidApk $apk) => $apk->toAdminArray() + [
             'phones_count' => $apk->programName() !== null ? ($phones[$apk->programName()] ?? 0) : null,
+            'access' => ($program = $programs->get((string) $apk->programName())) ? AdminApkAccessController::settingsOf($program) : null,
         ]);
 
         return Inertia::render('Admin/ApkGallery/Index', [

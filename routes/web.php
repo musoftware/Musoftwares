@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAndroidApkController;
+use App\Http\Controllers\Admin\AdminApkAccessController;
 use App\Http\Controllers\Admin\AdminApkUsersController;
 use App\Http\Controllers\Admin\AdminDailyGiftLineController;
 use App\Http\Controllers\Admin\AdminAssistantChatController;
@@ -848,6 +849,9 @@ Route::middleware(['auth', 'verified', 'onboarding', 'admin'])->prefix('admin')-
     Route::resource('apk-gallery', AdminAndroidApkController::class)->except(['show']);
     Route::get('apk-gallery/{apkGallery}/users', [AdminApkUsersController::class, 'index'])->name('apk-gallery.users');
     Route::patch('apk-gallery/{apkGallery}/users/{serialDevice}', [AdminApkUsersController::class, 'updateStatus'])->name('apk-gallery.users.status');
+    Route::put('apk-gallery/{apkGallery}/access', [AdminApkAccessController::class, 'update'])->name('apk-gallery.access');
+    Route::post('apk-gallery/{apkGallery}/subscriptions/{user}', [AdminApkAccessController::class, 'grant'])->name('apk-gallery.subscriptions.grant');
+    Route::delete('apk-gallery/{apkGallery}/subscriptions/{user}', [AdminApkAccessController::class, 'stop'])->name('apk-gallery.subscriptions.stop');
     Route::resource('daily-gift-lines', AdminDailyGiftLineController::class)->only(['index', 'store', 'update', 'destroy']);
 
     // ── Incoming Webhooks (Admin Settings) ────────────────────────

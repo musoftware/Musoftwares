@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AndroidApk;
 use App\Models\SerialDevice;
 use App\Models\SerialSoftware;
+use App\Models\SerialSoftwareLicense;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,6 +31,7 @@ class AdminApkUsersController extends Controller
             'apk' => ['id' => $apkGallery->id, 'name' => $apkGallery->name, 'icon_url' => $apkGallery->iconUrl()],
             'linked' => $software !== null,
             'stats' => $software ? $this->stats($software) : null,
+            'access' => $software ? AdminApkAccessController::settingsOf($software) : null,
             'devices' => $software ? $this->devices($software, $filters) : null,
             'filters' => $filters,
         ]);
@@ -60,23 +62,42 @@ class AdminApkUsersController extends Controller
     /** @param array{q: string, status: string} $filters */
     private function devices(SerialSoftware $software, array $filters)
     {
-        return SerialDevice::with('user:id,name,email')
+        $page = SerialDevice::with('user:id,name,email')
             ->where('serial_software_id', $software->id)
             ->when($filters['status'] !== '', fn (Builder $q) => $q->where('status', $filters['status']))
             ->when($filters['q'] !== '', fn (Builder $q) => $this->search($q, $filters['q']))
             ->orderByDesc('last_check_date')
             ->paginate(25)
-            ->withQueryString()
-            ->through(fn (SerialDevice $device) => [
-                'id' => $device->id,
-                'user' => $device->user ? ['id' => $device->user->id, 'name' => $device->user->name, 'email' => $device->user->email] : null,
-                'phone' => $device->machine_name,
-                'os' => $device->os_version,
-                'device_id' => $device->device_id,
-                'blocked' => $device->status === SerialDevice::STATUS_BLOCKED,
-                'first_seen' => $device->created_at?->toIso8601String(),
-                'last_seen' => $device->last_check_date?->toIso8601String(),
-            ]);
+            ->withQueryString();
+        $licenses = SerialSoftwareLicense::where('serial_software_id', $software->id)
+            ->whereIn('user_id', $page->getCollection()->pluck('user_id')->filter()->unique())
+            ->get()->keyBy('user_id');
+
+        return $page->through(fn (SerialDevice $device) => [
+            'id' => $device->id,
+            'user' => $device->user ? ['id' => $device->user->id, 'name' => $device->user->name, 'email' => $device->user->email] : null,
+            'phone' => $device->machine_name,
+            'os' => $device->os_version,
+            'device_id' => $device->device_id,
+            'blocked' => $device->status === SerialDevice::STATUS_BLOCKED,
+            'first_seen' => $device->created_at?->toIso8601String(),
+            'last_seen' => $device->last_check_date?->toIso8601String(),
+            'subscription' => $this->subscriptionOf($licenses->get($device->user_id)),
+        ]);
+    }
+
+    /** The account's subscription to this app, as the page shows it: null when it never had one. */
+    private function subscriptionOf(?SerialSoftwareLicense $license): ?array
+    {
+        if ($license === null) {
+            return null;
+        }
+
+        return [
+            'active' => $license->isActive(),
+            'until' => $license->expires_at?->toDateString(),
+            'phones' => max(1, (int) $license->max_devices),
+        ];
     }
 
     private function search(Builder $query, string $words): void

@@ -15,6 +15,9 @@ return [
     // The web version of the app (iPhone without the App Store), inside public/
     'web_app' => env('MOBILE_WEB_APP', 'webapp'),
 
+    // The owner's WhatsApp: a phone app that needs a subscription opens it to ask for one
+    'support_whatsapp' => env('MOBILE_SUPPORT_WHATSAPP', '201015218548'),
+
     // The scheme the website sends the sign-in code back to; the app registers the same one
     'callback' => 'musoftwares://auth',
 

@@ -22,7 +22,7 @@ function Dot({ show }: { show: boolean }) {
   return <span className="absolute -top-0.5 end-0 h-2 w-2 rounded-full bg-red-500" aria-hidden="true" />;
 }
 
-/** Where the admin is and what they are looking at: the section and entry of the open page, or the ones they picked to browse. */
+/** Where the admin is and what they are looking at: the section of the open page, or the one they picked to browse. */
 export function useAdminNav() {
   const { url, props } = usePage<any>();
   const path = url.split('?')[0];
@@ -30,65 +30,35 @@ export function useAdminNav() {
   const visible = useMemo(() => sectionsFor(role), [role]);
   const links = useMemo(() => menuLinks(visible), [visible]);
   const here = useMemo(() => locate(path, visible), [path, visible]);
-  const [picked, setPicked] = useState<{ section: string | null; item: string | null }>({ section: null, item: null });
-  useEffect(() => setPicked({ section: null, item: null }), [path]);
+  const [picked, setPicked] = useState<string | null>(null);
+  useEffect(() => setPicked(null), [path]);
 
-  const section = visible.find((s) => s.key === picked.section) ?? here.section ?? visible[0] ?? null;
-  const inSection = (item: MenuItem | null) => item && section?.items.includes(item) ? item : null;
-  const item = section?.items.find((i) => i.url === picked.item) ?? inSection(here.item) ?? section?.items.find((i) => i.subItems?.length) ?? null;
+  const section = visible.find((s) => s.key === picked) ?? here.section ?? visible[0] ?? null;
 
   return {
-    path, role, visible, links, section, item, counts: props.admin_counts as Counts,
+    path, role, visible, links, section, counts: props.admin_counts as Counts,
     savedFavorites: props.auth?.user?.workspace_settings?.admin_favorites,
-    pickSection: (key: string) => setPicked({ section: key, item: null }),
-    pickItem: (key: string) => setPicked((now) => ({ section: now.section ?? section?.key ?? null, item: key })),
+    pickSection: (key: string) => setPicked(key),
   };
 }
 
 export type AdminNavState = ReturnType<typeof useAdminNav>;
 
-/** The tabs across the top: one per part of the admin's work. Choosing one changes the rail and the list beside it. */
-export function SectionTabs({ nav, className = '' }: { nav: AdminNavState; className?: string }) {
-  return (
-    <nav aria-label={__('admin.nav_sections')} className={`flex min-w-0 gap-1 overflow-x-auto ${className}`}>
-      {nav.visible.map((section) => {
-        const active = section === nav.section;
-        return (
-          <button
-            key={section.key}
-            type="button"
-            onClick={() => nav.pickSection(section.key)}
-            aria-current={active ? 'true' : undefined}
-            className={`relative flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-sm font-medium transition-colors ${active ? 'border-slate-900 text-slate-900 dark:border-white dark:text-white' : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'}`}
-          >
-            <section.icon className="h-4 w-4" aria-hidden="true" />
-            <span className="relative">{__(section.label)}<Dot show={sectionCount(nav.counts, section) > 0} /></span>
-          </button>
-        );
-      })}
-    </nav>
-  );
-}
-
 const railClass = (active: boolean) =>
   `relative flex w-full flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-center text-[11px] font-medium leading-tight transition-colors ${active ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5'}`;
 
-/** The column of icons: the entries of the chosen tab. An entry with pages opens them in the list; a single page opens at once. */
+/** The column of icons: one per part of the admin's work. Choosing one shows its pages in the list beside it. */
 export function NavRail({ nav }: { nav: AdminNavState }) {
   return (
-    <nav aria-label={nav.section ? __(nav.section.label) : undefined} className="flex w-24 shrink-0 flex-col gap-1 overflow-y-auto border-e border-slate-200 p-2 dark:border-white/10">
-      {nav.section?.items.map((item) => {
-        const active = item.subItems?.length ? item === nav.item : isUnder(nav.path, item.url);
-        const body = (
-          <>
-            <span className="relative"><item.icon className="h-5 w-5" aria-hidden="true" /><Dot show={itemCount(nav.counts, item) > 0} /></span>
-            <span className="line-clamp-3 break-words">{__(item.title)}</span>
-          </>
+    <nav aria-label={__('admin.nav_sections')} className="flex w-24 shrink-0 flex-col gap-1 overflow-y-auto border-e border-slate-200 p-2 dark:border-white/10">
+      {nav.visible.map((section) => {
+        const active = section === nav.section;
+        return (
+          <button key={section.key} type="button" onClick={() => nav.pickSection(section.key)} aria-pressed={active} className={railClass(active)}>
+            <span className="relative"><section.icon className="h-5 w-5" aria-hidden="true" /><Dot show={sectionCount(nav.counts, section) > 0} /></span>
+            <span className="line-clamp-3 break-words">{__(section.label)}</span>
+          </button>
         );
-        if (item.subItems?.length) {
-          return <button key={item.url} type="button" onClick={() => nav.pickItem(item.url)} aria-pressed={active} className={railClass(active)}>{body}</button>;
-        }
-        return <Link key={item.url} href={item.url} aria-current={active ? 'page' : undefined} className={railClass(active)}>{body}</Link>;
       })}
     </nav>
   );
@@ -105,7 +75,7 @@ function PageLink({ link, active, count, trailing }: { link: Pick<MenuLink, 'tit
   );
 }
 
-/** Pages whose name holds the typed words, from every tab, so a page is found without knowing where it lives. */
+/** Pages whose name holds the typed words, from every section, so a page is found without knowing where it lives. */
 function FoundPages({ nav, query }: { nav: AdminNavState; query: string }) {
   const words = query.toLowerCase();
   const found = Object.values(nav.links).filter((link) => __(link.title).toLowerCase().includes(words));
@@ -113,27 +83,44 @@ function FoundPages({ nav, query }: { nav: AdminNavState; query: string }) {
   return <ul className="space-y-0.5">{found.map((link) => <PageLink key={link.url} link={link} active={isUnder(nav.path, link.url)} count={countOf(nav.counts, link.badgeCountKey)} />)}</ul>;
 }
 
-function EntryPages({ nav, item, star }: { nav: AdminNavState; item: MenuItem; star: (url: string) => React.ReactNode }) {
+/** One entry with pages: its name as a heading, then its pages. */
+function EntryGroup({ nav, item, star }: { nav: AdminNavState; item: MenuItem; star: (url: string) => React.ReactNode }) {
   return (
-    <ul className="space-y-0.5">
-      {(item.subItems ?? []).map((sub: SubItem) => <PageLink key={sub.url} link={sub} active={isSubActive(nav.path, sub)} count={countOf(nav.counts, sub.badgeCountKey)} trailing={star(sub.url)} />)}
-    </ul>
+    <div>
+      <h3 className="flex items-center gap-2 px-3 pb-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+        <item.icon className="h-4 w-4" aria-hidden="true" />
+        {__(item.title)}
+      </h3>
+      <ul className="space-y-0.5">
+        {(item.subItems ?? []).map((sub: SubItem) => <PageLink key={sub.url} link={sub} active={isSubActive(nav.path, sub)} count={countOf(nav.counts, sub.badgeCountKey)} trailing={star(sub.url)} />)}
+      </ul>
+    </div>
   );
 }
 
+/** Every page of the chosen section: the single pages first, then each entry's pages under its name. */
 function SectionPages({ nav, star }: { nav: AdminNavState; star: (url: string) => React.ReactNode }) {
-  const pages = nav.section?.items.filter((item) => !item.subItems?.length) ?? [];
-  return <ul className="space-y-0.5">{pages.map((item) => <PageLink key={item.url} link={item} active={isUnder(nav.path, item.url)} count={countOf(nav.counts, item.badgeCountKey)} trailing={star(item.url)} />)}</ul>;
+  const items = nav.section?.items ?? [];
+  const singles = items.filter((item) => !item.subItems?.length);
+  return (
+    <div className="space-y-4">
+      {singles.length > 0 && (
+        <ul className="space-y-0.5">
+          {singles.map((item) => <PageLink key={item.url} link={item} active={isUnder(nav.path, item.url)} count={countOf(nav.counts, item.badgeCountKey)} trailing={star(item.url)} />)}
+        </ul>
+      )}
+      {items.filter((item) => item.subItems?.length).map((item) => <EntryGroup key={item.url} nav={nav} item={item} star={star} />)}
+    </div>
+  );
 }
 
-/** The list beside the rail: a page finder, the admin's favorites on the home tab, and the pages of the chosen entry. */
+/** The list beside the rail: a page finder, the admin's favorites on the home section, and the pages of the chosen section. */
 export function NavPanel({ nav }: { nav: AdminNavState }) {
   const [query, setQuery] = useState('');
   const [favorites, setFavorites] = useState<string[]>(Array.isArray(nav.savedFavorites) ? nav.savedFavorites : DEFAULT_FAVORITES);
   const [editing, setEditing] = useState(false);
   const toggle = (url: string) => saveFavorites(favorites.includes(url) ? favorites.filter((other) => other !== url) : [...favorites, url], setFavorites);
   const star = (url: string) => editing && !nav.role ? <StarToggle url={url} favorites={favorites} onToggle={toggle} /> : null;
-  const entry = nav.item?.subItems?.length ? nav.item : null;
   const trimmed = query.trim();
 
   return (
@@ -152,8 +139,8 @@ export function NavPanel({ nav }: { nav: AdminNavState }) {
               <SidebarFavorites links={nav.links} favorites={favorites} editing={editing} onEditing={setEditing} onChange={(urls) => saveFavorites(urls, setFavorites)} isActive={(url) => isUnder(nav.path, url)} count={(key) => countOf(nav.counts, key)} />
             )}
             <div>
-              <h2 className="px-3 pb-2 text-base font-semibold text-slate-900 dark:text-white">{__(entry?.title ?? nav.section?.label ?? 'general.admin_panel')}</h2>
-              {entry ? <EntryPages nav={nav} item={entry} star={star} /> : <SectionPages nav={nav} star={star} />}
+              <h2 className="px-3 pb-2 text-base font-semibold text-slate-900 dark:text-white">{__(nav.section?.label ?? 'general.admin_panel')}</h2>
+              <SectionPages nav={nav} star={star} />
             </div>
           </>
         )}

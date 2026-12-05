@@ -6,6 +6,7 @@ import { Input } from '@/Components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
 import { Plus, Edit, Trash2, Smartphone, Search, Download, Star, Users } from 'lucide-react';
 import { __ } from '@/lib/i18n';
+import type { AccessSettings } from '@/Components/Admin/ApkAccessCard';
 
 interface ApkItem {
     id: number;
@@ -22,6 +23,8 @@ interface ApkItem {
     downloads_count: number;
     /** Phones that opened the app; null when the APK is not one of our licensed phone apps. */
     phones_count: number | null;
+    /** How people may use the app; null when it is not one of our licensed phone apps. */
+    access: AccessSettings | null;
     is_published: boolean;
     is_featured: boolean;
     sort_order: number;
@@ -158,6 +161,7 @@ export default function Index({ apks, filters }: { apks: PaginatedApks; filters:
                                                     {__('apk_gallery.users_phones', { count: apk.phones_count })}
                                                 </Link>
                                             )}
+                                            {apk.access && <p className="text-xs text-slate-500 dark:text-slate-400">{__(`apk_gallery.access_mode_${apk.access.mode}`)}</p>}
                                         </TableCell>
                                         <TableCell>
                                             <span
