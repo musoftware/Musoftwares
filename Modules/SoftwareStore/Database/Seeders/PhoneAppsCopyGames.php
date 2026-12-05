@@ -4,7 +4,7 @@ namespace Modules\SoftwareStore\Database\Seeders;
 
 /**
  * Page text of the phone games (Android_Projects/SYSTEMs). Fanar (فنار) is a side-view puzzle game with gravity and 40 levels.
- * Dawwar (دوّار) is a chain-reaction machine puzzle on a wooden pegboard with 60 levels, 3 hints per level and no paid hints.
+ * Dawwar (دوّار) is a chain-reaction machine puzzle on a wooden pegboard with 60 levels and the same hint credits as Fanar.
  * Owner's model (2026-12-05): the game is free (every level, from the APK gallery in the Musoftwares app), it opens straight
  * to the levels with no sign-in, and /services sells its source code. The APK asks for no internet permission and shows
  * no ads. A game has no records, backup, WhatsApp or PDF and no browser trial, so it replaces those shared blocks ('shared').
@@ -227,8 +227,8 @@ class PhoneAppsCopyGames
             'pillars_title' => 'لعبة هادية تتلعب في أي وقت',
             'pillars' => [
                 ['icon' => 'star', 'title' => 'نجوم على قلة القطع', 'body' => 'كل مرحلة ليها أقل عدد قطع مكتوب قدامك. لو حليتها بيه تاخد 3 نجوم، وبقطعة زيادة نجمتين. المراحل بتتفتح ورا بعض.'],
-                ['icon' => 'refresh', 'title' => 'رجوع خطوة وابدأ من الأول', 'body' => 'زرار "رجوع خطوة" بيرجّع آخر حاجة عملتها، و"ابدأ من الأول" بيفضّي اللوح وتقدر ترجّعه هو كمان. و3 تلميحات في كل مرحلة لو اتزنقت.'],
-                ['icon' => 'phone', 'title' => 'شغالة من غير نت', 'body' => 'مفيش حساب ولا تسجيل دخول ولا إعلانات ولا حاجة بتتشترى جوه اللعبة، والتقدم بيتحفظ على الموبايل.'],
+                ['icon' => 'refresh', 'title' => 'رجوع خطوة وابدأ من الأول', 'body' => 'زرار "رجوع خطوة" بيرجّع آخر حاجة عملتها، و"ابدأ من الأول" بيفضّي اللوح وتقدر ترجّعه هو كمان. ولو اتزنقت، "قولي الحل" بيوريك القطعة الجاية أو بيحط الحل كله خطوة خطوة.'],
+                ['icon' => 'phone', 'title' => 'شغالة من غير نت', 'body' => 'مفيش حساب ولا تسجيل دخول ولا إعلانات، والتقدم بيتحفظ على الموبايل. النت بيلزم بس لو حبيت تشتري حلول زيادة من رصيد محفظتك على الموقع.'],
             ],
             'metrics' => [
                 ['value' => '60', 'label' => 'مرحلة، كلها مجانية'],
@@ -246,7 +246,8 @@ class PhoneAppsCopyGames
                 'بطارية وسلك وزرار ولمبة وموتور كهربا',
                 'حنفية ومواسير وساقية وجردل',
                 'اسحب القطعة من الدرج للوح، أو المسها والمس الخانة، والخانة اللي تنفع بتنور أخضر',
-                '"رجوع خطوة" و"ابدأ من الأول"، و3 تلميحات في كل مرحلة',
+                '"رجوع خطوة" و"ابدأ من الأول"',
+                'زرار "قولي الحل" بيوريك الخطوة الجاية أو الحل كله خطوة خطوة، والحلول بتكسبها ببلاش وانت بتلعب',
                 'من نجمة لـ 3 نجوم في كل مرحلة حسب عدد القطع',
                 'اهتزاز خفيف وحركة هادية تقدر تقفلها من الإعدادات',
                 'اللوح بيكبر على قد الشاشة، في الموبايل الصغير والكبير والتابلت',
@@ -254,8 +255,8 @@ class PhoneAppsCopyGames
             ],
             'faq' => [
                 ['q' => 'المراحل صعبة؟', 'a' => 'بتبدأ سهلة جداً: أول مرحلة ترس واحد بين الموتور والفانوس. وآخر 10 مراحل مكن طويلة محتاجة من 5 لـ 8 قطع من أنواع كتير.'],
-                ['q' => 'محتاج حساب عشان ألعب؟', 'a' => 'لا، اللعبة بتفتح على المراحل على طول من غير تسجيل دخول، وبتشتغل كلها من غير نت، ومفيش حاجة بتتشترى جوه اللعبة.'],
-                ['q' => 'لو اتزنقت في مرحلة؟', 'a' => 'دوس على اللمبة اللي فوق، بتوريك قطعة تحطها أو قطعة غلط تشيلها. ليك 3 تلميحات في كل مرحلة.'],
+                ['q' => 'محتاج حساب عشان ألعب؟', 'a' => 'لا، اللعبة بتفتح على المراحل على طول من غير تسجيل دخول، وبتشتغل كلها من غير نت. النت وحساب الموقع بيلزموا بس لو اخترت تشتري حلول زيادة من رصيد محفظتك.'],
+                ['q' => 'لو اتزنقت في مرحلة؟', 'a' => 'دوس "قولي الحل": الخطوة الجاية بحل واحد، أو الحل كله بيتحط على اللوح قطعة قطعة بـ 3 حلول. بتبدأ بـ 5 حلول ببلاش، وبتاخد حل كل يوم وحل مع أول 3 نجوم في كل مرحلة، ولو خلصوا تقدر تشتري باقة من رصيدك على الموقع.'],
                 ['q' => 'أقدر أضيف مراحل في الكود؟', 'a' => 'أيوه. المراحل في ملف نصي بسيط، كل حرف فيه خانة على اللوح، ومعاها القطع اللي في الدرج وحل واحد. والحلّال بيقولك المرحلة بتتحل ولا لأ، وأقل عدد قطع ليها.'],
             ],
             'cta_title' => 'جاهز تركّب أول مكنة؟',
@@ -312,7 +313,7 @@ class PhoneAppsCopyGames
             'pillars_title' => 'A calm game to play any time',
             'pillars' => [
                 ['icon' => 'star', 'title' => 'Stars for few parts', 'body' => 'Each level shows its fewest parts. Solve it with that many for 3 stars, or one part more for 2 stars. Levels open one after another.'],
-                ['icon' => 'refresh', 'title' => 'Undo and start over', 'body' => 'The undo button takes back your last step, and "start over" clears the board, which you can also take back. And 3 hints on each level if you get stuck.'],
+                ['icon' => 'refresh', 'title' => 'Undo and start over', 'body' => 'The undo button takes back your last step, and "start over" clears the board, which you can also take back. If you get stuck, "Show me the answer" shows the next part or puts the whole answer down step by step.'],
                 ['icon' => 'phone', 'title' => 'Works with no internet', 'body' => 'No account, no sign-in, no ads and nothing to buy inside the game, and your progress is saved on the phone.'],
             ],
             'metrics' => [
@@ -331,7 +332,8 @@ class PhoneAppsCopyGames
                 'A battery, wires, a button, a bulb and an electric motor',
                 'A tap, pipes, a water wheel and a bucket',
                 'Drag a part from the tray to the board, or tap it and tap a cell; a green outline shows where it fits',
-                'Undo and start over, and 3 hints on each level',
+                'Undo and start over',
+                'The "Show me the answer" button shows the next step or the whole answer step by step, and you earn hints free as you play',
                 'One to 3 stars on each level by the number of parts',
                 'A light vibration and calm motion that you can turn off in settings',
                 'The board grows to fit the screen, on small and big phones and tablets',
@@ -339,8 +341,8 @@ class PhoneAppsCopyGames
             ],
             'faq' => [
                 ['q' => 'Are the levels hard?', 'a' => 'They start very easy: the first level is one gear between the motor and the lamp. The last 10 levels are long machines that need 5 to 8 parts of many kinds.'],
-                ['q' => 'Do I need an account to play?', 'a' => 'No, the game opens straight to the levels with no sign-in, works fully with no internet, and has nothing to buy inside it.'],
-                ['q' => 'What if I get stuck on a level?', 'a' => 'Tap the light bulb at the top. It shows you a part to put down or a wrong part to take away. You get 3 hints on each level.'],
+                ['q' => 'Do I need an account to play?', 'a' => 'No, the game opens straight to the levels with no sign-in, works fully with no internet. The internet and your website account are needed only if you choose to buy more hints from your wallet balance.'],
+                ['q' => 'What if I get stuck on a level?', 'a' => 'Tap "Show me the answer": the next step costs one hint, or the whole answer is put on the board part by part for 3 hints. You start with 5 free hints, get one each day and one for your first 3 stars on each level, and if you run out you can buy a pack from your balance on the website.'],
                 ['q' => 'Can I add levels in the code?', 'a' => 'Yes. The levels are in a simple text file where each letter is one cell of the board, with the parts in the tray and one answer. The solver tells you whether a level can be solved, and its fewest parts.'],
             ],
             'cta_title' => 'Ready to build the first machine?',
