@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\Mobile\AuthController;
 use App\Http\Controllers\Api\Mobile\BillingController;
 use App\Http\Controllers\Api\Mobile\CommunityController;
 use App\Http\Controllers\Api\Mobile\DailyGiftController;
+use App\Http\Controllers\Api\Mobile\GameCreditsController;
 use App\Http\Controllers\Api\Mobile\GiftCouponController;
 use App\Http\Controllers\Api\Mobile\PhoneAppLicenseController;
 use App\Http\Controllers\Api\Mobile\ReferralApiController;
@@ -38,6 +39,11 @@ Route::prefix('mobile')->name('mobile.')->middleware(['force.json', MobileApp::c
         });
         Route::post('devices', [AuthController::class, 'device'])->middleware('throttle:20,1')->name('devices');
         Route::post('phone-apps/license', [PhoneAppLicenseController::class, 'show'])->middleware('throttle:30,1')->name('phone-apps.license');
+        // hint credits a phone game buys with the wallet balance; the credits themselves stay on the phone
+        Route::prefix('games/{game}/credit-packs')->name('games.credit-packs.')->controller(GameCreditsController::class)->group(function () {
+            Route::get('/', 'index')->middleware('throttle:30,1')->name('index');
+            Route::post('{pack}/buy', 'buy')->middleware('throttle:10,1')->name('buy');
+        });
         Route::get('referral', ReferralApiController::class)->middleware(['verified', 'throttle:30,1'])->name('referral');
 
         Route::middleware(['verified', 'throttle:60,1'])->group(function () {
