@@ -16,5 +16,13 @@ return [
                 'big' => ['credits' => 60, 'price' => '25.00'],
             ],
         ],
+        'dawwar' => [
+            'name' => 'دوّار',
+            'currency' => 'EGP',
+            'packs' => [
+                'small' => ['credits' => 20, 'price' => '10.00'],
+                'big' => ['credits' => 60, 'price' => '25.00'],
+            ],
+        ],
     ],
 ];

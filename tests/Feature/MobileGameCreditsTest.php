@@ -150,4 +150,16 @@ class MobileGameCreditsTest extends TestCase
         $code = substr($location, strlen('musoftwares-fanar://auth?code='));
         $this->postJson('/api/mobile/token', ['code' => $code, 'verifier' => $verifier, 'device_name' => 'Fanar'])->assertOk()->assertJsonStructure(['token']);
     }
+
+    public function test_dawwar_sells_its_own_packs_and_gets_its_sign_in_code(): void
+    {
+        $user = $this->player(30);
+        $this->getJson('/api/mobile/games/dawwar/credit-packs', $this->bearer($user))->assertOk()->assertJsonPath('game', 'dawwar');
+        $this->postJson('/api/mobile/games/dawwar/credit-packs/small/buy', ['request_id' => self::REQUEST_ID], $this->bearer($user))->assertOk()->assertJsonPath('credits', 20);
+        $this->assertSame('dawwar', GameCreditPurchase::firstOrFail()->game);
+
+        $challenge = MobileSignIn::challengeOf(str_repeat('d', 64));
+        $location = (string) $this->actingAs($user)->post('/mobile/connect', ['challenge' => $challenge, 'app' => 'Dawwar'])->headers->get('Location');
+        $this->assertStringStartsWith('musoftwares-dawwar://auth?code=', $location);
+    }
 }
