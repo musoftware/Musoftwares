@@ -279,3 +279,7 @@ storage/app/firebase-credentials.json
 
 # the /ai share picture is drawn by the site each day (AiPageImage)
 /public/images/og/ai-*.png
+
+# The phone app APKs are uploaded to the server by hand, never through git (a push makes the server pull, and an old copy in git replaced the live file on 2026-12-05)
+/public/uploads/app/*.apk
+/public/uploads/apk-gallery/
