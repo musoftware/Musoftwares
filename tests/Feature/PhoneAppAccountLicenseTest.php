@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\SerialDevice;
 use App\Models\SerialSoftware;
 use App\Models\SerialSoftwareLicense;
 use App\Models\User;
@@ -41,6 +42,49 @@ class PhoneAppAccountLicenseTest extends TestCase
         foreach (['MOB-PHONE-0001', 'MOB-PHONE-0002', 'MOB-PHONE-0003'] as $phone) {
             $this->check($phone)->assertOk()->assertJson(['status' => 'active', 'reason' => null, 'purchase_url' => null, 'can_claim_trial' => false]);
         }
+    }
+
+    public function test_each_check_saves_which_account_uses_the_phone(): void
+    {
+        SerialSoftware::where('name', self::PROGRAM)->update(['requires_payment' => false]);
+        $first = User::factory()->create();
+        $second = User::factory()->create();
+
+        Sanctum::actingAs($first);
+        $this->check('MOB-PHONE-0001')->assertOk();
+        $this->assertSame($first->id, $this->phone('MOB-PHONE-0001')->user_id);
+
+        Sanctum::actingAs($second);
+        $this->check('MOB-PHONE-0001')->assertOk();
+        $this->assertSame($second->id, $this->phone('MOB-PHONE-0001')->user_id);
+    }
+
+    public function test_a_phone_the_admin_blocked_stays_off_on_a_free_app(): void
+    {
+        SerialSoftware::where('name', self::PROGRAM)->update(['requires_payment' => false]);
+        Sanctum::actingAs(User::factory()->create());
+        $this->check('MOB-PHONE-0001')->assertOk();
+        $this->phone('MOB-PHONE-0001')->update(['status' => SerialDevice::STATUS_BLOCKED]);
+
+        $this->check('MOB-PHONE-0001')->assertOk()->assertJson(['status' => 'inactive', 'reason' => 'blocked', 'purchase_url' => null, 'can_claim_trial' => false]);
+        $this->assertSame(SerialDevice::STATUS_BLOCKED, $this->phone('MOB-PHONE-0001')->status);
+        $this->check('MOB-PHONE-0002')->assertJson(['status' => 'active']);
+    }
+
+    public function test_a_blocked_phone_stays_off_even_with_a_paid_license(): void
+    {
+        $user = User::factory()->create();
+        $this->buy($user);
+        Sanctum::actingAs($user);
+        $this->check('MOB-PHONE-0001')->assertJson(['status' => 'active']);
+        $this->phone('MOB-PHONE-0001')->update(['status' => SerialDevice::STATUS_BLOCKED]);
+
+        $this->check('MOB-PHONE-0001')->assertJson(['status' => 'inactive', 'reason' => 'blocked']);
+    }
+
+    private function phone(string $device): SerialDevice
+    {
+        return SerialDevice::where('device_id', $device)->where('serial_software_id', SerialSoftware::where('name', self::PROGRAM)->value('id'))->firstOrFail();
     }
 
     private function check(string $device, array $extra = []): TestResponse

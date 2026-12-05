@@ -26,11 +26,14 @@ final class PhoneAppLicense
     public function check(User $user, string $program, string $deviceId, array $facts = [], bool $takeOver = false): array
     {
         $software = $this->software($program);
+        $device = $this->device($user, $software, $deviceId, $facts);
+        if ($device->status === SerialDevice::STATUS_BLOCKED) {
+            return $this->blocked($user, $software, $device);
+        }
         if (! $software->requires_payment) {
-            return $this->free($user, $software, $this->device($software, $deviceId, $facts));
+            return $this->free($user, $software, $device);
         }
         $license = SerialSoftwareLicense::where('user_id', $user->id)->where('serial_software_id', $software->id)->active()->first();
-        $device = $this->device($software, $deviceId, $facts);
 
         return DB::transaction(function () use ($user, $software, $license, $device, $takeOver) {
             $reason = $license ? $this->claimSeat($user, $software, $license, $device, $takeOver) : null;
@@ -39,6 +42,14 @@ final class PhoneAppLicense
 
             return $this->answer($user, $software, $device, $active, $active && $license ? $license->expires_at : $this->trialEnd($device), $reason);
         });
+    }
+
+    /** The admin stopped the app on this phone: it stays off until the admin turns it back on. */
+    private function blocked(User $user, SerialSoftware $software, SerialDevice $device): array
+    {
+        $device->update(['last_check_date' => now()]);
+
+        return $this->answer($user, $software, $device, false, null, 'blocked');
     }
 
     private function free(User $user, SerialSoftware $software, SerialDevice $device): array
@@ -56,10 +67,12 @@ final class PhoneAppLicense
         return SerialSoftware::where('name', $program)->firstOrFail();
     }
 
-    private function device(SerialSoftware $software, string $deviceId, array $facts): SerialDevice
+    /** The phone's record for this app, with the account that uses it now. */
+    private function device(User $user, SerialSoftware $software, string $deviceId, array $facts): SerialDevice
     {
         $device = SerialDevice::withTrashed()->firstOrNew(['serial_software_id' => $software->id, 'device_id' => $deviceId]);
         $device->fill(array_filter(['machine_name' => $facts['machine_name'] ?? null, 'os_version' => $facts['os_version'] ?? null]));
+        $device->user_id = $user->id;
         $device->status ??= SerialDevice::STATUS_INACTIVE;
         $device->save();
         if ($device->trashed()) {
@@ -111,6 +124,7 @@ final class PhoneAppLicense
     private function answer(User $user, SerialSoftware $software, SerialDevice $device, bool $active, ?CarbonInterface $until, ?string $reason): array
     {
         $product = SoftwareProduct::where('serial_software_id', $software->id)->where('is_active', true)->first();
+        $offer = ! $active && $reason !== 'blocked';
 
         return [
             'status' => $active ? 'active' : 'inactive',
@@ -122,9 +136,9 @@ final class PhoneAppLicense
             'price' => $software->price !== null ? (float) $software->price : null,
             'currency' => $software->currency ?? 'EGP',
             'whatsapp_number' => $software->whatsapp_number,
-            'purchase_url' => $active ? null : $product?->purchaseUrl($device->device_id),
+            'purchase_url' => $offer ? $product?->purchaseUrl($device->device_id) : null,
             'trial_days' => (int) ($software->trial_days ?? 0),
-            'can_claim_trial' => ! $active && (bool) $software->trial_enabled && $device->trial_claimed_at === null,
+            'can_claim_trial' => $offer && (bool) $software->trial_enabled && $device->trial_claimed_at === null,
         ];
     }
 }

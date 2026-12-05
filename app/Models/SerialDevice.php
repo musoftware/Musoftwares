@@ -25,6 +25,7 @@ class SerialDevice extends Model
         'machine_name',
         'user_domain',
         'serial_software_id',
+        'user_id',
         'package_id',
         'status',
         'os_version',
@@ -56,6 +57,16 @@ class SerialDevice extends Model
             self::STATUS_INACTIVE,
             self::STATUS_BLOCKED,
         ];
+    }
+
+    /**
+     * The website account that last used this phone (the offline phone apps sign in).
+     *
+     * @return BelongsTo<User, self>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     /**

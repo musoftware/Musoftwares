@@ -4,7 +4,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
-import { Plus, Edit, Trash2, Smartphone, Search, Download, Star } from 'lucide-react';
+import { Plus, Edit, Trash2, Smartphone, Search, Download, Star, Users } from 'lucide-react';
 import { __ } from '@/lib/i18n';
 
 interface ApkItem {
@@ -20,6 +20,8 @@ interface ApkItem {
     apk_filename: string;
     apk_size: number;
     downloads_count: number;
+    /** Phones that opened the app; null when the APK is not one of our licensed phone apps. */
+    phones_count: number | null;
     is_published: boolean;
     is_featured: boolean;
     sort_order: number;
@@ -91,6 +93,7 @@ export default function Index({ apks, filters }: { apks: PaginatedApks; filters:
                                 <TableHead>{__('apk_gallery.category')}</TableHead>
                                 <TableHead>{__('apk_gallery.size')}</TableHead>
                                 <TableHead>{__('apk_gallery.downloads')}</TableHead>
+                                <TableHead>{__('apk_gallery.users_column')}</TableHead>
                                 <TableHead>{__('apk_gallery.status')}</TableHead>
                                 <TableHead className="text-end">{__('general.actions')}</TableHead>
                             </TableRow>
@@ -98,7 +101,7 @@ export default function Index({ apks, filters }: { apks: PaginatedApks; filters:
                         <TableBody>
                             {apks.data.length === 0 ? (
                                 <TableRow>
-                                    <TableCell colSpan={7} className="text-center py-12 text-slate-500">
+                                    <TableCell colSpan={8} className="text-center py-12 text-slate-500">
                                         <Smartphone className="w-8 h-8 mx-auto mb-2 text-slate-300" />
                                         <p>{__('apk_gallery.empty')}</p>
                                     </TableCell>
@@ -148,6 +151,14 @@ export default function Index({ apks, filters }: { apks: PaginatedApks; filters:
                                                 {apk.downloads_count}
                                             </span>
                                         </TableCell>
+                                        <TableCell className="whitespace-nowrap">
+                                            {apk.phones_count === null ? <span className="text-slate-400">—</span> : (
+                                                <Link href={route('admin.apk-gallery.users', apk.id)} className="inline-flex min-h-9 items-center gap-1 font-medium text-slate-900 underline-offset-4 hover:underline dark:text-white">
+                                                    <Users className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                                                    {__('apk_gallery.users_phones', { count: apk.phones_count })}
+                                                </Link>
+                                            )}
+                                        </TableCell>
                                         <TableCell>
                                             <span
                                                 className={`text-xs font-medium ${
@@ -159,6 +170,11 @@ export default function Index({ apks, filters }: { apks: PaginatedApks; filters:
                                         </TableCell>
                                         <TableCell className="text-end whitespace-nowrap">
                                             <div className="inline-flex items-center gap-1">
+                                                {apk.phones_count !== null && (
+                                                    <Link href={route('admin.apk-gallery.users', apk.id)} aria-label={__('apk_gallery.users_title', { name: apk.name })}>
+                                                        <Button variant="ghost" size="sm"><Users className="w-4 h-4" /></Button>
+                                                    </Link>
+                                                )}
                                                 <Link href={route('admin.apk-gallery.edit', apk.id)}>
                                                     <Button variant="ghost" size="sm">
                                                         <Edit className="w-4 h-4" />

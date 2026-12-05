@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveAndroidApkRequest;
 use App\Models\AndroidApk;
+use App\Models\SerialDevice;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\SoftwareStore\Database\Seeders\PhoneAppsCatalog;
 
 class AdminAndroidApkController extends Controller
 {
@@ -28,7 +30,10 @@ class AdminAndroidApkController extends Controller
             });
         }
 
-        $apks = $query->paginate(20)->withQueryString()->through(fn (AndroidApk $apk) => $apk->toAdminArray());
+        $phones = $this->phonesByProgram();
+        $apks = $query->paginate(20)->withQueryString()->through(fn (AndroidApk $apk) => $apk->toAdminArray() + [
+            'phones_count' => $apk->programName() !== null ? ($phones[$apk->programName()] ?? 0) : null,
+        ]);
 
         return Inertia::render('Admin/ApkGallery/Index', [
             'apks' => $apks,
@@ -100,6 +105,19 @@ class AdminAndroidApkController extends Controller
 
         return redirect()->route('admin.apk-gallery.index')
             ->with('success', __('apk_gallery.deleted'));
+    }
+
+    /** @return array<string, int> phones that ever opened each of our phone apps, by program name */
+    private function phonesByProgram(): array
+    {
+        return SerialDevice::query()
+            ->join('serial_softwares', 'serial_softwares.id', '=', 'serial_devices.serial_software_id')
+            ->whereIn('serial_softwares.name', PhoneAppsCatalog::SERIAL_NAMES)
+            ->groupBy('serial_softwares.name')
+            ->selectRaw('serial_softwares.name as program, count(*) as phones')
+            ->pluck('phones', 'program')
+            ->map(fn ($count) => (int) $count)
+            ->all();
     }
 
     /** @return array<string, mixed> */

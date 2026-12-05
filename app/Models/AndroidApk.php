@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
+use Modules\SoftwareStore\Database\Seeders\PhoneAppsCatalog;
 
 /**
  * @property int $id
@@ -121,6 +122,23 @@ class AndroidApk extends Model
     }
 
     /** @return array<string, mixed> */
+    /**
+     * The license program name of one of our offline phone apps, found by its package name
+     * (com.musoftwares.<program name in small letters>); null for any other APK.
+     */
+    public function programName(): ?string
+    {
+        return collect(PhoneAppsCatalog::SERIAL_NAMES)
+            ->first(fn (string $name) => $this->package_name === 'com.musoftwares.'.strtolower($name));
+    }
+
+    public function serialSoftware(): ?SerialSoftware
+    {
+        $program = $this->programName();
+
+        return $program ? SerialSoftware::where('name', $program)->first() : null;
+    }
+
     public function toAdminArray(): array
     {
         return $this->toMobileArray() + [
