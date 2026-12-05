@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\Mobile\BillingController;
 use App\Http\Controllers\Api\Mobile\CommunityController;
 use App\Http\Controllers\Api\Mobile\DailyGiftController;
 use App\Http\Controllers\Api\Mobile\GameCreditsController;
+use App\Http\Controllers\Api\Mobile\GameScoresController;
 use App\Http\Controllers\Api\Mobile\GiftCouponController;
 use App\Http\Controllers\Api\Mobile\PhoneAppLicenseController;
 use App\Http\Controllers\Api\Mobile\ReferralApiController;
@@ -28,6 +29,8 @@ Route::prefix('mobile')->name('mobile.')->middleware(['force.json', MobileApp::c
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:20,1')->name('login');
     Route::post('token', [AuthController::class, 'exchange'])->middleware('throttle:20,1')->name('token');
     Route::get('app-update', [AppUpdateController::class, 'show'])->middleware('throttle:60,1')->name('app-update.show');
+    // a score game's weekly table is public; a signed-in player also gets their own line
+    Route::get('games/{game}/leaderboard', [GameScoresController::class, 'index'])->middleware('throttle:60,1')->name('games.leaderboard');
     Route::get('app-update/download', [AppUpdateController::class, 'download'])->withoutMiddleware('force.json')->middleware('throttle:20,1')->name('app-update.download');
 
     Route::middleware('auth:sanctum')->group(function () {
@@ -44,6 +47,8 @@ Route::prefix('mobile')->name('mobile.')->middleware(['force.json', MobileApp::c
             Route::get('/', 'index')->middleware('throttle:30,1')->name('index');
             Route::post('{pack}/buy', 'buy')->middleware('throttle:10,1')->name('buy');
         });
+        Route::post('games/name-shown', [GameScoresController::class, 'nameShown'])->middleware('throttle:20,1')->name('games.name-shown');
+        Route::post('games/{game}/scores', [GameScoresController::class, 'store'])->middleware('throttle:20,1')->name('games.scores.store');
         Route::get('referral', ReferralApiController::class)->middleware(['verified', 'throttle:30,1'])->name('referral');
 
         Route::middleware(['verified', 'throttle:60,1'])->group(function () {

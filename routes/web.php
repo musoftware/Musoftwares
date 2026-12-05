@@ -103,6 +103,7 @@ use App\Http\Controllers\DeviceTokenController;
 use App\Http\Controllers\FinancialController;
 use App\Http\Controllers\FreeApkController;
 use App\Http\Controllers\Frontend\ClientContractController;
+use App\Http\Controllers\GameLeaderboardController;
 use App\Http\Controllers\GuestInvoiceController;
 use App\Http\Controllers\GuestPaymentLinkController;
 use App\Http\Controllers\GuestQuotationController;
@@ -326,6 +327,10 @@ Route::get('/badge/{token}/image.png', [BadgeCardController::class, 'image'])
 // One community post someone shared from the app: the post only, under a code made from its id (see CommunityShareLink)
 Route::get('/community/p/{post}/{token}', [CommunityShareController::class, 'show'])
     ->whereNumber('post')->where('token', '[a-f0-9]{16}')->middleware('throttle:60,1')->name('community.share');
+
+// The weekly table of a phone score game (rassa, alli), with names shown the way each player chose
+Route::get('/games/{game}/leaderboard', [GameLeaderboardController::class, 'show'])
+    ->where('game', '[a-z]{2,20}')->middleware('throttle:60,1')->name('games.leaderboard');
 
 // ── Client Projects Portal ────────────────────────────────────────
 // Platform users (clients) view the admin-managed projects assigned to them, including a

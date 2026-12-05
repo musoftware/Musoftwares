@@ -24,5 +24,21 @@ return [
                 'big' => ['credits' => 60, 'price' => '25.00'],
             ],
         ],
+        'rassa' => [
+            'name' => 'رُصّة',
+            'currency' => 'EGP',
+            'packs' => [
+                'small' => ['credits' => 20, 'price' => '10.00'],
+                'big' => ['credits' => 60, 'price' => '25.00'],
+            ],
+        ],
+        'alli' => [
+            'name' => 'علّي',
+            'currency' => 'EGP',
+            'packs' => [
+                'small' => ['credits' => 20, 'price' => '10.00'],
+                'big' => ['credits' => 60, 'price' => '25.00'],
+            ],
+        ],
     ],
 ];
