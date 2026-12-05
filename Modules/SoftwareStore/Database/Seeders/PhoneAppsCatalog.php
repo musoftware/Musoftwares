@@ -39,6 +39,7 @@ class PhoneAppsCatalog
         'home-budget-app' => 'Masrofy',
         'localdrop-app' => 'LocalDrop',
         'iptv-player-app' => 'Forga',
+        'fanar-app' => 'Fanar',
     ];
 
     /**
@@ -109,6 +110,7 @@ class PhoneAppsCatalog
         'home-budget-app' => 2500,
         'localdrop-app' => 3000,
         'iptv-player-app' => 6000,
+        'fanar-app' => 4000,
     ];
 
     /** The code is bought once, so the price label must not fall back to "per year". */
@@ -289,6 +291,7 @@ class PhoneAppsCatalog
             'home-budget-app' => PhoneAppsCopyHome::homeBudget(),
             'localdrop-app' => PhoneAppsCopyTools::localDrop(),
             'iptv-player-app' => PhoneAppsCopyIptv::forga(),
+            'fanar-app' => PhoneAppsCopyGames::fanar(),
         ];
     }
 }
