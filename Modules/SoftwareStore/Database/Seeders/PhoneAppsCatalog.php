@@ -37,6 +37,7 @@ class PhoneAppsCatalog
         'kids-nursery-app' => 'Hadanty',
         'building-expenses-app' => 'Emaratna',
         'home-budget-app' => 'Masrofy',
+        'localdrop-app' => 'LocalDrop',
     ];
 
     /**
@@ -93,6 +94,7 @@ class PhoneAppsCatalog
         'kids-nursery-app' => 3500,
         'building-expenses-app' => 3000,
         'home-budget-app' => 2500,
+        'localdrop-app' => 3000,
     ];
 
     /** The code is bought once, so the price label must not fall back to "per year". */
@@ -138,7 +140,8 @@ class PhoneAppsCatalog
     private static function page(array $app, string $lang): array
     {
         $copy = $app[$lang];
-        $shared = self::shared($lang);
+        // an app that is not like the others (not Flutter, or not fully offline) replaces the shared blocks that would be untrue for it
+        $shared = array_replace(self::shared($lang), $copy['shared'] ?? []);
 
         return [
             'kicker' => $copy['kicker'],
@@ -270,6 +273,7 @@ class PhoneAppsCatalog
             'kids-nursery-app' => PhoneAppsCopyWork::kidsNursery(),
             'building-expenses-app' => PhoneAppsCopyHome::buildingFund(),
             'home-budget-app' => PhoneAppsCopyHome::homeBudget(),
+            'localdrop-app' => PhoneAppsCopyTools::localDrop(),
         ];
     }
 }
