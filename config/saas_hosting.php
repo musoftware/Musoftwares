@@ -19,6 +19,8 @@ return [
 
     // Days after an unpaid monthly bill before the copy shows the pay screen (the first month is paid before setup).
     'grace_days' => 3,
+    // a free week on any plan, once per account and system; the first bill comes when it ends (owner, 2026-12-05)
+    'trial_days' => 7,
 
     /*
      * The plans (owner's choice, 2026-12-05): price = base x price_factor. The copy refuses a new user or an upload

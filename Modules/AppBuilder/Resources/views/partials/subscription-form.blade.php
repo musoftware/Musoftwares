@@ -26,7 +26,13 @@
             <p id="subdomain_hint" class="text-sm text-black/60">{{ __('builder.subscription.address_hint') }}</p>
             @error('subdomain')<p id="subdomain_error" class="text-sm text-red-700">{{ $message }}</p>@enderror
         </div>
-        <button type="submit" class="h-12 px-8 inline-flex w-full items-center justify-center rounded-xl bg-[var(--sw-accent)] text-white font-semibold">
+        @if ($canTry)
+            <button type="submit" name="trial" value="1" class="h-12 px-8 inline-flex w-full items-center justify-center rounded-xl bg-[var(--sw-accent)] text-white font-semibold">
+                {{ __('builder.subscription.try', ['days' => $trialDays]) }}
+            </button>
+            <p class="text-sm text-black/60 text-center">{{ __('builder.subscription.try_note', ['days' => $trialDays]) }}</p>
+        @endif
+        <button type="submit" class="h-12 px-8 inline-flex w-full items-center justify-center rounded-xl font-semibold {{ $canTry ? 'border border-black/20 bg-white' : 'bg-[var(--sw-accent)] text-white' }}">
             {{ __('builder.subscription.start') }}
         </button>
     </form>

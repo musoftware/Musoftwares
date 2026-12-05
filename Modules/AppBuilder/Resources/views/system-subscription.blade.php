@@ -45,7 +45,11 @@
                    class="h-12 px-8 inline-flex w-full items-center justify-center rounded-xl bg-[var(--sw-accent)] text-white font-semibold">
                     {{ __('builder.subscription.open') }}
                 </a>
-                <p class="text-sm text-black/60">{{ __('builder.subscription.billing_note', ['price' => $price, 'days' => config('saas_hosting.grace_days')]) }}</p>
+                @if ($subscription->onTrial())
+                    <p class="text-sm text-black/60">{{ __('builder.subscription.trial_until', ['date' => $subscription->trial_ends_at->translatedFormat('j F Y'), 'price' => $price]) }}</p>
+                @else
+                    <p class="text-sm text-black/60">{{ __('builder.subscription.billing_note', ['price' => $price, 'days' => config('saas_hosting.grace_days')]) }}</p>
+                @endif
             </section>
         @elseif ($preparing)
             <section class="rounded-2xl border border-black/10 bg-white p-6 space-y-3 shadow-sm" aria-live="polite"

@@ -53,6 +53,7 @@ class EventServiceProvider extends ServiceProvider
             ActivityEventListener::class,
             NotificationEventListener::class,
             \App\Listeners\LoyaltyInvoicePaidListener::class,
+            \App\Listeners\ExtendPhoneAppOnInvoicePaid::class,
         ],
         LoyaltyPointsAwarded::class => [],
         LoyaltyTierUpgraded::class  => [

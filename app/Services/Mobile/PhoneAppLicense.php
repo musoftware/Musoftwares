@@ -74,7 +74,7 @@ final class PhoneAppLicense
     /** Only our offline phone apps; any other program name is refused. */
     private function software(string $program): SerialSoftware
     {
-        abort_unless(in_array($program, PhoneAppsCatalog::SERIAL_NAMES, true), 404);
+        abort_unless(in_array($program, PhoneAppsCatalog::licensePrograms(), true), 404);
 
         return SerialSoftware::where('name', $program)->firstOrFail();
     }
@@ -142,6 +142,17 @@ final class PhoneAppLicense
         return 'https://wa.me/'.$number.'?text='.rawurlencode($text);
     }
 
+    /** The sales page when there is one, else online payment when the record has a price and a period, else WhatsApp. */
+    private function purchaseUrl(User $user, SerialSoftware $software, SerialDevice $device, ?SoftwareProduct $product): string
+    {
+        if ($product) {
+            return $product->purchaseUrl($device->device_id);
+        }
+        $online = app(PhoneAppSubscriptions::class);
+
+        return $online->sellsOnline($software) ? $online->payLink($user, $software) : $this->askOnWhatsapp($user, $software, $device);
+    }
+
     private function answer(User $user, SerialSoftware $software, SerialDevice $device, bool $active, ?CarbonInterface $until, ?string $reason): array
     {
         $product = SoftwareProduct::where('serial_software_id', $software->id)->where('is_active', true)->first();
@@ -157,7 +168,7 @@ final class PhoneAppLicense
             'price' => $software->price !== null ? (float) $software->price : null,
             'currency' => $software->currency ?? 'EGP',
             'whatsapp_number' => $software->whatsapp_number,
-            'purchase_url' => $offer ? ($product?->purchaseUrl($device->device_id) ?? $this->askOnWhatsapp($user, $software, $device)) : null,
+            'purchase_url' => $offer ? $this->purchaseUrl($user, $software, $device, $product) : null,
             'trial_days' => (int) ($software->trial_days ?? 0),
             'can_claim_trial' => $offer && (bool) $software->trial_enabled && $device->trial_claimed_at === null,
         ];

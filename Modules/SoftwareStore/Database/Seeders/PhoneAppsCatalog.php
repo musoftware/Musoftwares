@@ -39,6 +39,20 @@ class PhoneAppsCatalog
         'home-budget-app' => 'Masrofy',
     ];
 
+    /**
+     * Paid parts of a free app, each a license record of its own that the app checks before the paid action
+     * (owner, 2026-12-05: in the IPTV app watching is free, downloading and recording cost 25 EGP a month).
+     */
+    public const PAID_PARTS = [
+        'ForgaDownloads' => ['price' => 25, 'currency' => 'EGP', 'billing_cycle' => 'monthly'],
+    ];
+
+    /** Every program name the phone license check accepts. */
+    public static function licensePrograms(): array
+    {
+        return [...array_values(self::SERIAL_NAMES), ...array_keys(self::PAID_PARTS)];
+    }
+
     /** Where the website hands a sign-in code back to an app; each app registers this scheme on Android. */
     public static function callbackUrl(string $program): string
     {

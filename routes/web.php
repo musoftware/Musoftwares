@@ -179,6 +179,7 @@ Route::get('/install-app', function () {
 // The phone app: where to download it, and signing it in with a website session (Google included)
 Route::get('/download-app', [MobileAppController::class, 'download'])->name('download-app');
 Route::get('/apk/{androidApk:slug}', FreeApkController::class)->middleware('throttle:20,1')->name('free-apk.download');
+Route::get('/phone-apps/pay/{software}/{user}', \App\Http\Controllers\PhoneAppPayController::class)->middleware(['signed', 'throttle:20,1'])->name('phone-apps.pay');
 Route::middleware(['auth', 'throttle:20,1'])->prefix('mobile')->name('mobile-app.')->group(function () {
     Route::get('/connect', [MobileAppController::class, 'connect'])->name('connect');
     Route::post('/connect', [MobileAppController::class, 'approve'])->name('approve');

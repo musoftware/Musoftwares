@@ -112,4 +112,8 @@ return [
     'subscription_save' => 'Save subscription',
     'subscription_given' => 'Saved the subscription of :name.',
     'subscription_stopped' => 'Stopped the subscription of :name.',
+    'pay_invoice_monthly' => ':app subscription for one month',
+    'pay_invoice_annual' => ':app subscription for one year',
+    'pay_invoice_lifetime' => ':app subscription for life',
+    'pay_unavailable' => 'Payment is not available right now. Try again soon or message us on WhatsApp.',
 ];

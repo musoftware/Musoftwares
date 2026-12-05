@@ -108,6 +108,7 @@ class SubscriptionHosting
         }
 
         return $subscription->status !== SystemSubscription::WAITING_PAYMENT
+            || $subscription->onTrial()
             || ($system->bills()->exists() && SystemStatus::of($system, now())->state !== SystemStatus::LOCKED);
     }
 

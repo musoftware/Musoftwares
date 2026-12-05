@@ -112,4 +112,8 @@ return [
     'subscription_save' => 'احفظ الاشتراك',
     'subscription_given' => 'اشتراك :name اتحفظ.',
     'subscription_stopped' => 'اشتراك :name وقف.',
+    'pay_invoice_monthly' => 'اشتراك :app لمدة شهر',
+    'pay_invoice_annual' => 'اشتراك :app لمدة سنة',
+    'pay_invoice_lifetime' => 'اشتراك :app مدى الحياة',
+    'pay_unavailable' => 'الدفع مش متاح دلوقتي. جرّب كمان شوية أو كلمنا واتساب.',
 ];

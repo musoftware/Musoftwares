@@ -94,6 +94,18 @@ class PhoneAppAccountLicenseTest extends TestCase
 
         $this->travelTo($until->copy()->addMinute());
         $answer = $this->check('MOB-PHONE-0001')->assertJson(['status' => 'inactive'])->json();
+        // with a price and a period, the app pays online (PhoneAppPaidPartTest covers the payment)
+        $this->assertStringContainsString('/phone-apps/pay/', $answer['purchase_url']);
+    }
+
+    public function test_a_paid_app_with_no_price_asks_on_whatsapp(): void
+    {
+        SerialSoftware::where('name', self::PROGRAM)->update(['price' => null, 'trial_enabled' => false]);
+        SoftwareProduct::where('slug', 'debt-book-app')->update(['serial_software_id' => null]);
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $answer = $this->check('MOB-PHONE-0001')->assertJson(['status' => 'inactive'])->json();
         $this->assertStringStartsWith('https://wa.me/', $answer['purchase_url']);
         $this->assertStringContainsString(rawurlencode($user->email), $answer['purchase_url']);
     }

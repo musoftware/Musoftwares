@@ -54,6 +54,25 @@ class SoftwareProductSeeder extends Seeder
             }
             $product->save();
         }
+        $this->ensurePaidParts();
+    }
+
+    /** The paid parts of free apps (PhoneAppsCatalog::PAID_PARTS), paid online by the month. A record the admin changed is left as it is. */
+    private function ensurePaidParts(): void
+    {
+        foreach (PhoneAppsCatalog::PAID_PARTS as $name => $part) {
+            SerialSoftware::withTrashed()->firstOrCreate(['name' => $name], [
+                'is_active' => true,
+                'default_status' => SerialSoftware::DEFAULT_STATUS_INACTIVE,
+                'pricing_type' => SerialSoftware::PRICING_SINGLE,
+                'requires_payment' => true,
+                'price' => $part['price'],
+                'currency' => $part['currency'],
+                'billing_cycle' => $part['billing_cycle'],
+                'show_price' => true,
+                'trial_enabled' => false,
+            ]);
+        }
     }
 
     /**

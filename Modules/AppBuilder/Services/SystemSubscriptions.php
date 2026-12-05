@@ -128,9 +128,11 @@ class SystemSubscriptions
      * nothing: when the first bill cannot be made (no exchange rate today for the customer's wallet currency),
      * nothing is kept and MissingExchangeRateException reaches the caller.
      */
-    public function start(User $user, SoftwareProduct $product, string $plan, string $businessName, string $subdomain, string $locale): SystemSubscription
+    public function start(User $user, SoftwareProduct $product, string $plan, string $businessName, string $subdomain, string $locale, bool $trial = false): SystemSubscription
     {
-        return DB::transaction(function () use ($user, $product, $plan, $businessName, $subdomain, $locale) {
+        $trialEnd = $trial ? now()->addDays($this->trialDays()) : null;
+
+        return DB::transaction(function () use ($user, $product, $plan, $businessName, $subdomain, $locale, $trialEnd) {
             $system = ClientSystem::create([
                 'user_id' => $user->id,
                 'name' => $product->localized('name', 'en').' - '.$businessName,
@@ -139,7 +141,7 @@ class SystemSubscriptions
                 'monthly_price' => $this->monthlyPrice($product, $plan),
                 'sales_percent' => 0,
                 'grace_days' => (int) config('saas_hosting.grace_days', 3),
-                'next_bill_at' => now(),
+                'next_bill_at' => $trialEnd ?? now(),
             ]);
 
             $subscription = SystemSubscription::create([
@@ -152,11 +154,24 @@ class SystemSubscriptions
                 'plan' => $plan,
                 'status' => SystemSubscription::WAITING_PAYMENT,
                 'locale' => $locale,
+                'trial_ends_at' => $trialEnd,
             ]);
             $this->billing->billDue($system, now());
 
             return $subscription;
         });
+    }
+
+    public function trialDays(): int
+    {
+        return max(0, (int) config('saas_hosting.trial_days', 0));
+    }
+
+    /** One free week per account and system: a second one would let anyone keep a copy for free by starting again. */
+    public function canTry(User $user, SoftwareProduct $product): bool
+    {
+        return $this->trialDays() > 0 && ! SystemSubscription::withTrashed()
+            ->where('user_id', $user->id)->where('product_slug', $product->slug)->whereNotNull('trial_ends_at')->exists();
     }
 
     /** The first month's invoice while it waits to be paid. */

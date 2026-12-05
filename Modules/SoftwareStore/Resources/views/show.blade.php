@@ -45,7 +45,9 @@
                     @if ($subscriptions->shownFor($product))
                         <a href="{{ route('system-subscriptions.show', $product->slug) }}" rel="nofollow"
                            class="h-12 px-6 inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-white text-[var(--sw-ink)] font-semibold hover:bg-white/90">
-                            {{ __('software.subscribe_system', ['price' => $product->money($subscriptions->monthlyPrice($product)).' '.$product->saleCurrency()]) }}
+                            {{ $subscriptions->trialDays() > 0
+                                ? __('software.subscribe_system_trial', ['days' => $subscriptions->trialDays()])
+                                : __('software.subscribe_system', ['price' => $product->money($subscriptions->monthlyPrice($product)).' '.$product->saleCurrency()]) }}
                         </a>
                     @endif
                     {{-- the build PC makes the trial copy, so the button hides while no worker is calling --}}

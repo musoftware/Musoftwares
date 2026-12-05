@@ -60,12 +60,15 @@ class SystemSubscriptionTest extends TestCase
         $subscription->clientSystem->bills()->first()->invoice->forceFill(['status' => 'paid', 'paid' => 500, 'unpaid' => 0])->save();
     }
 
-    public function test_the_button_shows_the_tenth_of_the_price_only_while_the_host_is_online(): void
+    public function test_the_button_shows_only_while_the_host_is_online_and_the_plans_are_a_tenth_of_the_price(): void
     {
         $this->get('/services/clinic-system')->assertOk()->assertDontSee('/services/clinic-system/subscribe');
 
         $this->hostCalls();
-        $this->get('/services/clinic-system')->assertOk()->assertSee('/services/clinic-system/subscribe')->assertSee('500 EGP');
+        $this->get('/services/clinic-system')->assertOk()->assertSee('/services/clinic-system/subscribe')->assertSee(__('software.subscribe_system_trial', ['days' => 7]));
+        config(['saas_hosting.trial_days' => 0]);
+        $this->get('/services/clinic-system')->assertSee('500 EGP');
+        config(['saas_hosting.trial_days' => 7]);
         $this->signInWithGoogle();
         $this->get('/services/clinic-system/subscribe')->assertOk()->assertSee('500 EGP')->assertSee('600 EGP')->assertSee('750 EGP');
         auth()->logout();
@@ -269,6 +272,43 @@ class SystemSubscriptionTest extends TestCase
         SoftwareProduct::create(['slug' => 'ai-chatbot-system', 'name_en' => 'Chatbot', 'name_ar' => 'شات', 'price' => 5000, 'currency' => 'EGP', 'is_active' => true]);
         $this->hostCalls();
         $this->get('/services/ai-chatbot-system')->assertOk()->assertDontSee('/services/ai-chatbot-system/subscribe');
+    }
+
+    public function test_a_free_week_makes_the_copy_with_no_invoice_and_bills_when_it_ends(): void
+    {
+        $this->hostCalls();
+        $this->signInWithGoogle()->forceFill(['currency_id' => $this->egp->id])->save();
+        $this->get('/services/clinic-system/subscribe')->assertSee(__('builder.subscription.try', ['days' => 7]));
+
+        $this->post('/services/clinic-system/subscribe', ['business_name' => 'Shifa Clinic', 'subdomain' => 'shifa-clinic', 'plan' => 'pro', 'trial' => '1'])
+            ->assertRedirect('/services/clinic-system/subscribe');
+        $subscription = SystemSubscription::latest('id')->firstOrFail();
+
+        $this->assertTrue($subscription->onTrial());
+        $this->assertSame(0, Invoice::count());
+        $this->getJson('/api/saas-host/subscriptions', $this->host())->assertJsonPath('start.0.uuid', $subscription->uuid)->assertJsonPath("limits.{$subscription->uuid}.plan", 'pro');
+
+        $subscription->forceFill(['status' => SystemSubscription::LIVE])->save();
+        $this->travel(7 * 24 * 60 + 1)->minutes();
+        Artisan::call('client-systems:bill');
+        $system = $subscription->clientSystem->fresh();
+        $this->assertSame(600.0, (float) $system->bills()->sole()->invoice->total());
+        // unpaid after the free week: the copy stays and shows the pay screen, the data is kept
+        $this->assertSame(SystemStatus::LOCKED, SystemStatus::of($system, now())->state);
+        $this->getJson('/api/saas-host/subscriptions', $this->host())->assertJsonPath('keep.0', $subscription->uuid);
+    }
+
+    public function test_the_free_week_is_given_once_per_account_and_system(): void
+    {
+        $this->hostCalls();
+        $this->signInWithGoogle()->forceFill(['currency_id' => $this->egp->id])->save();
+        $this->post('/services/clinic-system/subscribe', ['business_name' => 'Shifa Clinic', 'subdomain' => 'shifa-clinic', 'plan' => 'basic', 'trial' => '1']);
+        $this->post('/services/clinic-system/subscribe/end');
+
+        $this->post('/services/clinic-system/subscribe', ['business_name' => 'Shifa Again', 'subdomain' => 'shifa-again', 'plan' => 'basic', 'trial' => '1'])
+            ->assertSessionHas('subscription_error', __('builder.subscription.trial_used'));
+        $this->assertSame(1, SystemSubscription::count());
+        $this->get('/services/clinic-system/subscribe')->assertDontSee(__('builder.subscription.try', ['days' => 7]));
     }
 
     private function admin(): \App\Models\User

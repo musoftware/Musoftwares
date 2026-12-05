@@ -33,7 +33,7 @@ class SystemSubscription extends Model
 
     protected $fillable = [
         'user_id', 'client_system_id', 'product_slug', 'starter', 'business_name', 'subdomain', 'plan', 'status',
-        'url', 'login_email', 'password', 'failure', 'locale', 'started_at', 'ended_at',
+        'url', 'login_email', 'password', 'failure', 'locale', 'started_at', 'trial_ends_at', 'ended_at',
     ];
 
     protected $hidden = ['password'];
@@ -41,6 +41,7 @@ class SystemSubscription extends Model
     protected $casts = [
         'password' => 'encrypted',
         'started_at' => 'datetime',
+        'trial_ends_at' => 'datetime',
         'ended_at' => 'datetime',
     ];
 
@@ -69,5 +70,11 @@ class SystemSubscription extends Model
     public function isOpen(): bool
     {
         return in_array($this->status, self::OPEN, true);
+    }
+
+    /** In the free week: the copy runs with no bill yet. */
+    public function onTrial(): bool
+    {
+        return $this->trial_ends_at !== null && $this->trial_ends_at->isFuture();
     }
 }

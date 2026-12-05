@@ -32,6 +32,8 @@ class SystemSubscriptionController extends Controller
             'plans' => $this->planCards($product),
             'payUrl' => $invoice ? $this->subscriptions->payUrl($invoice) : null,
             'refusal' => $this->subscriptions->refusal($request->user(), $product),
+            'canTry' => $this->subscriptions->canTry($request->user(), $product),
+            'trialDays' => $this->subscriptions->trialDays(),
             'domain' => config('saas_hosting.domain'),
         ]);
     }
@@ -48,13 +50,17 @@ class SystemSubscriptionController extends Controller
         if ($refusal !== null) {
             return back()->with('subscription_error', __('builder.subscription.refused.'.$refusal));
         }
+        $trial = $request->boolean('trial');
+        if ($trial && ! $this->subscriptions->canTry($request->user(), $product)) {
+            return back()->withInput()->with('subscription_error', __('builder.subscription.trial_used'));
+        }
         $problem = $this->subscriptions->addressProblem($data['subdomain']);
         if ($problem !== null) {
             return back()->withInput()->withErrors(['subdomain' => __('builder.subscription.'.$problem)]);
         }
 
         try {
-            $subscription = $this->subscriptions->start($request->user(), $product, $data['plan'], trim($data['business_name']), $data['subdomain'], app()->getLocale());
+            $subscription = $this->subscriptions->start($request->user(), $product, $data['plan'], trim($data['business_name']), $data['subdomain'], app()->getLocale(), $trial);
         } catch (MissingExchangeRateException $error) {
             Log::warning('System subscription: no exchange rate for the first bill', ['user' => $request->user()->id, 'product' => $slug, 'error' => $error->getMessage()]);
 
