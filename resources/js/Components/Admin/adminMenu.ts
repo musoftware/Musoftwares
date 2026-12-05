@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, Building2, DollarSign, Settings, Briefcase, CreditCard, Link2, ListTodo, BarChart3, Wand2, Mail, BookOpen, ClipboardCheck, Laptop, ShoppingBag, LifeBuoy, MessageSquare, Clock, Ticket, Smartphone, Gift, House, type LucideIcon } from 'lucide-react';
+import { LayoutDashboard, Users, Building2, DollarSign, Settings, Briefcase, CreditCard, Link2, ListTodo, BarChart3, Wand2, Mail, BookOpen, ClipboardCheck, Laptop, ShoppingBag, LifeBuoy, MessageSquare, Clock, Ticket, Smartphone, Gift, House, Server, type LucideIcon } from 'lucide-react';
 
 export type SubItem = { title: string; url: string; fullReload?: boolean; badgeCountKey?: string; alsoActiveOn?: string[] };
 
@@ -34,6 +34,7 @@ export const sections: Section[] = [
     items: [
       { title: 'admin.sidebar_builder', url: '/admin/builder', icon: Wand2 },
       { title: 'admin.sidebar_system_trials', url: '/admin/builder/system-trials', icon: Laptop },
+      { title: 'admin.sidebar_system_subscriptions', url: '/admin/builder/subscriptions', icon: Server },
       { title: 'admin.sidebar_assistant_chats', url: '/admin/assistant-chats', icon: MessageSquare },
       { title: 'admin.sidebar_prompt_gallery', url: '/admin/prompts', icon: BookOpen },
     ],

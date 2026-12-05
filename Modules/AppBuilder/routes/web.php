@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\AppBuilder\Http\Controllers\Admin\AdminBuilderController;
 use Modules\AppBuilder\Http\Controllers\Admin\AdminImportController;
 use Modules\AppBuilder\Http\Controllers\Admin\AdminRequestController;
+use Modules\AppBuilder\Http\Controllers\Admin\AdminSystemSubscriptionController;
 use Modules\AppBuilder\Http\Controllers\Admin\AdminSystemTrialController;
 use Modules\AppBuilder\Http\Controllers\BuilderChatController;
 use Modules\AppBuilder\Http\Controllers\BuilderDeliveryController;
@@ -14,10 +15,13 @@ use Modules\AppBuilder\Http\Controllers\EngineerQuestionController;
 use Modules\AppBuilder\Http\Controllers\LinkLookController;
 use Modules\AppBuilder\Http\Controllers\LiveTrialController;
 use Modules\AppBuilder\Http\Controllers\SiteTourController;
+use Modules\AppBuilder\Http\Controllers\SubscriptionHostController;
+use Modules\AppBuilder\Http\Controllers\SystemSubscriptionController;
 use Modules\AppBuilder\Http\Controllers\SystemTrialController;
 use Modules\AppBuilder\Http\Controllers\SystemTrialWorkerController;
 use Modules\AppBuilder\Http\Controllers\WorkerJobController;
 use Modules\AppBuilder\Http\Middleware\AuthenticateBuilderWorker;
+use Modules\AppBuilder\Http\Middleware\AuthenticateSubscriptionHost;
 use Modules\AppBuilder\Http\Middleware\OnlyProjectOwner;
 use Modules\AppBuilder\Http\Middleware\RecordWorkerActivity;
 use Modules\AppBuilder\Http\Middleware\SignedInWithGoogle;
@@ -66,6 +70,24 @@ Route::middleware(['web', SignedInWithGoogle::class.':trial'])->prefix('services
         Route::get('/status', [SystemTrialController::class, 'status'])->middleware('throttle:60,1')->name('status');
     });
 
+// A ready system rented by the month on our hosting server (the "اشترك" button); Google sign-in first
+Route::middleware(['web', SignedInWithGoogle::class.':subscription'])->prefix('services/{slug}/subscribe')->where(['slug' => '[a-z0-9-]+'])
+    ->name('system-subscriptions.')->group(function () {
+        Route::get('/', [SystemSubscriptionController::class, 'show'])->name('show');
+        Route::post('/', [SystemSubscriptionController::class, 'start'])->middleware('throttle:5,60')->name('start');
+        Route::get('/status', [SystemSubscriptionController::class, 'status'])->middleware('throttle:60,1')->name('status');
+        Route::post('/end', [SystemSubscriptionController::class, 'end'])->middleware('throttle:5,60')->name('end');
+    });
+
+// The hosting server's agent: token only, no session, no CSRF. It calls out to here; the site never calls the server.
+Route::middleware([AuthenticateSubscriptionHost::class, SubstituteBindings::class, 'throttle:120,1'])
+    ->prefix('api/saas-host')->name('saas-host.')->group(function () {
+        Route::get('/subscriptions', [SubscriptionHostController::class, 'index'])->name('subscriptions');
+        Route::post('/subscriptions/{subscription}/starting', [SubscriptionHostController::class, 'starting'])->whereUuid('subscription')->name('starting');
+        Route::post('/subscriptions/{subscription}/started', [SubscriptionHostController::class, 'started'])->whereUuid('subscription')->name('started');
+        Route::post('/subscriptions/{subscription}/failed', [SubscriptionHostController::class, 'failed'])->whereUuid('subscription')->name('failed');
+    });
+
 // The owner's worker: token only, no session, no CSRF. It calls out to here; the site never calls the worker.
 Route::middleware([AuthenticateBuilderWorker::class, SubstituteBindings::class, 'throttle:120,1', RecordWorkerActivity::class])
     ->prefix('api/builder/worker')->name('builder.worker.')->whereUuid('project')->group(function () {
@@ -104,6 +126,9 @@ Route::middleware(['web', 'auth', 'verified', 'admin'])->prefix('admin/builder')
     Route::post('/import', [AdminImportController::class, 'store'])->name('import');
     Route::get('/system-trials', [AdminSystemTrialController::class, 'index'])->name('system-trials');
     Route::post('/system-trials/{trial}/end', [AdminSystemTrialController::class, 'end'])->whereUuid('trial')->name('system-trials.end');
+    Route::get('/subscriptions', [AdminSystemSubscriptionController::class, 'index'])->name('subscriptions');
+    Route::post('/subscriptions/{subscription}/end', [AdminSystemSubscriptionController::class, 'end'])->whereUuid('subscription')->name('subscriptions.end');
+    Route::post('/subscriptions/{subscription}/retry', [AdminSystemSubscriptionController::class, 'retry'])->whereUuid('subscription')->name('subscriptions.retry');
     Route::post('/push-test', [AdminRequestController::class, 'testPush'])->middleware('throttle:5,1')->name('push-test');
     // the owner approves each new project and each request before the engineer starts it
     Route::post('/{project}/approve', [AdminRequestController::class, 'approveProject'])->name('approve');

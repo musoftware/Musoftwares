@@ -13,10 +13,16 @@ use Symfony\Component\HttpFoundation\Response;
  * The AI builder is used only from an account that signed in with Google, so nobody can make throwaway accounts
  * with made-up emails to get free chats or trials. A visitor (or an account that never came through Google) first
  * sees a short page that asks, with one button to Google, and comes back to the same page. Admins are not asked.
- * Used as `SignedInWithGoogle::class.':trial'` on the system trial pages, which ask in their own words.
+ * Used as `SignedInWithGoogle::class.':trial'` (or ':subscription') on the system trial and subscription pages, which ask in their own words.
  */
 class SignedInWithGoogle
 {
+    /** purpose => [the page a form sent without a session goes back to, the gate's texts] */
+    private const PAGES = [
+        'trial' => ['system-trials.show', 'builder.system_trial.google_gate'],
+        'subscription' => ['system-subscriptions.show', 'builder.subscription.google_gate'],
+    ];
+
     public function handle(Request $request, Closure $next, string $purpose = 'chat'): Response
     {
         if (self::allows($request->user())) {
@@ -35,10 +41,12 @@ class SignedInWithGoogle
 
         // a page opened in the browser asks first; a form sent without a session goes back to the start page
         if (! $request->isMethod('GET')) {
-            return $purpose === 'trial' ? redirect()->route('system-trials.show', $request->route('slug')) : redirect()->route('builder.index');
+            $page = self::PAGES[$purpose] ?? null;
+
+            return $page ? redirect()->route($page[0], $request->route('slug')) : redirect()->route('builder.index');
         }
 
-        return response()->view('appbuilder::google-sign-in', ['googleUrl' => $google, 'texts' => $purpose === 'trial' ? 'builder.system_trial.google_gate' : 'builder.google_gate']);
+        return response()->view('appbuilder::google-sign-in', ['googleUrl' => $google, 'texts' => self::PAGES[$purpose][1] ?? 'builder.google_gate']);
     }
 
     public static function allows(?User $user): bool

@@ -58,6 +58,9 @@ class SystemTrialTest extends TestCase
 
     public function test_the_services_page_shows_the_try_button_only_for_systems_with_a_trial(): void
     {
+        // no worker has called: nobody could make the trial, so the button hides
+        $this->get('/services/fleet-system')->assertOk()->assertDontSee('/services/fleet-system/try');
+        $this->getJson('/api/builder/worker/system-trials', $this->worker())->assertOk();
         $this->get('/services/fleet-system')->assertOk()->assertSee('/services/fleet-system/try');
         SoftwareProduct::create(['slug' => 'gridreader', 'name_en' => 'GridReader', 'name_ar' => 'جريد', 'price' => 5, 'currency' => 'USD', 'is_active' => true]);
         $this->get('/services/gridreader')->assertOk()->assertDontSee('/services/gridreader/try');

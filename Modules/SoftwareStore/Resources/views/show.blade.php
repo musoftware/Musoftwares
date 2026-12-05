@@ -41,7 +41,15 @@
                     <a href="#order" class="h-12 px-6 inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-[var(--sw-accent)] text-white font-semibold">
                         {{ __('software.buy') }}
                     </a>
-                    @if (app(\Modules\AppBuilder\Services\SystemTrials::class)->offers($product->slug))
+                    @php($subscriptions = app(\Modules\AppBuilder\Services\SystemSubscriptions::class))
+                    @if ($subscriptions->shownFor($product))
+                        <a href="{{ route('system-subscriptions.show', $product->slug) }}" rel="nofollow"
+                           class="h-12 px-6 inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-white text-[var(--sw-ink)] font-semibold hover:bg-white/90">
+                            {{ __('software.subscribe_system', ['price' => $product->money($subscriptions->monthlyPrice($product)).' '.$product->saleCurrency()]) }}
+                        </a>
+                    @endif
+                    {{-- the build PC makes the trial copy, so the button hides while no worker is calling --}}
+                    @if (app(\Modules\AppBuilder\Services\SystemTrials::class)->offers($product->slug) && app(\Modules\AppBuilder\Services\WorkerRoles::class)->anyAlive())
                         <a href="{{ route('system-trials.show', $product->slug) }}" rel="nofollow"
                            class="h-12 px-6 inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-white text-[var(--sw-ink)] font-semibold hover:bg-white/90">
                             {{ __('software.try_system') }}
