@@ -7,11 +7,12 @@ use App\Models\CommunityComment;
 use App\Models\CommunityPost;
 use App\Models\DeviceToken;
 use App\Models\User;
+use App\Support\CommunityShareLink;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-/** The clients' community: everyone who joined sees the same posts, under first names and level badges. */
+/** The clients' community: everyone who joined sees the same posts, under first names, level badges and the bot/verified marks. */
 class Community
 {
     private const PER_PAGE = 20;
@@ -55,7 +56,12 @@ class Community
     /** @return array<string, mixed> */
     public function post(CommunityPost $post, User $viewer, bool $liked = false): array
     {
-        return $this->entry($post, $viewer) + ['likes' => $post->likes_count, 'comments' => $post->comments_count, 'liked' => $liked];
+        return $this->entry($post, $viewer) + [
+            'likes' => $post->likes_count,
+            'comments' => $post->comments_count,
+            'liked' => $liked,
+            'share_url' => $post->hidden_at === null ? CommunityShareLink::for($post) : null,
+        ];
     }
 
     /** @return Collection<int, array<string, mixed>> the newest hundred, oldest first */
@@ -166,17 +172,33 @@ class Community
 
     /**
      * Only the first name leaves the server: no email, phone or full name.
+     * [badges] holds the keys of the small icons beside the name: 'bot' and 'verified'.
      *
      * @return array<string, mixed>
      */
-    private function author(User $user): array
+    public function author(User $user): array
     {
+        $team = $user->isAdmin();
+
         return $this->authors[$user->id] ??= [
             'id' => $user->id,
-            'name' => $user->isAdmin() ? 'Musoftwares' : (explode(' ', trim((string) $user->name))[0] ?: '-'),
-            'team' => $user->isAdmin(),
+            'name' => $this->shownName($user, $team),
+            'team' => $team,
+            'bot' => (bool) $user->community_bot,
+            'badges' => array_keys(array_filter(['bot' => $user->community_bot, 'verified' => $team || $user->community_bot || $user->community_verified])),
+            'avatar' => $user->community_bot ? asset(CommunityBot::AVATAR) : null,
             'badge' => $this->badges->badgeOf($user),
         ];
+    }
+
+    /** The team shows as the company and the AI member under its full name; everyone else by first name. */
+    private function shownName(User $user, bool $team): string
+    {
+        return match (true) {
+            $team => 'Musoftwares',
+            (bool) $user->community_bot => (string) $user->name,
+            default => explode(' ', trim((string) $user->name))[0] ?: '-',
+        };
     }
 
     private function tellAuthor(CommunityPost $post, User $commenter): void

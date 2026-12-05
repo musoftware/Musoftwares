@@ -7,6 +7,7 @@ use App\Models\CommunityComment;
 use App\Models\CommunityPost;
 use App\Models\User;
 use App\Services\Community;
+use App\Services\CommunityBot;
 use App\Support\CommunityText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -19,7 +20,7 @@ class CommunityController extends Controller
 
     private const COMMENTS_A_DAY = 30;
 
-    public function __construct(private readonly Community $community) {}
+    public function __construct(private readonly Community $community, private readonly CommunityBot $bot) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -40,6 +41,7 @@ class CommunityController extends Controller
         $user = $this->writer($request);
         $this->limit($user, CommunityPost::query(), self::POSTS_A_DAY);
         $post = CommunityPost::create(['user_id' => $user->id, 'body' => $this->body($request, 1000)]);
+        $this->bot->afterPost($post);
 
         return response()->json($this->community->post($post->refresh(), $user), 201);
     }
@@ -57,6 +59,7 @@ class CommunityController extends Controller
         $this->seen($request, $post);
         $this->limit($user, CommunityComment::query(), self::COMMENTS_A_DAY);
         $this->community->comment($post, $user, $this->body($request, 500));
+        $this->bot->afterComment($post, $user);
 
         return response()->json(['rows' => $this->community->comments($post, $user)], 201);
     }
@@ -115,6 +118,14 @@ class CommunityController extends Controller
         $this->community->ban($user);
 
         return response()->json(['ok' => true]);
+    }
+
+    /** Admin only (see the route): the verified mark beside a member's name, on or off. */
+    public function verify(User $user): JsonResponse
+    {
+        $user->forceFill(['community_verified' => ! $user->community_verified])->saveQuietly();
+
+        return response()->json(['verified' => $user->community_verified]);
     }
 
     /** Admin only (see the route). */

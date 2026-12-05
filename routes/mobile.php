@@ -7,12 +7,12 @@ use App\Http\Controllers\Api\Mobile\AdminMoneyController;
 use App\Http\Controllers\Api\Mobile\AiProjectsController;
 use App\Http\Controllers\Api\Mobile\ApkGalleryController;
 use App\Http\Controllers\Api\Mobile\AppUpdateController;
-use App\Http\Controllers\Api\Mobile\PhoneAppLicenseController;
 use App\Http\Controllers\Api\Mobile\AuthController;
 use App\Http\Controllers\Api\Mobile\BillingController;
 use App\Http\Controllers\Api\Mobile\CommunityController;
 use App\Http\Controllers\Api\Mobile\DailyGiftController;
 use App\Http\Controllers\Api\Mobile\GiftCouponController;
+use App\Http\Controllers\Api\Mobile\PhoneAppLicenseController;
 use App\Http\Controllers\Api\Mobile\ReferralApiController;
 use App\Http\Controllers\Billing\InvoiceController;
 use App\Http\Middleware\MobileApp;
@@ -65,6 +65,7 @@ Route::prefix('mobile')->name('mobile.')->middleware(['force.json', MobileApp::c
             Route::post('members/{user}/block', 'block')->name('members.block');
             Route::delete('blocks', 'unblockAll')->name('blocks.clear');
             Route::post('members/{user}/ban', 'ban')->middleware('admin')->name('members.ban');
+            Route::post('members/{user}/verify', 'verify')->middleware('admin')->name('members.verify');
             Route::post('posts/{post}/restore', 'restore')->middleware('admin')->name('posts.restore');
         });
 

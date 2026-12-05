@@ -106,6 +106,8 @@ class User extends Authenticatable
             'password' => 'hashed',
             'onboarding_completed' => 'boolean',
             'tour_completed' => 'boolean',
+            'community_verified' => 'boolean',
+            'community_bot' => 'boolean',
             'tour_skipped' => 'boolean',
             'current_tour_step' => 'integer',
             'kyc_verified' => 'boolean',

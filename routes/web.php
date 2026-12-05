@@ -3,7 +3,6 @@
 use App\Http\Controllers\Admin\AdminAndroidApkController;
 use App\Http\Controllers\Admin\AdminApkAccessController;
 use App\Http\Controllers\Admin\AdminApkUsersController;
-use App\Http\Controllers\Admin\AdminDailyGiftLineController;
 use App\Http\Controllers\Admin\AdminAssistantChatController;
 use App\Http\Controllers\Admin\AdminBlogArticleController;
 use App\Http\Controllers\Admin\AdminBusyTimesController;
@@ -13,6 +12,7 @@ use App\Http\Controllers\Admin\AdminContractController;
 use App\Http\Controllers\Admin\AdminCouponController;
 use App\Http\Controllers\Admin\AdminCurrencyController;
 use App\Http\Controllers\Admin\AdminCurrencyExchangeController;
+use App\Http\Controllers\Admin\AdminDailyGiftLineController;
 use App\Http\Controllers\Admin\AdminDataSubjectRequestController;
 use App\Http\Controllers\Admin\AdminEmailTemplateController;
 use App\Http\Controllers\Admin\AdminFreeDownloadController;
@@ -96,10 +96,12 @@ use App\Http\Controllers\Client\MicroServiceController;
 use App\Http\Controllers\Client\SettingsController;
 use App\Http\Controllers\Client\TelegramLinkController;
 use App\Http\Controllers\Client\ToolStoreController;
+use App\Http\Controllers\CommunityShareController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeviceTokenController;
 use App\Http\Controllers\FinancialController;
+use App\Http\Controllers\FreeApkController;
 use App\Http\Controllers\Frontend\ClientContractController;
 use App\Http\Controllers\GuestInvoiceController;
 use App\Http\Controllers\GuestPaymentLinkController;
@@ -115,11 +117,11 @@ use App\Http\Controllers\KycController;
 use App\Http\Controllers\LocaleRedirectController;
 use App\Http\Controllers\MessagesController;
 use App\Http\Controllers\MicroServiceCatalogController;
-use App\Http\Controllers\FreeApkController;
 use App\Http\Controllers\MobileAppController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PayoutMethodController;
+use App\Http\Controllers\PhoneAppPayController;
 use App\Http\Controllers\PointPurchaseController;
 use App\Http\Controllers\Portal\ResellerDeviceController;
 use App\Http\Controllers\Privacy\DataSubjectRequestController;
@@ -179,7 +181,7 @@ Route::get('/install-app', function () {
 // The phone app: where to download it, and signing it in with a website session (Google included)
 Route::get('/download-app', [MobileAppController::class, 'download'])->name('download-app');
 Route::get('/apk/{androidApk:slug}', FreeApkController::class)->middleware('throttle:20,1')->name('free-apk.download');
-Route::get('/phone-apps/pay/{software}/{user}', \App\Http\Controllers\PhoneAppPayController::class)->middleware(['signed', 'throttle:20,1'])->name('phone-apps.pay');
+Route::get('/phone-apps/pay/{software}/{user}', PhoneAppPayController::class)->middleware(['signed', 'throttle:20,1'])->name('phone-apps.pay');
 Route::middleware(['auth', 'throttle:20,1'])->prefix('mobile')->name('mobile-app.')->group(function () {
     Route::get('/connect', [MobileAppController::class, 'connect'])->name('connect');
     Route::post('/connect', [MobileAppController::class, 'approve'])->name('approve');
@@ -320,6 +322,10 @@ Route::get('/badge/{token}', [BadgeCardController::class, 'show'])
 // The picture shown when that link is shared: the badge with the client's name and level
 Route::get('/badge/{token}/image.png', [BadgeCardController::class, 'image'])
     ->where('token', '[a-z0-9]{16,32}')->middleware('throttle:60,1')->name('badge-card.image');
+
+// One community post someone shared from the app: the post only, under a code made from its id (see CommunityShareLink)
+Route::get('/community/p/{post}/{token}', [CommunityShareController::class, 'show'])
+    ->whereNumber('post')->where('token', '[a-f0-9]{16}')->middleware('throttle:60,1')->name('community.share');
 
 // ── Client Projects Portal ────────────────────────────────────────
 // Platform users (clients) view the admin-managed projects assigned to them, including a
