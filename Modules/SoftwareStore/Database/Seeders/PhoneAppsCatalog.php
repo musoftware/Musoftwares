@@ -69,6 +69,18 @@ class PhoneAppsCatalog
         return $program ? 'com.musoftwares.'.strtolower($program) : null;
     }
 
+    /** The product slug of a phone app's Android package (the reverse of packageName), or null for any other package. */
+    public static function slugForPackage(?string $package): ?string
+    {
+        foreach (self::SERIAL_NAMES as $slug => $program) {
+            if ($package === self::packageName($slug)) {
+                return $slug;
+            }
+        }
+
+        return null;
+    }
+
     /** Price of each app's source code in EGP (10 times the yearly price the apps first had). */
     public const PRICES = [
         'debt-book-app' => 3000,

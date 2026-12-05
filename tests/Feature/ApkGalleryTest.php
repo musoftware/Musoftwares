@@ -162,6 +162,27 @@ class ApkGalleryTest extends TestCase
         $this->assertSame(1, $live->refresh()->downloads_count);
     }
 
+    /** The gallery shows the pictures of the app's /services page; an APK that is not one of our phone apps has none. */
+    public function test_the_gallery_lists_the_services_pictures_of_a_phone_app(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('apk-gallery/files/k.apk', 'apk-bytes');
+        $base = ['version_name' => '1.0.0', 'version_code' => 1, 'apk_path' => 'apk-gallery/files/k.apk', 'apk_filename' => 'k.apk', 'apk_size' => 9, 'is_published' => true];
+        AndroidApk::create($base + ['name' => 'Kashkol', 'slug' => 'kashkol', 'package_name' => 'com.musoftwares.kashkol', 'sort_order' => 1]);
+        AndroidApk::create($base + ['name' => 'Other', 'slug' => 'other', 'package_name' => 'com.example.other', 'sort_order' => 2]);
+
+        $list = $this->withHeaders($this->bearer($this->makeUser()))->getJson('/api/mobile/apks')->assertOk();
+
+        $expected = collect([1, 2, 3])
+            ->filter(fn (int $n) => is_file(public_path("images/software/debt-book-app/{$n}.webp")))
+            ->map(fn (int $n) => asset("images/software/debt-book-app/{$n}.webp"))
+            ->values()
+            ->all();
+        $this->assertNotEmpty($expected);
+        $list->assertJsonPath('apks.0.screenshots', $expected);
+        $list->assertJsonPath('apks.1.screenshots', []);
+    }
+
     /** The server has no public storage link, so icons are kept in public/uploads where the phone can load them. */
     public function test_icons_are_served_from_uploads(): void
     {

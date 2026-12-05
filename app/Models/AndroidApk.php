@@ -96,6 +96,27 @@ class AndroidApk extends Model
         return $uploads->exists($this->icon_path) ? $uploads->url($this->icon_path) : Storage::disk('public')->url($this->icon_path);
     }
 
+    /**
+     * The pictures of the app's /services page (public/images/software/{slug}/1.webp to 3.webp), shown in the
+     * phone gallery. Only the files that exist; empty for an APK that is not one of our phone apps.
+     *
+     * @return list<string>
+     */
+    public function screenshotUrls(): array
+    {
+        $slug = PhoneAppsCatalog::slugForPackage($this->package_name);
+        if ($slug === null) {
+            return [];
+        }
+
+        return collect([1, 2, 3])
+            ->map(fn (int $n) => "images/software/{$slug}/{$n}.webp")
+            ->filter(fn (string $path) => is_file(public_path($path)))
+            ->map(fn (string $path) => asset($path))
+            ->values()
+            ->all();
+    }
+
     /** @return array<string, mixed> */
     public function toMobileArray(): array
     {
@@ -111,6 +132,7 @@ class AndroidApk extends Model
             'description' => $this->description,
             'changelog' => $this->changelog,
             'icon_url' => $this->iconUrl(),
+            'screenshots' => $this->screenshotUrls(),
             'apk_filename' => $this->apk_filename,
             'apk_size' => $this->apk_size,
             'apk_sha256' => $this->apk_sha256,
