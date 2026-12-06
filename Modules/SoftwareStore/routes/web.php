@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\SoftwareStore\Http\Controllers\Admin\AdminMarketingController;
 use Modules\SoftwareStore\Http\Controllers\Admin\AdminSoftwareProductController;
 use Modules\SoftwareStore\Http\Controllers\FreeToolController;
+use Modules\SoftwareStore\Http\Controllers\ProDocsController;
 use Modules\SoftwareStore\Http\Controllers\SoftwareOrderController;
 use Modules\SoftwareStore\Http\Controllers\SoftwareProductController;
 use Modules\SoftwareStore\Http\Controllers\SoftwareUpdateFeedController;
@@ -16,6 +17,8 @@ Route::middleware('web')->group(function () {
     Route::get('/services', [SoftwareProductController::class, 'index'])->name('services.index');
     Route::get('/services/pro', [SoftwareProductController::class, 'pro'])->name('services.pro');
     Route::get('/services/pro/{system}', [SoftwareProductController::class, 'proSystem'])->where('system', '[a-z0-9-]+')->name('services.pro.show');
+    Route::get('/services/pro/{system}/docs', [ProDocsController::class, 'index'])->where('system', '[a-z0-9-]+')->name('services.pro.docs');
+    Route::get('/services/pro/{system}/docs/{chapter}', [ProDocsController::class, 'show'])->where(['system' => '[a-z0-9-]+', 'chapter' => '[a-z0-9-]+'])->name('services.pro.docs.show');
 
     // ── Free tools (listed in /services) ────────────────────────────
     Route::get('/services/tools', [FreeToolController::class, 'index'])->name('services.tools.index');

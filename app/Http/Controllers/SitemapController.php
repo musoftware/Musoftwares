@@ -95,6 +95,9 @@ class SitemapController extends Controller
 
         foreach (array_keys(config('pro_systems', [])) as $system) {
             $urls[] = $this->url(route('services.pro.show', $system), $today, 'weekly', '0.8');
+            foreach (app(\Modules\SoftwareStore\Services\ProDocs::class)->chapters($system, 'ar') as $chapter) {
+                $urls[] = $this->url(route('services.pro.docs.show', [$system, $chapter['slug']]), $today, 'monthly', '0.6');
+            }
         }
 
         // Each client project is a page of real work, the best proof a visitor can find in search.

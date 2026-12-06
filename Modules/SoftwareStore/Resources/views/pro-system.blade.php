@@ -23,6 +23,6 @@
         <span class="text-[#1d1d1f]/40" aria-hidden="true">/</span>
         <span class="text-[#1d1d1f]/60" aria-current="page">{{ __($lang.'.name') }}</span>
     </nav>
-    @include('softwarestore::landing.pro-system', ['lang' => $lang])
+    @include('softwarestore::landing.pro-system', ['lang' => $lang, 'system' => $system, 'hasDocs' => $hasDocs])
 </div>
 @endsection

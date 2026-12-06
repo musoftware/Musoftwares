@@ -7,6 +7,7 @@ use App\Http\Controllers\HomeController;
 use Illuminate\Http\Request;
 use Modules\SoftwareStore\Models\SoftwareProduct;
 use Modules\SoftwareStore\Services\ProDeposit;
+use Modules\SoftwareStore\Services\ProDocs;
 use Modules\SoftwareStore\Services\StoreSeo;
 
 class SoftwareProductController extends Controller
@@ -38,7 +39,10 @@ class SoftwareProductController extends Controller
         $config = config('pro_systems.'.$system);
         abort_unless(is_array($config), 404);
 
-        return view('softwarestore::pro-system', ['system' => $system, 'lang' => $config['lang'], 'deposit' => ProDeposit::product($system)]);
+        return view('softwarestore::pro-system', [
+            'system' => $system, 'lang' => $config['lang'], 'deposit' => ProDeposit::product($system),
+            'hasDocs' => app(ProDocs::class)->has($system, app()->getLocale()),
+        ]);
     }
 
     private function tierPage(string $tier)

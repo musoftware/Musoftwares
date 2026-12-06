@@ -23,6 +23,9 @@
         <div class="mt-6 flex flex-wrap gap-3">
             <a href="#deposit" class="inline-flex min-h-12 items-center justify-center rounded-full bg-white px-6 text-base font-semibold text-[#1d1d1f] hover:bg-white/90">{{ __($lang.'.demo_action') }}</a>
             <a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/30 px-6 text-base font-semibold text-white hover:bg-white/10"><i class="ri-whatsapp-line" aria-hidden="true"></i> {{ __($lang.'.whatsapp_action') }}</a>
+            @if ($hasDocs ?? false)
+                <a href="{{ route('services.pro.docs', $system) }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/30 px-6 text-base font-semibold text-white hover:bg-white/10"><i class="ri-book-open-line" aria-hidden="true"></i> {{ __('software.docs.read_action') }}</a>
+            @endif
         </div>
         <p class="mt-4 text-sm text-white/60">{{ __($lang.'.first_companies') }}</p>
     </section>
@@ -70,6 +73,16 @@
             @endforeach
         </div>
     </section>
+
+    @if ($hasDocs ?? false)
+        <a href="{{ route('services.pro.docs', $system) }}" class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[24px] bg-white border border-black/5 shadow-sm p-6 hover:shadow-md transition-shadow">
+            <span class="min-w-0">
+                <span class="block text-xl font-bold">{{ __('software.docs.title') }}</span>
+                <span class="block mt-1 text-sm text-[#1d1d1f]/60">{{ __('software.docs.lead') }}</span>
+            </span>
+            <span class="inline-flex min-h-11 items-center rounded-full bg-[#1d1d1f] px-5 text-sm font-semibold text-white">{{ __('software.docs.read_action') }}</span>
+        </a>
+    @endif
 
     <section class="mt-16">
         <h2 class="text-2xl sm:text-3xl font-bold">{{ __($lang.'.templates_title') }}</h2>
