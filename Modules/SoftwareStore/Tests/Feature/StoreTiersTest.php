@@ -114,4 +114,47 @@ class StoreTiersTest extends TestCase
     {
         $this->get('/sitemaps/pages.xml')->assertOk()->assertSee(route('services.pro'))->assertSee(route('services.pro.show', 'erp'))->assertSee(route('services.pro.show', 'market'));
     }
+
+    public function test_pro_system_pages_render_coverflow_gallery_with_info_links_to_docs(): void
+    {
+        $erp = $this->gallerySection($this->get('/services/pro/erp?lang=ar')->assertOk()->getContent(), 'erp');
+        $this->assertStringContainsString(asset('images/pro/erp/accounting.webp'), $erp);
+        $this->assertStringContainsString('href="'.route('services.pro.docs.show', ['erp', 'accounting-and-finance']).'"', $erp);
+        $this->assertStringContainsString('ri-information-line', $erp);
+
+        $market = $this->gallerySection($this->get('/services/pro/market?lang=en')->assertOk()->getContent(), 'market');
+        $this->assertStringContainsString(asset('images/pro/market/customer-app.webp'), $market);
+        $this->assertStringContainsString('href="'.route('services.pro.docs.show', ['market', 'customer-app']).'"', $market);
+    }
+
+    public function test_pro_gallery_shows_only_modules_that_have_a_real_picture(): void
+    {
+        foreach (['erp' => 'pro_erp', 'market' => 'pro_market'] as $system => $lang) {
+            $withPicture = collect(__($lang.'.modules'))->filter(fn (array $mod) => is_file(public_path("images/pro/{$system}/{$mod['slug']}.webp")));
+            $section = $this->gallerySection($this->get("/services/pro/{$system}?lang=ar")->assertOk()->getContent(), $system);
+
+            $this->assertSame($withPicture->count(), substr_count($section, 'data-slide="'));
+            $this->assertSame($withPicture->count(), substr_count($section, 'data-tab="'));
+            $this->assertSame($withPicture->count(), substr_count($section, 'data-dot="'));
+            $this->assertStringNotContainsString('images/apple/erp-pro.jpg', $section);
+        }
+
+        $erp = $this->gallerySection($this->get('/services/pro/erp?lang=ar')->getContent(), 'erp');
+        $this->assertStringNotContainsString(route('services.pro.docs.show', ['erp', 'pos']), $erp);
+    }
+
+    public function test_pro_gallery_is_hidden_when_no_module_has_a_picture(): void
+    {
+        $html = view('softwarestore::landing.pro-gallery', ['lang' => 'pro_erp', 'system' => 'no-such-system', 'hasDocs' => true])->render();
+
+        $this->assertStringNotContainsString('data-pro-gallery', $html);
+    }
+
+    private function gallerySection(string $html, string $system): string
+    {
+        $start = strpos($html, 'data-pro-gallery="pro-gallery-'.$system.'"');
+        $this->assertNotFalse($start, "The {$system} gallery is missing");
+
+        return substr($html, $start, strpos($html, '</section>', $start) - $start);
+    }
 }

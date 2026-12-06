@@ -1,5 +1,29 @@
 @php
     $locale = app()->getLocale();
+    $canonicalUrl = \App\Support\LocaleUrl::canonical($pageUrl);
+    $alternates = \App\Support\LocaleUrl::alternates($pageUrl);
+    $lead = __($words.'lead');
+    $ogImage = asset('images/default-meta.png');
+    $leaderboardSchema = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'WebPage',
+                'name' => $title,
+                'description' => $lead,
+                'url' => $canonicalUrl,
+                'inLanguage' => $locale,
+            ],
+            [
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => __('software.home'), 'item' => url('/')],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => __('software.title'), 'item' => route('services.index')],
+                    ['@type' => 'ListItem', 'position' => 3, 'name' => $title, 'item' => $canonicalUrl],
+                ],
+            ],
+        ],
+    ];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}" dir="{{ $locale === 'ar' ? 'rtl' : 'ltr' }}">
@@ -7,14 +31,24 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ $title }}</title>
-    <meta name="description" content="{{ __($words.'lead') }}">
-    <link rel="canonical" href="{{ $pageUrl }}">
+    <meta name="description" content="{{ $lead }}">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    @foreach ($alternates as $hreflang => $href)
+        <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $href }}">
+    @endforeach
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Musoftwares">
     <meta property="og:title" content="{{ $title }}">
-    <meta property="og:description" content="{{ __($words.'lead') }}">
-    <meta property="og:url" content="{{ $pageUrl }}">
-    <meta property="og:image" content="{{ asset('images/default-meta.png') }}">
+    <meta property="og:description" content="{{ $lead }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    <meta property="og:locale" content="{{ $locale === 'ar' ? 'ar_AR' : 'en_US' }}">
+    <meta property="og:image" content="{{ $ogImage }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $title }}">
+    <meta name="twitter:description" content="{{ $lead }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
+    <script type="application/ld+json">{!! json_encode($leaderboardSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;700&display=swap" rel="stylesheet">

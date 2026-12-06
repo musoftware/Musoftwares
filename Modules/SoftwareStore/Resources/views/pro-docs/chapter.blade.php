@@ -1,14 +1,21 @@
-@php $name = __($lang.'.name'); @endphp
+@php
+    $storeSeo = app(\Modules\SoftwareStore\Services\StoreSeo::class);
+    $name = __($lang.'.name');
+@endphp
 @extends('layouts.public', [
     'title' => $page['title'].' | '.__('software.docs.page_title', ['name' => $name]),
     'description' => $page['summary'] ?: __('software.docs.meta_description', ['name' => $name]),
+    'image' => $storeSeo->indexImage(),
+    'ogType' => 'article',
     'canonical' => \App\Support\LocaleUrl::canonical(route('services.pro.docs.show', [$system, $slug])),
 ])
 
 @push('head')
-    @foreach (app(\Modules\SoftwareStore\Services\StoreSeo::class)->alternates(route('services.pro.docs.show', [$system, $slug])) as $hreflang => $href)
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    @foreach ($storeSeo->alternates(route('services.pro.docs.show', [$system, $slug])) as $hreflang => $href)
         <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $href }}">
     @endforeach
+    <script type="application/ld+json">{!! $storeSeo->toJson($storeSeo->proDocsChapterGraph($system, $lang, $slug, $page)) !!}</script>
 @endpush
 
 @section('content')

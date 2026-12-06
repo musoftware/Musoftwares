@@ -22,14 +22,22 @@ class SoftwareProductController extends Controller
     ];
 
     /** Simple: the cheap ready systems you can try first. */
-    public function index()
+    public function index(Request $request)
     {
+        if ($request->has('q')) {
+            return redirect(\App\Support\LocaleUrl::canonical(route('services.index')), 301);
+        }
+
         return $this->tierPage('simple');
     }
 
     /** PRO: the large systems for companies, starting with the ERP. */
-    public function pro()
+    public function pro(Request $request)
     {
+        if ($request->has('q')) {
+            return redirect(\App\Support\LocaleUrl::canonical(route('services.pro')), 301);
+        }
+
         return $this->tierPage('pro');
     }
 

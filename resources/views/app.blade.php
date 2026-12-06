@@ -69,7 +69,10 @@
             $effectiveImage = (!empty($meta) && !empty($meta['image'])) ? $meta['image'] : $defaultMetaImage;
             $effectiveUrl = $canonicalUrl;
             $effectiveType = (!empty($meta) && !empty($meta['type'])) ? $meta['type'] : 'website';
-            $effectiveRobots = (!empty($meta) && !empty($meta['robots'])) ? $meta['robots'] : 'index, follow';
+            $isAuthOrPrivate = !$isPublicPage || request()->is('login*', 'register*', 'forgot-password*', 'reset-password*', 'verify-email*', 'confirm-password*');
+            $effectiveRobots = (!empty($meta) && !empty($meta['robots']))
+                ? $meta['robots']
+                : ($isAuthOrPrivate ? 'noindex, nofollow' : 'index, follow');
         @endphp
 
         <link rel="canonical" href="{{ $canonicalUrl }}">

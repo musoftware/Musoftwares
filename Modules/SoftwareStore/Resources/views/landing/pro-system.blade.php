@@ -4,14 +4,6 @@
     $faq = __($lang.'.faq');
 @endphp
 
-@push('head')
-    <script type="application/ld+json">{!! json_encode([
-        '@context' => 'https://schema.org',
-        '@type' => 'FAQPage',
-        'mainEntity' => array_map(fn (array $item) => ['@type' => 'Question', 'name' => $item['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $item['a']]], $faq),
-    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
-@endpush
-
 <div class="max-w-[1100px] mx-auto px-4 sm:px-6">
     <section class="rounded-[28px] bg-[#1d1d1f] text-white p-6 sm:p-10 scroll-mt-24">
         <p class="text-sm font-semibold text-white/60">{{ __($lang.'.kicker') }}</p>
@@ -30,9 +22,11 @@
         <p class="mt-4 text-sm text-white/60">{{ __($lang.'.first_companies') }}</p>
     </section>
 
+    @include('softwarestore::landing.pro-gallery', ['lang' => $lang, 'system' => $system, 'hasDocs' => $hasDocs ?? false])
+
     <section class="mt-6 rounded-[24px] bg-white border border-black/5 shadow-sm p-6 flex flex-wrap items-center justify-between gap-4">
         <span class="min-w-0 max-w-2xl">
-            <h3 class="text-xl font-bold">{{ __($lang.'.trial_title') }}</h3>
+            <h2 class="text-xl font-bold">{{ __($lang.'.trial_title') }}</h2>
             <span class="block mt-2 text-sm text-[#1d1d1f]/60 leading-relaxed">{{ __($lang.'.trial_text') }}</span>
         </span>
         <span class="inline-flex min-h-11 items-center rounded-full bg-black/5 px-5 text-sm font-semibold text-[#1d1d1f]/70">{{ __($lang.'.trial_soon') }}</span>

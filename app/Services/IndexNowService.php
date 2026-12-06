@@ -6,8 +6,11 @@ use App\Models\AdminSettings;
 use App\Models\BlogArticle;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Modules\SoftwareStore\Models\SoftwareProduct;
+use Modules\SoftwareStore\Services\FreeTools;
+use Modules\SoftwareStore\Services\ProDocs;
 
 /**
  * Tells IndexNow search engines (Bing, Yandex and others) about new or changed public pages.
@@ -54,8 +57,14 @@ class IndexNowService
     /** @return array<string, string> public url => stamp that changes when the page content changes */
     public function publicPages(): array
     {
-        $products = SoftwareProduct::where('is_active', true)->get(['slug', 'updated_at']);
-        $articles = BlogArticle::published()->get(['slug', 'updated_at']);
+        $products = SoftwareProduct::where('is_active', true)
+            ->whereNotNull('slug')->where('slug', '!=', '')
+            ->get(['slug', 'updated_at']);
+        $articles = BlogArticle::published()
+            ->whereIn('language', ['ar', 'en'])
+            ->whereNotNull('slug')->where('slug', '!=', '')
+            ->where('slug', 'not like', '-%')
+            ->get(['slug', 'updated_at']);
 
         $pages = [
             url('/') => $this->stamp($products->max('updated_at')),
@@ -70,7 +79,57 @@ class IndexNowService
             $pages[route('blog.show', $article->slug)] = $this->stamp($article->updated_at);
         }
 
+        $pages += $this->proAndToolsPages();
+
         return $pages;
+    }
+
+    /** @return array<string, string> PRO systems, their docs, free tools, and game leaderboards */
+    private function proAndToolsPages(): array
+    {
+        $pages = [];
+        $proStamp = $this->fileStamp(config_path('pro_systems.php'));
+
+        if (Route::has('services.pro')) {
+            $pages[route('services.pro')] = $proStamp;
+        }
+
+        $proDocs = app(ProDocs::class);
+        foreach (config('pro_systems', []) as $system => $config) {
+            $langStamp = $this->fileStamp(lang_path('ar/'.$config['lang'].'.php')) ?: $proStamp;
+            if (Route::has('services.pro.show')) {
+                $pages[route('services.pro.show', $system)] = $langStamp;
+            }
+            $chapters = $proDocs->chapters($system, 'ar');
+            if ($chapters !== [] && Route::has('services.pro.docs')) {
+                $pages[route('services.pro.docs', $system)] = $langStamp;
+                foreach ($chapters as $chapter) {
+                    $pages[route('services.pro.docs.show', [$system, $chapter['slug']])] = $langStamp;
+                }
+            }
+        }
+
+        if (Route::has('services.tools.index')) {
+            $toolsStamp = $this->fileStamp(base_path('Modules/SoftwareStore/Services/FreeTools.php'));
+            $pages[route('services.tools.index')] = $toolsStamp;
+            foreach (FreeTools::slugs() as $slug) {
+                $pages[FreeTools::url($slug)] = $toolsStamp;
+            }
+        }
+
+        if (Route::has('games.leaderboard')) {
+            $gamesStamp = $this->fileStamp(config_path('game_scores.php'));
+            foreach (array_keys(config('game_scores.games', [])) as $game) {
+                $pages[route('games.leaderboard', $game)] = $gamesStamp;
+            }
+        }
+
+        return $pages;
+    }
+
+    private function fileStamp(string $path): string
+    {
+        return is_file($path) ? (string) filemtime($path) : 'none';
     }
 
     /** @return array<int, string> urls that are new or changed since the last successful submit */

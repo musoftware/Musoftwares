@@ -30,7 +30,14 @@ class StoreSeo
         'gridreader' => ['برنامج فتح ملفات إكسل وCSV الكبيرة', 'Large Excel and CSV file viewer'],
         'marketing-suite' => ['أدوات تسويق إلكتروني', 'Online marketing tools'],
         'whatsapp-official' => ['واتساب الأعمال الرسمي API', 'Official WhatsApp Business API'],
+        'fanar-app' => ['لعبة ألغاز عربية بدون إنترنت', 'Offline Arabic puzzle game'],
+        'dawwar-app' => ['لعبة ألغاز التروس والماكينات بدون إنترنت', 'Offline gear and machine puzzle game'],
+        'rassa-app' => ['لعبة ترتيب المكعبات بدون إنترنت', 'Offline block board puzzle game'],
+        'alli-app' => ['لعبة تكديس البرج بدون إنترنت', 'Offline tower stacking game'],
+        'sikka-app' => ['لعبة جري ثلاثية الأبعاد بدون إنترنت', 'Offline 3D runner game'],
     ];
+
+    private const GAME_SLUGS = ['fanar-app', 'dawwar-app', 'rassa-app', 'alli-app', 'sikka-app'];
 
     /** The page title: the name, what it is in search words when the name does not say it, and the site name. */
     public function title(SoftwareProduct $product): string
@@ -129,6 +136,167 @@ class StoreSeo
                 ],
             ],
             $this->breadcrumb([[__('software.home'), url('/')], [__('software.title'), $url]]),
+        ];
+    }
+
+    /** @param Collection<int, SoftwareProduct> $products */
+    public function proIndexGraph(Collection $products): array
+    {
+        $url = route('services.pro');
+        $items = [];
+
+        foreach (config('pro_systems', []) as $system => $config) {
+            $items[] = ['url' => route('services.pro.show', $system), 'name' => __($config['lang'].'.name')];
+        }
+        foreach ($products as $product) {
+            $items[] = ['url' => $product->purchaseUrl(), 'name' => $product->localized('name')];
+        }
+
+        return [
+            [
+                '@type' => 'CollectionPage',
+                'name' => __('software.choose.pro_page_title'),
+                'description' => __('software.choose.pro_meta_description'),
+                'url' => $url,
+                'inLanguage' => app()->getLocale(),
+                'mainEntity' => [
+                    '@type' => 'ItemList',
+                    'itemListElement' => array_map(fn (array $item, int $i) => [
+                        '@type' => 'ListItem',
+                        'position' => $i + 1,
+                        'url' => $item['url'],
+                        'name' => $item['name'],
+                    ], $items, array_keys($items)),
+                ],
+            ],
+            $this->breadcrumb([
+                [__('software.home'), url('/')],
+                [__('software.title'), route('services.index')],
+                [__('software.groups.pro'), $url],
+            ]),
+        ];
+    }
+
+    /** @param array{lang: string, price?: int|float, currency?: string} $config */
+    public function proSystemGraph(string $system, array $config): array
+    {
+        $lang = $config['lang'];
+        $url = route('services.pro.show', $system);
+        $name = __($lang.'.name');
+        $modules = __($lang.'.modules');
+        $faqItems = __($lang.'.faq');
+
+        $app = [
+            '@type' => 'SoftwareApplication',
+            '@id' => $url.'#product',
+            'name' => $name,
+            'description' => __($lang.'.meta_description'),
+            'url' => $url,
+            'inLanguage' => app()->getLocale(),
+            'image' => $this->indexImage(),
+            'applicationCategory' => 'BusinessApplication',
+            'operatingSystem' => 'Web, Windows, Linux, Android, iOS',
+            'brand' => ['@type' => 'Brand', 'name' => 'Musoftware'],
+            'publisher' => ['@type' => 'Organization', 'name' => 'Musoftware', 'url' => url('/')],
+        ];
+
+        if (is_array($modules) && $modules !== []) {
+            $app['featureList'] = array_values(array_filter(array_column($modules, 'title')));
+        }
+        if (isset($config['price'])) {
+            $app['offers'] = [
+                '@type' => 'Offer',
+                'name' => $name,
+                'url' => $url,
+                'price' => $this->number((float) $config['price']),
+                'priceCurrency' => $config['currency'] ?? 'EGP',
+                'availability' => 'https://schema.org/InStock',
+            ];
+        }
+
+        $graph = [
+            $app,
+            $this->breadcrumb([
+                [__('software.home'), url('/')],
+                [__('software.title'), route('services.index')],
+                [__('software.groups.pro'), route('services.pro')],
+                [$name, $url],
+            ]),
+        ];
+
+        if (is_array($faqItems) && $faqItems !== []) {
+            $graph[] = [
+                '@type' => 'FAQPage',
+                'mainEntity' => array_map(fn (array $item) => [
+                    '@type' => 'Question',
+                    'name' => $item['q'],
+                    'acceptedAnswer' => ['@type' => 'Answer', 'text' => $item['a']],
+                ], $faqItems),
+            ];
+        }
+
+        return $graph;
+    }
+
+    /** @param array<int, array{slug: string, title: string, summary: string}> $chapters */
+    public function proDocsIndexGraph(string $system, string $lang, array $chapters): array
+    {
+        $url = route('services.pro.docs', $system);
+        $name = __($lang.'.name');
+
+        return [
+            [
+                '@type' => 'CollectionPage',
+                'name' => __('software.docs.page_title', ['name' => $name]),
+                'description' => __('software.docs.meta_description', ['name' => $name]),
+                'url' => $url,
+                'inLanguage' => app()->getLocale(),
+                'mainEntity' => [
+                    '@type' => 'ItemList',
+                    'itemListElement' => array_map(fn (array $chapter, int $i) => [
+                        '@type' => 'ListItem',
+                        'position' => $i + 1,
+                        'name' => $chapter['title'],
+                        'url' => route('services.pro.docs.show', [$system, $chapter['slug']]),
+                    ], $chapters, array_keys($chapters)),
+                ],
+            ],
+            $this->breadcrumb([
+                [__('software.home'), url('/')],
+                [__('software.title'), route('services.index')],
+                [__('software.groups.pro'), route('services.pro')],
+                [$name, route('services.pro.show', $system)],
+                [__('software.docs.title'), $url],
+            ]),
+        ];
+    }
+
+    /** @param array{title: string, summary: string} $page */
+    public function proDocsChapterGraph(string $system, string $lang, string $slug, array $page): array
+    {
+        $docsUrl = route('services.pro.docs', $system);
+        $url = route('services.pro.docs.show', [$system, $slug]);
+        $name = __($lang.'.name');
+
+        return [
+            [
+                '@type' => 'TechArticle',
+                'headline' => $page['title'],
+                'description' => $page['summary'] ?: __('software.docs.meta_description', ['name' => $name]),
+                'url' => $url,
+                'inLanguage' => app()->getLocale(),
+                'isPartOf' => ['@type' => 'WebPage', 'name' => __('software.docs.page_title', ['name' => $name]), 'url' => $docsUrl],
+                'author' => ['@type' => 'Organization', 'name' => 'Musoftware', 'url' => url('/')],
+                'publisher' => ['@type' => 'Organization', 'name' => 'Musoftware', 'url' => url('/')],
+            ],
+            $this->breadcrumb([
+                [__('software.home'), url('/')],
+                [__('software.title'), route('services.index')],
+                [__('software.groups.pro'), route('services.pro')],
+                [$name, route('services.pro.show', $system)],
+                [__('software.docs.title'), $docsUrl],
+                [$page['title'], $url],
+            ]),
         ];
     }
 
@@ -236,7 +404,8 @@ class StoreSeo
 
     private function product(SoftwareProduct $product, string $url): array
     {
-        $isProgram = $product->serial_software_id || $product->releases()->exists();
+        $isApp = $product->group() === 'apps';
+        $isProgram = $product->serial_software_id || $product->releases()->exists() || $isApp;
         $images = array_values(array_filter([...$product->galleryUrlsFor(), $product->imageUrl()]));
         $data = [
             '@type' => $isProgram ? 'SoftwareApplication' : 'Service',
@@ -251,7 +420,7 @@ class StoreSeo
         ];
 
         if ($isProgram) {
-            $data += $this->applicationFields($product);
+            $data += $this->applicationFields($product, $isApp);
         } else {
             $data['provider'] = ['@type' => 'Organization', 'name' => 'Musoftware', 'url' => url('/')];
             $data['serviceType'] = $product->localized('tagline');
@@ -265,12 +434,15 @@ class StoreSeo
         return $data;
     }
 
-    private function applicationFields(SoftwareProduct $product): array
+    private function applicationFields(SoftwareProduct $product, bool $isApp = false): array
     {
         $features = $product->landingCopy()['details']['list'] ?? [];
+        $category = $isApp
+            ? (in_array($product->slug, self::GAME_SLUGS, true) ? 'GameApplication' : 'MobileApplication')
+            : 'BusinessApplication';
         $fields = [
-            'applicationCategory' => 'BusinessApplication',
-            'operatingSystem' => 'Windows 10, Windows 11, macOS',
+            'applicationCategory' => $category,
+            'operatingSystem' => $isApp ? 'Android' : 'Windows 10, Windows 11, macOS',
             'screenshot' => $product->galleryUrlsFor(),
         ];
 

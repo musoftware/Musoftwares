@@ -418,6 +418,13 @@ class GenerateAiFilesCommand extends Command
         $robotsContent .= "Allow: /\n";
         $robotsContent .= "Disallow: /admin/\n";
         $robotsContent .= "Disallow: /seller/\n";
+        $robotsContent .= "Disallow: /client/\n";
+        $robotsContent .= "Disallow: /dashboard\n";
+        $robotsContent .= "Disallow: /login\n";
+        $robotsContent .= "Disallow: /register\n";
+        $robotsContent .= "Disallow: /api/\n";
+        $robotsContent .= "Disallow: /assistant/\n";
+        $robotsContent .= "Disallow: /mobile/connect\n";
         $robotsContent .= "Disallow: /marketplace/dashboard\n";
         $robotsContent .= "Disallow: /software-orders/\n";
         $robotsContent .= "Disallow: /updates/\n\n";
@@ -447,6 +454,7 @@ class GenerateAiFilesCommand extends Command
         $robotsContent .= "Disallow: /seller/\n\n";
 
         $robotsContent .= "Sitemap: {$baseUrl}/sitemap.xml\n";
+        $robotsContent .= "Sitemap: {$baseUrl}/sitemaps/pages.xml\n";
         File::put($this->outputPath('robots.txt'), $robotsContent);
         $this->info('Created public/robots.txt');
 
@@ -516,7 +524,20 @@ class GenerateAiFilesCommand extends Command
         // route() must print the public address even when this runs on a PC with a local APP_URL
         \Illuminate\Support\Facades\URL::forceRootUrl($baseUrl);
 
-        $out = "\n## ".($isArabic ? 'البرامج والخدمات' : 'Programs and Services')."\n\n";
+        $out = "\n## ".($isArabic ? 'أنظمة الشركات PRO' : 'Enterprise PRO Systems')."\n\n";
+        $out .= '- '.($isArabic ? 'كل أنظمة PRO' : 'All PRO Systems').": {$baseUrl}/services/pro".($isArabic ? '?lang=ar' : '')."\n\n";
+        foreach (config('pro_systems', []) as $system => $config) {
+            $langKey = $config['lang'];
+            $sysUrl = "{$baseUrl}/services/pro/{$system}".($isArabic ? '?lang=ar' : '');
+            $docsUrl = "{$baseUrl}/services/pro/{$system}/docs".($isArabic ? '?lang=ar' : '');
+            $out .= "### ".__($langKey.'.name')."\n";
+            $out .= '- '.($isArabic ? 'الصفحة' : 'Page').": {$sysUrl}\n";
+            $out .= '- '.($isArabic ? 'التوثيق الكامل' : 'Full Documentation').": {$docsUrl}\n";
+            $out .= '- '.($isArabic ? 'السعر' : 'Price').': '.__($langKey.'.price')."\n";
+            $out .= '- '.($isArabic ? 'الوصف' : 'Summary').': '.__($langKey.'.meta_description')."\n\n";
+        }
+
+        $out .= "\n## ".($isArabic ? 'البرامج والخدمات' : 'Programs and Services')."\n\n";
         $out .= ($isArabic ? 'كل صفحة ليها نسخة Markdown كاملة بنفس الرابط وفي آخره .md' : 'Every page has a full Markdown copy at the same address ending in .md')."\n\n";
         $seo = app(StoreSeo::class);
 

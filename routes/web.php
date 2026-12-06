@@ -272,6 +272,12 @@ Route::get('/{locale}/{path?}', [LocaleRedirectController::class, 'redirect'])
     ->where('path', '.*')
     ->name('locale.redirect');
 
+// Retired multi-language prefixes: answer 410 Gone so Google drops them fast instead of retrying 404s
+Route::get('/{retiredLocale}/{path?}', fn () => abort(410))
+    ->where('retiredLocale', 'da|it|ru|cs|sv|no|nb|pl|de|fr|es|pt|nl|tr|hu|ro|el|fi|uk|bg|hr|sk|sl|sr|zh|ja|ko|id|vi|th|hi|ur|fa')
+    ->where('path', '.*');
+Route::permanentRedirect('/free-download', '/services');
+
 // The free tools moved into /services (tools.musoftwares.com was retired). Keep old links and
 // search results working; /tools/cost and /tools/website-cost go to /estimator (above).
 Route::post('/tools/lead-capture', [PublicToolsController::class, 'captureLead'])->name('public.tools.lead-capture');

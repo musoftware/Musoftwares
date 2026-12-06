@@ -118,4 +118,17 @@ return [
     'login_here' => 'Sign in here',
     'download_starting_automatically' => 'Download starting automatically...',
     'apply_coupon_and_proceed' => 'Apply Coupon & Complete Order',
+    'pro_gallery' => [
+        'title' => 'Inside the system',
+        'subtitle' => 'Browse each part of the system. Tap the info icon for a short explanation and jump straight to its documentation.',
+        'categories_label' => 'System parts',
+        'previous' => 'Previous image',
+        'next' => 'Next image',
+        'scroll_left' => 'Scroll left',
+        'scroll_right' => 'Scroll right',
+        'info_label' => 'View summary and open documentation: :title',
+        'open_docs' => 'Read full documentation',
+        'zoom_label' => 'Zoom image: :title',
+        'close_lightbox' => 'Close image preview',
+    ],
 ];

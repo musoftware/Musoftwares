@@ -10,7 +10,7 @@
     'canonical' => \App\Support\LocaleUrl::canonical(route($pageRoute)),
 ])
 
-@include('softwarestore::landing.seo-index', ['products' => $products, 'pageUrl' => route($pageRoute)])
+@include('softwarestore::landing.seo-index', ['products' => $products, 'pageUrl' => route($pageRoute), 'isPro' => $isPro])
 
 @section('content')
 @include('softwarestore::landing.language')

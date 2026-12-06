@@ -113,7 +113,7 @@ class BlogController extends Controller
         $isIndexable = in_array($article->language, ['ar', 'en'], true)
             && ! str_starts_with((string) $article->slug, '-');
 
-        return view('public.blog.show', [
+        $response = response()->view('public.blog.show', [
             'article' => $article,
             'title' => ($article->meta_title ?: $article->title).' | Musoftware',
             'description' => $article->meta_description ?: $article->excerpt,
@@ -124,6 +124,12 @@ class BlogController extends Controller
             'readingMinutes' => $seo->readingMinutes($article),
             'robots' => $isIndexable ? null : 'noindex, nofollow',
         ]);
+
+        if (! $isIndexable) {
+            $response->header('X-Robots-Tag', 'noindex, nofollow');
+        }
+
+        return $response;
     }
 
     /** The Arabic address of an English article, for visitors who can only see Arabic. */

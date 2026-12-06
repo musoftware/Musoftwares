@@ -1,16 +1,20 @@
-@php $canonical = \App\Support\LocaleUrl::canonical(route('services.pro.show', $system)); @endphp
+@php
+    $storeSeo = app(\Modules\SoftwareStore\Services\StoreSeo::class);
+    $canonical = \App\Support\LocaleUrl::canonical(route('services.pro.show', $system));
+@endphp
 @extends('layouts.public', [
     'title' => __($lang.'.page_title'),
     'description' => __($lang.'.meta_description'),
-    'image' => app(\Modules\SoftwareStore\Services\StoreSeo::class)->indexImage(),
+    'image' => $storeSeo->indexImage(),
     'canonical' => $canonical,
 ])
 
 @push('head')
     <meta name="robots" content="index,follow,max-image-preview:large">
-    @foreach (app(\Modules\SoftwareStore\Services\StoreSeo::class)->alternates(route('services.pro.show', $system)) as $hreflang => $href)
+    @foreach ($storeSeo->alternates(route('services.pro.show', $system)) as $hreflang => $href)
         <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $href }}">
     @endforeach
+    <script type="application/ld+json">{!! $storeSeo->toJson($storeSeo->proSystemGraph($system, config('pro_systems.'.$system))) !!}</script>
 @endpush
 
 @section('content')

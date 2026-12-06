@@ -93,10 +93,21 @@ class SitemapController extends Controller
             }
         }
 
+        $proDocs = app(\Modules\SoftwareStore\Services\ProDocs::class);
         foreach (array_keys(config('pro_systems', [])) as $system) {
             $urls[] = $this->url(route('services.pro.show', $system), $today, 'weekly', '0.8');
-            foreach (app(\Modules\SoftwareStore\Services\ProDocs::class)->chapters($system, 'ar') as $chapter) {
-                $urls[] = $this->url(route('services.pro.docs.show', [$system, $chapter['slug']]), $today, 'monthly', '0.6');
+            $chapters = $proDocs->chapters($system, 'ar');
+            if ($chapters !== []) {
+                $urls[] = $this->url(route('services.pro.docs', $system), $today, 'weekly', '0.7');
+                foreach ($chapters as $chapter) {
+                    $urls[] = $this->url(route('services.pro.docs.show', [$system, $chapter['slug']]), $today, 'monthly', '0.6');
+                }
+            }
+        }
+
+        if (Route::has('games.leaderboard')) {
+            foreach (array_keys(config('game_scores.games', [])) as $game) {
+                $urls[] = $this->url(route('games.leaderboard', $game), $today, 'daily', '0.6');
             }
         }
 
