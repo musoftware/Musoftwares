@@ -1,6 +1,6 @@
 # Hosting and System Requirements
 
-ProMarket runs on one Linux server with Docker, on your own server or hosted by us, with automatic HTTPS, daily backups and safe deploys. This chapter lists what you need and how the system is installed and run.
+ProMarket runs on one Linux server with Docker, on your own server (we do not host it), with automatic HTTPS, daily backups and safe deploys. This chapter lists what you need and how the system is installed and run.
 
 ## Purpose
 
@@ -65,13 +65,13 @@ A marketplace must stay up at dinner time. The setup is simple enough to run on 
 
 A script builds the Android apps against your API and publishes them on your website's app download page.
 
-## Hosting with us
+## Your servers only
 
-If you prefer, we host ProMarket for you. The hosting fee is as agreed in your contract.
+ProMarket runs only on servers you own or rent. We install it there and hand it over, with the full source code, so your data and your system stay with you. We do not offer hosting for ProMarket.
 
 ## Status
 
 | Part | Status |
 |---|---|
 | Docker setup, deploy script, automatic HTTPS, releases and rollback, nightly backup, restore test, health checks, safe settings | In the demo build |
-| Installation on your server or our hosting | First release (v1) |
+| Installation on your own server | First release (v1) |

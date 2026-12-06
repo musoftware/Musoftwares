@@ -72,9 +72,10 @@ ProMarket costs **300,000 EGP, one payment**. The full list of what the price in
 - Setup of zones, delivery fees, commissions and the business types you start with.
 - Training for your team.
 - Close support for the first two weeks after go-live.
-- Installation on your own server, or hosting with us.
+- The full source code of the server, the panels, the website and every app.
+- Installation on your own servers. We do not host ProMarket.
 
-Some points are set in your contract and not fixed in this guide, for example the free support period after the first two weeks, the yearly maintenance fee, hosting fees and source code terms. Each one is marked "as agreed in your contract" where it appears.
+Some points are set in your contract and not fixed in this guide, for example the free support period after the first two weeks and the yearly maintenance fee. Each one is marked "as agreed in your contract" where it appears.
 
 ## How buying works
 

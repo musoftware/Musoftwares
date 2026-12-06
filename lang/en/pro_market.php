@@ -86,7 +86,8 @@ return [
         'Setup of zones, delivery fees, commissions and the business types you start with',
         'Training for your team: admin, operations, finance and store onboarding',
         'Close support for the first two weeks after go-live',
-        'On your own server, or hosted by us',
+        'The full source code of the server, panels, website and every app',
+        'Installed on your own servers; we do not host it',
         'You can export your data at any time',
     ],
 

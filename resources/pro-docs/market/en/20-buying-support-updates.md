@@ -9,7 +9,7 @@ This chapter explains how you buy ProMarket step by step, what the price of EGP 
 | 1. Deposit and live demo | You pay a deposit of EGP 10,000 online by card. It books a live demo where we follow a full order from the customer to the door. The deposit comes off the price when you buy. It is not refunded if you do not buy. |
 | 2. Study and written plan | We study your plan: your brand, your first zones, the business types, payment methods and the stores and couriers you start with. You get a written plan with the timeline. |
 | 3. Contract | We sign a contract with the scope, the timeline, the payment schedule and the support terms. Payment terms are as agreed in your contract. |
-| 4. Setup | Your brand on every app, installation on your server or our hosting, zones, delivery fees, commissions, payment gateway, SMS and push. |
+| 4. Setup | Your brand on every app, installation on your own server, zones, delivery fees, commissions, payment gateway, SMS and push. |
 | 5. Apps on the stores | We build your apps and help you publish them under your own Google Play and Apple developer accounts. |
 | 6. Training | Training by role: owner and admin, operations and dispatch, support, finance, and how to onboard stores and couriers. |
 | 7. Go-live | You open your first zone. We give two weeks of close support right after go-live. |
@@ -21,7 +21,8 @@ The price of EGP 300,000 (about USD 5,500) includes:
 - ProMarket for your company, under your own brand and name, with no licence fee and no lock.
 - The customer, store and courier apps with your name and logo, and the ride driver and all-in-one apps if you want them.
 - The website, the admin panel and the store panel on your domain.
-- Installation on your server, or setup on our hosting.
+- Installation on your own server.
+- The full source code of the server, the panels, the website and every app.
 - Setup of zones, delivery fees, commissions and the business types you start with.
 - Connection of your payment gateway, SMS provider and push.
 - Help to publish your apps under your own developer accounts.
@@ -35,14 +36,12 @@ The following points are set in your contract:
 |---|---|
 | Free support period after the two weeks of close support | As agreed in your contract |
 | Yearly maintenance fee | As agreed in your contract |
-| Hosting fee (if we host) | As agreed in your contract |
 | Changes beyond the standard system | As agreed in your contract |
 | Number of training sessions and attendees | As agreed in your contract |
-| Source code | As agreed in your contract |
 | Linking to ProERP (ProERP is sold separately) | As agreed in your contract |
 | Payment schedule | As agreed in your contract |
 
-Your outside accounts are in your name and paid by you: the server (if you host it), the domain, the SMS provider, the payment gateway, Firebase and the developer accounts.
+Your outside accounts are in your name and paid by you: the server, the domain, the SMS provider, the payment gateway, Firebase and the developer accounts.
 
 ## Support
 

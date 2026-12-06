@@ -18,7 +18,7 @@ The live demo is prepared for your plan and takes real time from our team. The E
 
 ### Do I get the source code?
 
-As agreed in your contract.
+Yes. You get the full source code of the server, the admin and store panels, the website and every app, so your own developers can change it later.
 
 ### Can I pay in installments?
 
@@ -86,7 +86,7 @@ One Linux server with Docker (2 CPU and 4 GB RAM to start), a domain with three 
 
 ### Can I host it myself?
 
-Yes, on your own server. Or we host it for you, with the hosting fee as agreed in your contract.
+Yes, and only on your own servers. We install it there for you, and we do not host it.
 
 ### Who owns the data?
 
