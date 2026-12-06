@@ -63,6 +63,12 @@
                     <span class="flex w-11 h-11 items-center justify-center rounded-2xl bg-[#0071e3]/10 text-xl text-[#0071e3]"><i class="{{ $module['icon'] }}" aria-hidden="true"></i></span>
                     <h3 class="mt-4 text-lg font-bold">{{ $module['title'] }}</h3>
                     <p class="mt-2 text-sm text-[#1d1d1f]/60 leading-relaxed">{{ $module['text'] }}</p>
+                    @if (! empty($module['later']))
+                        <p class="mt-3 flex gap-1.5 text-sm font-semibold text-[#b45309]">
+                            <i class="ri-time-line" aria-hidden="true"></i>
+                            <span>{{ $module['later'] === true ? __('software.pro_later') : __('software.pro_later_items', ['items' => $module['later']]) }}</span>
+                        </p>
+                    @endif
                 </div>
             @endforeach
         </div>
