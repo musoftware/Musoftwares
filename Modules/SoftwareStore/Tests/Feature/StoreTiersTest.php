@@ -4,7 +4,9 @@ namespace Modules\SoftwareStore\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\SoftwareStore\Database\Seeders\SoftwareProductSeeder;
+use Modules\SoftwareStore\Models\SoftwareOrder;
 use Modules\SoftwareStore\Models\SoftwareProduct;
+use Modules\SoftwareStore\Services\SoftwareOrderService;
 use Tests\TestCase;
 
 class StoreTiersTest extends TestCase
@@ -49,6 +51,28 @@ class StoreTiersTest extends TestCase
             ->assertSee('href="'.route('services.pro').'"', false);
 
         $this->get('/services/pro/nothing-here')->assertNotFound();
+    }
+
+    public function test_the_live_demo_is_booked_with_a_deposit_paid_online_and_never_listed(): void
+    {
+        config(['services.kashier.merchant_id' => 'MID-1', 'services.kashier.secret_key' => 'secret', 'services.kashier.mode' => 'test']);
+
+        $this->get('/services/pro/erp')->assertSee('action="'.route('software.orders.store', 'pro-erp-deposit').'"', false)->assertSee('10,000');
+        $deposit = SoftwareProduct::where('slug', 'pro-erp-deposit')->firstOrFail();
+        $this->assertFalse($deposit->is_active);
+        $this->assertSame(10000.0, $deposit->salePrice());
+
+        $this->post('/services/pro-erp-deposit/order', ['client_name' => 'Sara', 'client_email' => 'sara@example.com', 'client_whatsapp' => '+201000000000'])
+            ->assertRedirect();
+        $order = SoftwareOrder::where('software_product_id', $deposit->id)->firstOrFail();
+        $this->assertSame(10000.0, (float) $order->amount);
+
+        app(SoftwareOrderService::class)->markPaid($order, 'TX-1');
+        $this->get(route('software.orders.success', $order->uuid))->assertOk();
+
+        $this->get('/services/pro')->assertDontSee(route('website-services.show', 'pro-erp-deposit'));
+        $this->get('/services/pro-erp-deposit')->assertNotFound();
+        $this->get('/sitemaps/pages.xml')->assertDontSee('pro-erp-deposit');
     }
 
     public function test_sitemap_lists_the_pro_page(): void

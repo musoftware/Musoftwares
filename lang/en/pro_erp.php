@@ -9,11 +9,16 @@ return [
     'lead' => 'Accounts, stock, sales, purchasing, POS, HR and payroll in one place. Arabic first, ready for Egyptian tax rules, and shaped to the way you work.',
     'price' => 'EGP 300,000',
     'price_note' => 'One payment per company, no fee per user.',
-    'demo_action' => 'Request a live demo',
+    'demo_action' => 'Book a live demo',
     'whatsapp_action' => 'Ask on WhatsApp',
     'whatsapp_text' => 'Hello, I would like to know more about ProERP',
+    'deposit_name' => 'ProERP deposit',
+    'deposit_title' => 'Book a live demo with a deposit of :amount',
+    'deposit_text' => 'The deposit books a live demo on work like yours, where we hear your needs in detail. If you go ahead, the deposit comes off the EGP 300,000. If you do not, the deposit is not refunded, because it pays for preparing and giving the demo.',
+    'deposit_action' => 'Pay the deposit and book',
+    'deposit_note' => 'Paid online by card. After payment we contact you on WhatsApp to set the demo time.',
     'trial_title' => 'Try it for 24 hours',
-    'trial_text' => 'A trial copy with a ready company and sample data, where you try invoices, stock and reports yourself. We are preparing it now. Until it opens, we show it to you live and answer every question.',
+    'trial_text' => 'A trial copy with a ready company and sample data, where you try invoices, stock and reports yourself. We are preparing it now. Until it opens, book a live demo and we answer every question.',
     'trial_soon' => 'The trial opens soon',
     'first_companies' => 'We are taking requests from the first companies now.',
 
@@ -70,7 +75,7 @@ return [
 
     'steps_title' => 'How we work',
     'steps' => [
-        ['title' => 'Live demo', 'text' => 'We show you the system on work like yours and hear what you need.'],
+        ['title' => 'Deposit and live demo', 'text' => 'You pay a deposit of EGP 10,000 that comes off the price, and we set a time to show you the system on work like yours and hear what you need.'],
         ['title' => 'Plan', 'text' => 'We write down the scope, the template, the changes and the dates.'],
         ['title' => 'Setup and data', 'text' => 'We set up the company and move customers, items and balances.'],
         ['title' => 'Training and go-live', 'text' => 'We train the team and run it with you until work flows.'],
@@ -79,6 +84,7 @@ return [
     'faq_title' => 'Common questions',
     'faq' => [
         ['q' => 'What is the difference between a Simple system and PRO?', 'a' => 'A Simple system does one job, like a cashier or a debt book. It has a fair price and you try it on your own. PRO is for the whole company with all its departments and branches, and we set it up, move your data and train your team.'],
+        ['q' => 'Why is there a deposit before the demo?', 'a' => 'A live demo is prepared on work like yours and takes our team\'s time, so the deposit makes sure that time goes to a serious company. If you buy, the EGP 10,000 comes off the price.'],
         ['q' => 'Do I pay every month?', 'a' => 'No. It is one payment and the system keeps working. If you want updates and support after the support period, there is an optional yearly plan.'],
         ['q' => 'Does it work without internet?', 'a' => 'The POS keeps working when the internet drops and sends when it is back. If the system is on a server in your company, it works on your local network.'],
         ['q' => 'Can I move my data from my old system?', 'a' => 'Yes. We move customers, suppliers, items, the chart of accounts and opening balances from Excel or your old system.'],

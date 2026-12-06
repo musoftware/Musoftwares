@@ -21,7 +21,7 @@
         <p class="mt-6 text-3xl font-bold">{{ __($lang.'.price') }}</p>
         <p class="mt-1 text-sm text-white/60">{{ __($lang.'.price_note') }}</p>
         <div class="mt-6 flex flex-wrap gap-3">
-            <a href="{{ route('custom-solutions') }}" class="inline-flex min-h-12 items-center justify-center rounded-full bg-white px-6 text-base font-semibold text-[#1d1d1f] hover:bg-white/90">{{ __($lang.'.demo_action') }}</a>
+            <a href="#deposit" class="inline-flex min-h-12 items-center justify-center rounded-full bg-white px-6 text-base font-semibold text-[#1d1d1f] hover:bg-white/90">{{ __($lang.'.demo_action') }}</a>
             <a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/30 px-6 text-base font-semibold text-white hover:bg-white/10"><i class="ri-whatsapp-line" aria-hidden="true"></i> {{ __($lang.'.whatsapp_action') }}</a>
         </div>
         <p class="mt-4 text-sm text-white/60">{{ __($lang.'.first_companies') }}</p>
@@ -33,6 +33,28 @@
             <span class="block mt-2 text-sm text-[#1d1d1f]/60 leading-relaxed">{{ __($lang.'.trial_text') }}</span>
         </span>
         <span class="inline-flex min-h-11 items-center rounded-full bg-black/5 px-5 text-sm font-semibold text-[#1d1d1f]/70">{{ __($lang.'.trial_soon') }}</span>
+    </section>
+
+    <section id="deposit" class="mt-6 rounded-[24px] bg-white border border-black/5 shadow-sm p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-6 scroll-mt-24">
+        <div>
+            <h2 class="text-2xl font-bold">{{ __($lang.'.deposit_title', ['amount' => $deposit->money($deposit->salePrice()).' '.$deposit->saleCurrency()]) }}</h2>
+            <p class="mt-3 text-sm text-[#1d1d1f]/70 leading-relaxed">{{ __($lang.'.deposit_text') }}</p>
+            <p class="mt-3 text-sm text-[#1d1d1f]/60">{{ __($lang.'.deposit_note') }}</p>
+        </div>
+        <form method="POST" action="{{ route('software.orders.store', $deposit->slug) }}" class="space-y-4">
+            @csrf
+            @if (session('error'))<p class="text-sm text-red-600" role="alert">{{ session('error') }}</p>@endif
+            @foreach ([['client_name', 'name', 'text', 'name'], ['client_email', 'email', 'email', 'email'], ['client_whatsapp', 'whatsapp', 'tel', 'tel']] as [$field, $label, $type, $autocomplete])
+                <div>
+                    <label for="deposit-{{ $field }}" class="block text-sm font-medium mb-1">{{ __('software.'.$label) }}</label>
+                    <input id="deposit-{{ $field }}" name="{{ $field }}" type="{{ $type }}" autocomplete="{{ $autocomplete }}" value="{{ old($field) }}" required dir="ltr"
+                           class="w-full h-12 px-4 rounded-xl border border-black/15 text-base focus:outline-none focus:ring-2 focus:ring-[#0071e3]">
+                    @error($field)<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                </div>
+            @endforeach
+            @include('partials.guest-order-captcha')
+            <button type="submit" class="w-full min-h-12 rounded-xl bg-[#1d1d1f] px-4 text-base font-semibold text-white hover:bg-black">{{ __($lang.'.deposit_action') }} &middot; {{ $deposit->money($deposit->salePrice()) }} {{ $deposit->saleCurrency() }}</button>
+        </form>
     </section>
 
     <section class="mt-16">
@@ -132,6 +154,6 @@
     </section>
 
     <section class="mt-16 text-center">
-        <a href="{{ route('custom-solutions') }}" class="inline-flex min-h-12 items-center justify-center rounded-full bg-[#1d1d1f] px-8 text-base font-semibold text-white hover:bg-black">{{ __($lang.'.demo_action') }}</a>
+        <a href="#deposit" class="inline-flex min-h-12 items-center justify-center rounded-full bg-[#1d1d1f] px-8 text-base font-semibold text-white hover:bg-black">{{ __($lang.'.demo_action') }}</a>
     </section>
 </div>

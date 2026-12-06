@@ -240,7 +240,9 @@ class SoftwareProduct extends Model
     /** A program can be ordered when it is on the website, or when this visitor holds an unexpired shared link. */
     public function canBeOrdered(): bool
     {
-        return $this->is_active || (int) session("software_share.{$this->id}") > now()->timestamp;
+        return $this->is_active
+            || (int) session("software_share.{$this->id}") > now()->timestamp
+            || \Modules\SoftwareStore\Services\ProDeposit::isDeposit($this);
     }
 
     public function releases(): HasMany
