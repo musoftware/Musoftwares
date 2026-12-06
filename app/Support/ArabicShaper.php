@@ -29,6 +29,10 @@ final class ArabicShaper
     /** lam followed by an alef is one letter: [isolated, final] */
     private const LAM_ALEF = ['آ' => ['ﻵ', 'ﻶ'], 'أ' => ['ﻷ', 'ﻸ'], 'إ' => ['ﻹ', 'ﻺ'], 'ا' => ['ﻻ', 'ﻼ']];
 
+    private const MIRRORED = ['(' => ')', ')' => '(', '[' => ']', ']' => '[', '«' => '»', '»' => '«'];
+
+    private const LTR_RUN = '/[A-Za-z0-9@#_£€$%]+(?:[ .,:\/+\-]+[A-Za-z0-9@#_£€$%]+)*/u';
+
     public static function forImage(string $text): string
     {
         if (preg_match('/\p{Arabic}/u', $text) !== 1) {
@@ -81,11 +85,19 @@ final class ArabicShaper
         return count(self::FORMS[$letter] ?? []) === 4;
     }
 
-    /** Right-to-left: the whole line is reversed, then each run of Latin letters or digits is turned back. */
+    /**
+     * Right-to-left: the whole line is reversed and brackets are turned to face the other way,
+     * then each run of Latin letters or digits (with the dots, colons and dashes inside it, as in 10:00 or e£3,024) is turned back.
+     */
     private static function visualOrder(string $text): string
     {
-        $reversed = implode('', array_reverse(mb_str_split($text)));
+        $reversed = strtr(self::reverse($text), self::MIRRORED);
 
-        return (string) preg_replace_callback('/[A-Za-z0-9@.+#_\-]+(?:[ ][A-Za-z0-9@.+#_\-]+)*/u', fn (array $run) => strrev($run[0]), $reversed);
+        return (string) preg_replace_callback(self::LTR_RUN, fn (array $run) => self::reverse($run[0]), $reversed);
+    }
+
+    private static function reverse(string $text): string
+    {
+        return implode('', array_reverse(mb_str_split($text)));
     }
 }

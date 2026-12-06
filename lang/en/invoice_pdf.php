@@ -1,6 +1,6 @@
 <?php
 
-// Invoice PDF (DomPDF). Rendered in English: DomPDF cannot join Arabic letters.
+// Invoice PDF (DomPDF). Arabic text is joined by App\Support\ArabicPdf before DomPDF draws it.
 return [
     'invoice' => 'Invoice',
     'number' => 'Invoice no.',

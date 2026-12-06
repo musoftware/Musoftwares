@@ -2,21 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\WebsiteService;
-use App\Services\IpGeolocationService;
-use App\Services\PricingService;
-use App\Services\ProjectEstimatorDataService;
-use App\Traits\ConvertsCurrency;
 use App\Models\Project;
+use App\Models\WebsiteService;
 use App\Services\PortfolioData;
+use App\Services\ProjectEstimatorDataService;
+use App\Support\ArabicPdf;
+use App\Support\PageSeo;
+use App\Support\PrivacySettings;
+use App\Traits\ConvertsCurrency;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
-use App\Support\PageSeo;
 use Inertia\Inertia;
+use Modules\SoftwareStore\Services\StoreHighlights;
 
 class HomeController extends Controller
 {
@@ -25,7 +25,7 @@ class HomeController extends Controller
     /** Client projects on the homepage: a website, a store, a factory site, two systems and a platform. */
     private const HOME_WORK = ['acelbay', 'umkhalid-mixing', 'alsawan-foods', 'food-lab', 'airtech', 'kbdny'];
 
-    public function index(Request $request, \Modules\SoftwareStore\Services\StoreHighlights $store)
+    public function index(Request $request, StoreHighlights $store)
     {
         $isAr = app()->getLocale() === 'ar';
 
@@ -57,7 +57,7 @@ class HomeController extends Controller
     {
         $project = PortfolioData::find($slug);
 
-        if (!$project) {
+        if (! $project) {
             // Also check by slugified title if needed
             $all = PortfolioData::all();
             foreach ($all as $item) {
@@ -74,11 +74,11 @@ class HomeController extends Controller
         abort_if(! $project, 404);
 
         $locale = app()->getLocale();
-        $title = ($project['title_' . $locale] ?? $project['title_en']).__('seo.suffix');
-        $description = Str::limit($project['desc_' . $locale] ?? $project['desc_en'], 160);
+        $title = ($project['title_'.$locale] ?? $project['title_en']).__('seo.suffix');
+        $description = Str::limit($project['desc_'.$locale] ?? $project['desc_en'], 160);
 
-        $viewName = view()->exists("public.portfolio.{$slug}") 
-            ? "public.portfolio.{$slug}" 
+        $viewName = view()->exists("public.portfolio.{$slug}")
+            ? "public.portfolio.{$slug}"
             : 'public.portfolio.layout';
 
         $image = ! empty($project['img'])
@@ -163,11 +163,6 @@ class HomeController extends Controller
         return view('public.how-we-work', PageSeo::for('how_we_work'));
     }
 
-
-
-
-
-
     public function company()
     {
         return redirect()->route('company.about');
@@ -196,7 +191,7 @@ class HomeController extends Controller
     public function privacyPolicy()
     {
         return view('public.legal.privacy', array_merge(PageSeo::for('privacy'), [
-            'legalInfo' => \App\Support\PrivacySettings::legalInfo(),
+            'legalInfo' => PrivacySettings::legalInfo(),
         ]));
     }
 
@@ -227,7 +222,7 @@ class HomeController extends Controller
 
     public function estimator(Request $request)
     {
-        $estimator = new ProjectEstimatorDataService();
+        $estimator = new ProjectEstimatorDataService;
         $rate = $estimator->usdToEgpRate();
         $estimatorData = $estimator->getEstimatorData($rate);
 
@@ -238,7 +233,7 @@ class HomeController extends Controller
         $isAr = app()->getLocale() === 'ar';
 
         return Inertia::render('Public/Estimator', array_merge($estimatorData, [
-            'exchangeRate' => (float)$rate,
+            'exchangeRate' => (float) $rate,
             'canLogin' => Route::has('login'),
             'canRegister' => Route::has('register'),
         ]))->withViewData([
@@ -277,11 +272,11 @@ class HomeController extends Controller
             'platforms_summary' => 'nullable|string|max:255',
         ]);
 
-        $code = 'QT-' . date('Ymd') . '-' . strtoupper(Str::random(5));
+        $code = 'QT-'.date('Ymd').'-'.strtoupper(Str::random(5));
         $nowCairo = now()->timezone('Africa/Cairo');
 
         $validated['code'] = $code;
-        $validated['cairo_date'] = $nowCairo->format('M d, Y - h:i A') . ' (Cairo Time)';
+        $validated['cairo_date'] = $nowCairo->format('M d, Y - h:i A').' (Cairo Time)';
         $validated['valid_until'] = $nowCairo->addDays(30)->format('M d, Y');
         $validated['exchange_rate'] = $validated['exchange_rate'] ?? 50.0;
         $validated['is_usd'] = $validated['is_usd'] ?? true;
@@ -303,40 +298,42 @@ class HomeController extends Controller
     {
         $quote = Cache::get("quotation:{$code}");
 
-        if (!$quote) {
+        if (! $quote) {
             $filePath = storage_path("app/quotations/{$code}.json");
             if (file_exists($filePath)) {
                 $quote = json_decode(file_get_contents($filePath), true);
             }
         }
 
-        if (!$quote && in_array($code, ['demo', 'preview'])) {
+        if (! $quote && in_array($code, ['demo', 'preview'])) {
             $quote = $this->getDemoQuotationPayload();
         }
 
-        if (!$quote) {
+        if (! $quote) {
             // Fallback sample quote or 404
             abort(404, 'Quotation not found or has expired.');
         }
 
         // Formatter closure
-        $quote['formatter'] = function($usdVal) use ($quote) {
-            if (!($quote['is_usd'] ?? true)) {
+        $quote['formatter'] = function ($usdVal) use ($quote) {
+            if (! ($quote['is_usd'] ?? true)) {
                 $egp = round($usdVal * ($quote['exchange_rate'] ?? 50.0));
-                return number_format($egp) . ' EGP';
+
+                return number_format($egp).' EGP';
             }
-            return '$' . number_format($usdVal);
+
+            return '$'.number_format($usdVal);
         };
 
         // WhatsApp direct link
         $phoneNumber = '201015218548';
-        $totalDisplay = ($quote['is_usd'] ?? true) 
-            ? '$' . number_format($quote['total_usd']) 
-            : number_format($quote['total_egp']) . ' EGP';
+        $totalDisplay = ($quote['is_usd'] ?? true)
+            ? '$'.number_format($quote['total_usd'])
+            : number_format($quote['total_egp']).' EGP';
 
         $summary = $quote['platforms_summary'] ?? 'Custom Software Infrastructure';
         $whatsappMsg = "Hello Mahmoud, I am reviewing official quotation #{$code} for ({$summary}) totaling {$totalDisplay}. Let's discuss proceeding with this scope!";
-        $whatsappUrl = 'https://wa.me/' . $phoneNumber . '?text=' . urlencode($whatsappMsg);
+        $whatsappUrl = 'https://wa.me/'.$phoneNumber.'?text='.urlencode($whatsappMsg);
 
         return view('quotations.show', compact('quote', 'whatsappUrl'));
     }
@@ -348,39 +345,38 @@ class HomeController extends Controller
     {
         $quote = Cache::get("quotation:{$code}");
 
-        if (!$quote) {
+        if (! $quote) {
             $filePath = storage_path("app/quotations/{$code}.json");
             if (file_exists($filePath)) {
                 $quote = json_decode(file_get_contents($filePath), true);
             }
         }
 
-        if (!$quote && in_array($code, ['demo', 'preview'])) {
+        if (! $quote && in_array($code, ['demo', 'preview'])) {
             $quote = $this->getDemoQuotationPayload();
         }
 
-        if (!$quote) {
+        if (! $quote) {
             abort(404, 'Quotation not found or has expired.');
         }
 
-        $quote['formatter'] = function($usdVal) use ($quote) {
-            if (!($quote['is_usd'] ?? true)) {
+        $quote['formatter'] = function ($usdVal) use ($quote) {
+            if (! ($quote['is_usd'] ?? true)) {
                 $egp = round($usdVal * ($quote['exchange_rate'] ?? 50.0));
-                return number_format($egp) . ' EGP';
+
+                return number_format($egp).' EGP';
             }
-            return '$' . number_format($usdVal);
+
+            return '$'.number_format($usdVal);
         };
 
         $whatsappUrl = null;
 
-        if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
-            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('quotations.show', compact('quote', 'whatsappUrl'))
-                ->setPaper('a4', 'portrait')
-                ->setOptions([
-                    'isHtml5ParserEnabled' => true,
-                    'isRemoteEnabled' => true,
-                    'defaultFont' => 'sans-serif',
-                ]);
+        if (class_exists(Pdf::class)) {
+            $pdf = ArabicPdf::fromView('quotations.show', compact('quote', 'whatsappUrl'), [
+                'isHtml5ParserEnabled' => true,
+                'isRemoteEnabled' => true,
+            ])->setPaper('a4', 'portrait');
 
             return $pdf->download("{$code}.pdf");
         }
@@ -478,11 +474,10 @@ class HomeController extends Controller
                     'deliverables' => 'End-to-end automated test suites, database indexing under high concurrency, SSL/CDN configuration, and production handover.',
                 ],
             ],
-            'cairo_date' => $nowCairo->format('M d, Y - h:i A') . ' (Cairo Time)',
+            'cairo_date' => $nowCairo->format('M d, Y - h:i A').' (Cairo Time)',
             'valid_until' => $nowCairo->copy()->addDays(30)->format('M d, Y'),
         ];
     }
-
 
     public function customSolutions()
     {
@@ -499,4 +494,3 @@ class HomeController extends Controller
         ]);
     }
 }
-

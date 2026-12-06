@@ -3,7 +3,7 @@
 namespace App\Helpers;
 
 use App\Models\AdminSettings;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Support\ArabicPdf;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request as HttpRequest;
@@ -507,17 +507,7 @@ class TextHelper
 
         $qr_img = null;
 
-        // DomPDF cannot join Arabic letters, so the PDF is always rendered with the English labels.
-        $locale = app()->getLocale();
-        app()->setLocale('en');
-        try {
-            $pdf = Pdf::setOption(['isFontSubsettingEnabled' => true])
-                ->loadView('admin.invoices.download', compact('invoice', 'invoice_items', 'user', 'project', 'qr_img'));
-        } finally {
-            app()->setLocale($locale);
-        }
-
-        return $pdf;
+        return ArabicPdf::fromView('admin.invoices.download', compact('invoice', 'invoice_items', 'user', 'project', 'qr_img'));
     }
 
     public static function currency_html_invoice($invoice): string

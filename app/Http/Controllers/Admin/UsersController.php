@@ -9,6 +9,8 @@ use App\Http\Requests\Admin\User\StoreUserRequest;
 use App\Http\Requests\Admin\User\ToggleBlockUserRequest;
 use App\Http\Requests\Admin\User\UpdateUserRequest;
 use App\Http\Resources\UserResource;
+use App\Mail\PasswordResetLinkMail;
+use App\Models\AdminSettings;
 use App\Models\CoTechTag;
 use App\Models\CoWorker;
 use App\Models\CurrenciesExchange;
@@ -23,14 +25,15 @@ use App\Models\User;
 use App\Models\UserEmail;
 use App\Models\UserSubscription;
 use App\Services\AdminUserService;
+use App\Services\BadgeCardService;
 use App\Services\EarningAnalyzeService;
 use App\Services\PricingService;
 use App\Services\WhatsAppNotificationService;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Support\ArabicPdf;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use App\Mail\PasswordResetLinkMail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
@@ -122,10 +125,10 @@ class UsersController extends Controller
             $query->where(function ($q) {
                 $q->whereHas('transactions')->orWhereHas('invoices');
             })
-            ->withSum(['transactions as total_spent' => function ($tq) {
-                $tq->where('type', 'received');
-            }], 'business_amount')
-            ->withCount('invoices');
+                ->withSum(['transactions as total_spent' => function ($tq) {
+                    $tq->where('type', 'received');
+                }], 'business_amount')
+                ->withCount('invoices');
         } elseif ($type === 'staff_leaders') {
             $query->whereHas('roles', fn ($q) => $q->whereIn('name', $staffRoles));
         } elseif ($type === 'affiliate_leaders') {
@@ -140,7 +143,7 @@ class UsersController extends Controller
         if ($sort) {
             $direction = $request->get('direction', 'asc') === 'desc' ? 'desc' : 'asc';
             if ($sort === 'total_spent') {
-                $query->orderByRaw('COALESCE(total_spent, 0) ' . $direction);
+                $query->orderByRaw('COALESCE(total_spent, 0) '.$direction);
             } elseif ($sort === 'my_ref_users_count') {
                 $query->orderBy('my_ref_users_count', $direction);
             } else {
@@ -194,7 +197,7 @@ class UsersController extends Controller
             ['type' => $type]
         );
 
-        $businessCurrency = Currency::findCached(\App\Models\AdminSettings::GetValue('business_currency', 2))?->currency ?? 'EGP';
+        $businessCurrency = Currency::findCached(AdminSettings::GetValue('business_currency', 2))?->currency ?? 'EGP';
 
         return Inertia::render('Admin/Users/Index', [
             'clients' => $users,
@@ -346,7 +349,7 @@ class UsersController extends Controller
 
         return Inertia::render('Admin/Users/Show', [
             'client' => $userDetail,
-            'badgeCardUrl' => app(\App\Services\BadgeCardService::class)->linkFor($user),
+            'badgeCardUrl' => app(BadgeCardService::class)->linkFor($user),
             'loans' => $user->loans()->with('currency')->latest('date')->get(),
             'currencies' => $currencies,
             'stats' => $stats,
@@ -507,7 +510,7 @@ class UsersController extends Controller
                 }
             }
 
-            if (empty($name) || empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            if (empty($name) || empty($email) || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $results[] = [
                     'line' => $lineIndex + 1,
                     'input' => $line,
@@ -516,6 +519,7 @@ class UsersController extends Controller
                     'status' => 'failed',
                     'reason' => 'Invalid format. Expected "Name, Email".',
                 ];
+
                 continue;
             }
 
@@ -530,27 +534,28 @@ class UsersController extends Controller
                     'status' => 'skipped',
                     'reason' => "Email/alias already exists (associated with user #{$existingUser->id}: {$existingUser->name}).",
                 ];
+
                 continue;
             }
 
             // Adjust name format: must have a last name (space)
             $processedName = $name;
-            if (!str_contains($processedName, ' ')) {
+            if (! str_contains($processedName, ' ')) {
                 // Split CamelCase or PascalCase (e.g. MuSoftware -> Mu Software)
                 $split = preg_replace('/(?<!^)([A-Z][a-z]|(?<=[a-z])[A-Z])/', ' $1', $processedName);
                 $split = preg_replace('/\s+/', ' ', $split);
-                
+
                 if (str_contains($split, ' ')) {
                     $processedName = $split;
                 } else {
                     // Fallback to "Account"
-                    $processedName = $processedName . ' Account';
+                    $processedName = $processedName.' Account';
                 }
             }
 
             try {
                 // Create user
-                $user = new User();
+                $user = new User;
                 $user->name = $processedName;
                 $user->email = $email;
                 $user->currency_id = $currencyId;
@@ -576,14 +581,14 @@ class UsersController extends Controller
                     'name' => $processedName,
                     'email' => $email,
                     'status' => 'failed',
-                    'reason' => 'Database error: ' . $e->getMessage(),
+                    'reason' => 'Database error: '.$e->getMessage(),
                 ];
             }
         }
 
         return Inertia::render('Admin/Users/BulkCreate', [
             'bulk_results' => $results,
-            'success' => 'Bulk processing completed.'
+            'success' => 'Bulk processing completed.',
         ]);
     }
 
@@ -1118,7 +1123,7 @@ class UsersController extends Controller
             foreach ($earnings as $earning) {
                 // If the app has CurrenciesExchange::RateToday, we use it, otherwise fallback
                 if (class_exists(CurrenciesExchange::class)) {
-                    $total_commission += CurrenciesExchange::RateToday($earning->amount, $earning->sourceCurrencyId(), $client->currency_id ?: \App\Models\AdminSettings::business_currency());
+                    $total_commission += CurrenciesExchange::RateToday($earning->amount, $earning->sourceCurrencyId(), $client->currency_id ?: AdminSettings::business_currency());
                 } else {
                     $total_commission += $earning->amount; // Fallback
                 }
@@ -1295,7 +1300,7 @@ class UsersController extends Controller
 
         $unpaid = $user->unpaid_invoices_amount(true);
 
-        $pdf = Pdf::loadView('admin.users.balance_sheet_print', compact('user', 'unpaid', 'invoices'));
+        $pdf = ArabicPdf::fromView('admin.users.balance_sheet_print', compact('user', 'unpaid', 'invoices'));
 
         return $pdf->stream(__('general.balance_sheet').' - '.$user->name.'.pdf');
     }
@@ -1340,7 +1345,7 @@ class UsersController extends Controller
      * Excludes admins unless include_admins=1. With id=..., returns that one user
      * so edit forms can show the label of the preselected user.
      */
-    public function search(Request $request): \Illuminate\Http\JsonResponse
+    public function search(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
@@ -1377,7 +1382,7 @@ class UsersController extends Controller
             return;
         }
 
-        $like = '%' . $term . '%';
+        $like = '%'.$term.'%';
         $query->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('email', 'like', $like));
     }
 }

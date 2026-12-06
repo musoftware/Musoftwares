@@ -10,7 +10,7 @@ use App\Enums\DataSubjectRequestType;
 use App\Http\Controllers\Controller;
 use App\Services\Privacy\ConsentAuditService;
 use App\Services\Privacy\DataSubjectRequestService;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Support\ArabicPdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
@@ -64,7 +64,7 @@ class DataSubjectRequestController extends Controller
         $format = strtolower((string) $request->query('format', 'json'));
 
         if ($format === 'pdf') {
-            return Pdf::loadView('privacy.data-export-pdf', [
+            return ArabicPdf::fromView('privacy.data-export-pdf', [
                 'payload' => $payload,
                 'user' => $user,
             ])->download("personal-data-user-{$user->id}.pdf");
@@ -101,4 +101,3 @@ class DataSubjectRequestController extends Controller
         return back()->with('status', __('privacy_compliance.dsr_submitted_success'));
     }
 }
-

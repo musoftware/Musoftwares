@@ -9,24 +9,24 @@ use App\Http\Requests\Client\Project\ReorderCardsRequest;
 use App\Http\Requests\Client\Project\RescheduleCardRequest;
 use App\Http\Requests\Client\Project\StoreBoardNoteRequest;
 use App\Http\Requests\Client\Project\UpdateBoardNoteRequest;
+use App\Models\AdminSettings;
 use App\Models\Project;
 use App\Models\ProjectBoardItem;
 use App\Models\ProjectBoardNote;
 use App\Models\ProjectFile;
-use App\Services\AI\ProjectBoardAiService;
 use App\Models\ProjectReport;
 use App\Models\Task;
 use App\Models\Todo;
+use App\Services\AI\ProjectBoardAiService;
 use App\Services\ProjectBoardService;
 use App\Services\TaskNotificationService;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Support\ArabicPdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use App\Models\AdminSettings;
-use Illuminate\Support\Facades\Http;
 
 class ClientProjectBoardController extends Controller
 {
@@ -436,13 +436,13 @@ class ClientProjectBoardController extends Controller
             'period_end' => 'nullable|date|after_or_equal:period_start',
         ]);
 
-        if (!empty($data['published_at'])) {
+        if (! empty($data['published_at'])) {
             $data['published_at'] = Carbon::parse($data['published_at'], 'Africa/Cairo')->setTimezone('UTC')->toDateTimeString();
         }
-        if (!empty($data['period_start'])) {
+        if (! empty($data['period_start'])) {
             $data['period_start'] = Carbon::parse($data['period_start'], 'Africa/Cairo')->setTimezone('UTC')->toDateTimeString();
         }
-        if (!empty($data['period_end'])) {
+        if (! empty($data['period_end'])) {
             $data['period_end'] = Carbon::parse($data['period_end'], 'Africa/Cairo')->setTimezone('UTC')->toDateTimeString();
         }
 
@@ -543,7 +543,7 @@ class ClientProjectBoardController extends Controller
 
         $report->loadMissing('author', 'project');
 
-        $pdf = Pdf::loadView('client.projects.reports.pdf', [
+        $pdf = ArabicPdf::fromView('client.projects.reports.pdf', [
             'project' => $project,
             'report' => $report,
         ])->setPaper('a4', 'portrait');
@@ -1127,9 +1127,9 @@ class ClientProjectBoardController extends Controller
     public function generateReportDraft(Request $request, Project $project)
     {
         $this->authorizeProject($project);
-        abort_unless((bool)$project->ai_enabled, 403, 'AI features are not enabled for this project. Please activate AI Project Manager first.');
+        abort_unless((bool) $project->ai_enabled, 403, 'AI features are not enabled for this project. Please activate AI Project Manager first.');
 
-        if (!$project->ensureAiIsCharged($request->user())) {
+        if (! $project->ensureAiIsCharged($request->user())) {
             return response()->json([
                 'error' => 'Your AI Project Manager was deactivated due to insufficient wallet balance to cover the daily fee (10 EGP).',
                 'insufficient' => true,
@@ -1148,21 +1148,21 @@ class ClientProjectBoardController extends Controller
         $tasks = $project->tasks()
             ->where(function ($query) use ($start, $end) {
                 $query->whereBetween('created_at', [$start, $end])
-                      ->orWhereBetween('updated_at', [$start, $end]);
+                    ->orWhereBetween('updated_at', [$start, $end]);
             })
             ->get();
 
         $todos = $project->todos()
             ->where(function ($query) use ($start, $end) {
                 $query->whereBetween('created_at', [$start, $end])
-                      ->orWhereBetween('updated_at', [$start, $end]);
+                    ->orWhereBetween('updated_at', [$start, $end]);
             })
             ->get();
 
         $notes = $project->boardNotes()
             ->where(function ($query) use ($start, $end) {
                 $query->whereBetween('created_at', [$start, $end])
-                      ->orWhereBetween('updated_at', [$start, $end]);
+                    ->orWhereBetween('updated_at', [$start, $end]);
             })
             ->get();
 
@@ -1172,8 +1172,8 @@ class ClientProjectBoardController extends Controller
 
         if ($tasks->isEmpty() && $todos->isEmpty() && $notes->isEmpty() && $files->isEmpty()) {
             return response()->json([
-                'suggested_title' => 'Progress Report (' . $start->format('M d, Y') . ')',
-                'draft' => "## Progress Summary\nNo tasks, todos, or updates were recorded on the board in the specified timeframe (" . $start->toDayDateTimeString() . " to " . $end->toDayDateTimeString() . ").",
+                'suggested_title' => 'Progress Report ('.$start->format('M d, Y').')',
+                'draft' => "## Progress Summary\nNo tasks, todos, or updates were recorded on the board in the specified timeframe (".$start->toDayDateTimeString().' to '.$end->toDayDateTimeString().').',
             ]);
         }
 
@@ -1227,14 +1227,14 @@ class ClientProjectBoardController extends Controller
 
         if (empty($apiKey)) {
             return response()->json([
-                'error' => "AI integration is not configured. Please set your OpenAI API key in admin settings.",
+                'error' => 'AI integration is not configured. Please set your OpenAI API key in admin settings.',
             ], 400);
         }
 
         try {
             if ($defaultProvider === 'openai') {
                 $response = Http::timeout(60)->withHeaders([
-                    'Authorization' => 'Bearer ' . $apiKey,
+                    'Authorization' => 'Bearer '.$apiKey,
                     'Content-Type' => 'application/json',
                 ])->post('https://api.openai.com/v1/chat/completions', [
                     'model' => $model,
@@ -1263,12 +1263,12 @@ class ClientProjectBoardController extends Controller
             $draft = trim($draft);
 
             return response()->json([
-                'suggested_title' => 'Progress Report (' . $start->format('M d, Y') . ')',
+                'suggested_title' => 'Progress Report ('.$start->format('M d, Y').')',
                 'draft' => $draft,
             ]);
         } catch (\Exception $e) {
             return response()->json([
-                'error' => 'AI Generation failed: ' . $e->getMessage(),
+                'error' => 'AI Generation failed: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -1276,9 +1276,9 @@ class ClientProjectBoardController extends Controller
     public function generateAiQuestions(Request $request, Project $project)
     {
         $this->authorizeProject($project);
-        abort_unless((bool)$project->ai_enabled, 403, 'AI features are not enabled for this project. Please activate AI Project Manager first.');
+        abort_unless((bool) $project->ai_enabled, 403, 'AI features are not enabled for this project. Please activate AI Project Manager first.');
 
-        if (!$project->ensureAiIsCharged($request->user())) {
+        if (! $project->ensureAiIsCharged($request->user())) {
             return response()->json([
                 'error' => 'Your AI Project Manager was deactivated due to insufficient wallet balance to cover the daily fee (10 EGP).',
                 'insufficient' => true,
@@ -1307,9 +1307,9 @@ class ClientProjectBoardController extends Controller
     public function addWithAi(Request $request, Project $project)
     {
         $this->authorizeProject($project);
-        abort_unless((bool)$project->ai_enabled, 403, 'AI features are not enabled for this project. Please activate AI Project Manager first.');
+        abort_unless((bool) $project->ai_enabled, 403, 'AI features are not enabled for this project. Please activate AI Project Manager first.');
 
-        if (!$project->ensureAiIsCharged($request->user())) {
+        if (! $project->ensureAiIsCharged($request->user())) {
             return response()->json([
                 'error' => 'Your AI Project Manager was deactivated due to insufficient wallet balance to cover the daily fee (10 EGP).',
                 'insufficient' => true,
@@ -1317,21 +1317,21 @@ class ClientProjectBoardController extends Controller
         }
 
         $data = $request->validate([
-            'prompt'          => 'required|string|max:10000',
-            'start_date'      => 'required|date_format:Y-m-d',
-            'allowed_types'   => 'nullable|array',
+            'prompt' => 'required|string|max:10000',
+            'start_date' => 'required|date_format:Y-m-d',
+            'allowed_types' => 'nullable|array',
             'allowed_types.*' => 'string|in:note,task,todo,report',
             'max_daily_hours' => 'nullable|integer|min:1|max:24',
-            'skip_days'       => 'nullable|array',
-            'skip_days.*'     => 'integer|between:0,6',
-            'answers'         => 'nullable|array', // key: question, value: answer
+            'skip_days' => 'nullable|array',
+            'skip_days.*' => 'integer|between:0,6',
+            'answers' => 'nullable|array', // key: question, value: answer
         ]);
 
         // Resolve with sensible defaults if the user didn't supply the new fields
-        $allowedTypes   = !empty($data['allowed_types']) ? $data['allowed_types'] : ['note', 'task', 'todo', 'report'];
-        $maxDailyHours  = (int) ($data['max_daily_hours'] ?? 8);
-        $skipDays       = isset($data['skip_days']) ? array_map('intval', $data['skip_days']) : [5]; // 5 = Friday
-        $answers        = $data['answers'] ?? [];
+        $allowedTypes = ! empty($data['allowed_types']) ? $data['allowed_types'] : ['note', 'task', 'todo', 'report'];
+        $maxDailyHours = (int) ($data['max_daily_hours'] ?? 8);
+        $skipDays = isset($data['skip_days']) ? array_map('intval', $data['skip_days']) : [5]; // 5 = Friday
+        $answers = $data['answers'] ?? [];
 
         try {
             $aiService = app(ProjectBoardAiService::class);
@@ -1361,7 +1361,7 @@ class ClientProjectBoardController extends Controller
     {
         $this->authorizeProject($project);
 
-        abort_unless((int)$boardItem->project_id === (int)$project->id, 403, 'Unauthorized.');
+        abort_unless((int) $boardItem->project_id === (int) $project->id, 403, 'Unauthorized.');
 
         $data = $request->validate([
             'client_approval_status' => 'required|string|in:approved,revision_requested',
@@ -1373,15 +1373,15 @@ class ClientProjectBoardController extends Controller
             'client_feedback' => $data['client_feedback'] ?? null,
         ]);
 
-        if ($data['client_approval_status'] === 'revision_requested' && !empty($data['client_feedback'])) {
+        if ($data['client_approval_status'] === 'revision_requested' && ! empty($data['client_feedback'])) {
             $type = array_search($boardItem->itemable_type, ProjectBoardItem::MORPH_MAP, true);
             if ($type !== false && $boardItem->itemable) {
                 $commentData = [
                     'project_id' => $project->id,
                     'author_id' => $request->user()?->id,
-                    'body' => "**Revision Requested:** " . $data['client_feedback'],
+                    'body' => '**Revision Requested:** '.$data['client_feedback'],
                 ];
-                if (!auth()->check()) {
+                if (! auth()->check()) {
                     $commentData['guest_name'] = 'Client (Guest)';
                 }
                 $boardItem->itemable->comments()->create($commentData);
