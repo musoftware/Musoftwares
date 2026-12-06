@@ -1,4 +1,4 @@
-{{-- The full page of one PRO system; $lang names its language file. The trial button joins the demo request when its trial copy is ready. --}}
+{{-- The full page of one PRO system; $lang names its language file. The trial button joins the demo request when its trial copy is ready. The "link" block (a link to another PRO system) shows only when the language file has one. --}}
 @php
     $whatsapp = 'https://wa.me/'.app(\Modules\SoftwareStore\Services\SoftwareOrderService::class)->ownerWhatsappNumber().'?text='.rawurlencode(__($lang.'.whatsapp_text'));
     $faq = __($lang.'.faq');
@@ -121,6 +121,24 @@
             @endforeach
         </div>
     </section>
+
+    @if (\Illuminate\Support\Facades\Lang::has($lang.'.link'))
+        @php $link = __($lang.'.link'); @endphp
+        <section id="link" class="mt-16 rounded-[28px] bg-white border border-black/5 shadow-sm p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-6 scroll-mt-24">
+            <div class="min-w-0">
+                <p class="text-sm font-semibold text-[#0071e3]">{{ $link['kicker'] }}</p>
+                <h2 class="mt-1 text-2xl sm:text-3xl font-bold">{{ $link['title'] }}</h2>
+                <p class="mt-3 text-base text-[#1d1d1f]/60 leading-relaxed">{{ $link['text'] }}</p>
+                <p class="mt-3 text-sm text-[#1d1d1f]/60">{{ $link['note'] }}</p>
+                <a href="{{ route('services.pro.show', $link['system']) }}" class="mt-5 inline-flex min-h-12 items-center justify-center rounded-full bg-[#1d1d1f] px-6 text-base font-semibold text-white hover:bg-black">{{ $link['action'] }}</a>
+            </div>
+            <ul class="space-y-3">
+                @foreach ($link['points'] as $point)
+                    <li class="flex gap-2 text-sm"><i class="ri-check-line text-[#0071e3]" aria-hidden="true"></i><span>{{ $point }}</span></li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
 
     <section class="mt-16">
         <h2 class="text-2xl sm:text-3xl font-bold">{{ __($lang.'.api_title') }}</h2>

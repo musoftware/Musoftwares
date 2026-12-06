@@ -3,6 +3,7 @@
 namespace Modules\SoftwareStore\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Modules\SoftwareStore\Services\ProDocs;
 use Tests\TestCase;
 
 class ProDocsTest extends TestCase
@@ -44,5 +45,33 @@ class ProDocsTest extends TestCase
     {
         $this->get('/services/pro/erp')->assertSee(route('services.pro.docs', 'erp'));
         $this->get('/sitemaps/pages.xml')->assertSee(route('services.pro.docs.show', ['erp', 'accounting']));
+    }
+
+    public function test_every_pro_system_ships_matching_arabic_and_english_docs(): void
+    {
+        config(['pro_systems_docs.path' => resource_path('pro-docs')]);
+        $docs = app(ProDocs::class);
+
+        foreach (array_keys(config('pro_systems')) as $system) {
+            $arabic = $docs->chapters($system, 'ar');
+            $english = $docs->chapters($system, 'en');
+            $this->assertNotEmpty($english, "{$system} has no docs");
+            $this->assertSame(array_column($english, 'slug'), array_column($arabic, 'slug'), "{$system} chapters differ between ar and en");
+            foreach (array_merge($arabic, $english) as $chapter) {
+                $this->assertNotSame('', $chapter['title'], "{$system}/{$chapter['slug']} has no title");
+                $this->assertNotSame('', $chapter['summary'], "{$system}/{$chapter['slug']} has no summary");
+            }
+        }
+    }
+
+    public function test_pro_market_docs_open_in_both_languages_and_are_in_the_sitemap(): void
+    {
+        config(['pro_systems_docs.path' => resource_path('pro-docs')]);
+
+        $this->get('/services/pro/market/docs?lang=en')->assertOk()->assertSee('ProMarket Overview')->assertSee('The ProERP Link');
+        $this->get('/services/pro/market/docs/proerp-link?lang=ar')->assertOk()->assertSee('الربط مع ProERP');
+        $this->get('/services/pro/market/docs/proerp-link?lang=en')->assertOk()
+            ->assertSee(route('services.pro.docs.show', ['market', 'reports-and-exports']), false);
+        $this->get('/sitemaps/pages.xml')->assertSee(route('services.pro.docs.show', ['market', 'faq']));
     }
 }

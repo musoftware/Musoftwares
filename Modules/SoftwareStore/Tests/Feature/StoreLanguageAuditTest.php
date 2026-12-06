@@ -31,8 +31,8 @@ class StoreLanguageAuditTest extends TestCase
         'Analytics', 'Search', 'Console', 'Enter', 'Lead', 'Business', 'Suite', 'Lite', 'Basic', 'Personal', 'Company', 'gmial',
         // order number prefix, e-mail and domain examples, and Google's own term
         'SW-', 'AES-', 'sales', 'offer', 'yourbrand', 'Core', 'Web', 'Vitals',
-        // the PRO system's product name
-        'ProERP',
+        // the PRO systems' product names and the API style ProMarket uses
+        'ProERP', 'ProMarket', 'GraphQL',
     ];
 
     private function seedStore(): void
@@ -106,7 +106,7 @@ class StoreLanguageAuditTest extends TestCase
         $order = SoftwareOrder::firstOrFail();
         $problems = [];
 
-        $pages = ['/services', '/services/pro', '/services/pro/erp', route('software.orders.success', $order->uuid, false), route('software.orders.failure', $order->uuid, false)];
+        $pages = ['/services', '/services/pro', '/services/pro/erp', '/services/pro/market', route('software.orders.success', $order->uuid, false), route('software.orders.failure', $order->uuid, false)];
         foreach ($pages as $path) {
             $english = $this->visibleText($this->get($path.'?lang=en')->assertOk()->getContent());
             $arabic = $this->visibleText($this->get($path.'?lang=ar')->assertOk()->getContent());

@@ -13,7 +13,7 @@ return [
         'pro_title' => 'PRO systems',
         'pro_price' => 'EGP 300,000',
         'pro_page_title' => 'PRO systems for companies: large ready systems for EGP 300,000 | Musoftwares',
-        'pro_meta_description' => 'PRO systems for companies and large organisations, each for one payment of EGP 300,000. We set it up, move your data and train your team. The first is ProERP: accounts, stock, sales, purchasing, POS, HR and payroll.',
+        'pro_meta_description' => 'PRO systems for companies and large organisations, each for one payment of EGP 300,000. We set it up, move your data and train your team. ProERP runs accounts, stock, sales, purchasing, POS, HR and payroll. ProMarket is your own delivery marketplace with customer, store and courier apps.',
     ],
     'docs' => [
         'title' => 'Full documentation',

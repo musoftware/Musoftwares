@@ -31,7 +31,9 @@ class StoreTiersTest extends TestCase
     {
         $this->get('/services/pro')
             ->assertSee('href="'.route('services.pro.show', 'erp').'"', false)
-            ->assertSee(__('pro_erp.headline'));
+            ->assertSee(__('pro_erp.headline'))
+            ->assertSee('href="'.route('services.pro.show', 'market').'"', false)
+            ->assertSee(__('pro_market.headline'));
 
         $this->seed(SoftwareProductSeeder::class);
         $product = SoftwareProduct::where('is_active', false)->firstOrFail();
@@ -51,6 +53,39 @@ class StoreTiersTest extends TestCase
             ->assertSee('href="'.route('services.pro').'"', false);
 
         $this->get('/services/pro/nothing-here')->assertNotFound();
+    }
+
+    public function test_pro_market_has_its_own_page_with_an_optional_link_to_pro_erp(): void
+    {
+        $this->get('/services/pro/market')->assertOk()
+            ->assertSee('rel="canonical" href="'.route('services.pro.show', 'market').'"', false)
+            ->assertSee(__('pro_market.page_title'), false)
+            ->assertSee(__('pro_market.price'))
+            ->assertSee('"FAQPage"', false)
+            ->assertSee(__('pro_market.link.title'))
+            ->assertSee('href="'.route('services.pro.show', 'erp').'"', false)
+            ->assertSee(route('services.pro.docs', 'market'));
+
+        $this->get('/services/pro/erp')->assertOk()->assertDontSee('id="link"', false);
+    }
+
+    public function test_pro_market_demo_is_booked_with_its_own_deposit(): void
+    {
+        config(['services.kashier.merchant_id' => 'MID-1', 'services.kashier.secret_key' => 'secret', 'services.kashier.mode' => 'test']);
+
+        $this->get('/services/pro/market')->assertSee('action="'.route('software.orders.store', 'pro-market-deposit').'"', false)->assertSee('10,000');
+        $deposit = SoftwareProduct::where('slug', 'pro-market-deposit')->firstOrFail();
+        $this->assertFalse($deposit->is_active);
+        $this->assertSame(10000.0, $deposit->salePrice());
+        $this->assertSame(trans('pro_market.deposit_name', [], 'en'), $deposit->name_en);
+
+        $this->post('/services/pro-market-deposit/order', ['client_name' => 'Sara', 'client_email' => 'sara@example.com', 'client_whatsapp' => '+201000000000'])
+            ->assertRedirect();
+        $order = SoftwareOrder::where('software_product_id', $deposit->id)->firstOrFail();
+        $this->assertSame(10000.0, (float) $order->amount);
+
+        $this->get('/services/pro-market-deposit')->assertNotFound();
+        $this->get('/sitemaps/pages.xml')->assertDontSee('pro-market-deposit');
     }
 
     public function test_the_live_demo_is_booked_with_a_deposit_paid_online_and_never_listed(): void
@@ -77,6 +112,6 @@ class StoreTiersTest extends TestCase
 
     public function test_sitemap_lists_the_pro_page(): void
     {
-        $this->get('/sitemaps/pages.xml')->assertOk()->assertSee(route('services.pro'))->assertSee(route('services.pro.show', 'erp'));
+        $this->get('/sitemaps/pages.xml')->assertOk()->assertSee(route('services.pro'))->assertSee(route('services.pro.show', 'erp'))->assertSee(route('services.pro.show', 'market'));
     }
 }

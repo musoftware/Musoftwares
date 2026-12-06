@@ -8,4 +8,5 @@
  */
 return [
     'erp' => ['lang' => 'pro_erp', 'icon' => 'ri-building-4-line', 'deposit' => 10000],
+    'market' => ['lang' => 'pro_market', 'icon' => 'ri-shopping-bag-3-line', 'deposit' => 10000],
 ];
