@@ -36,9 +36,8 @@
         </div>
     </nav>
 
-    <p class="max-w-2xl mx-auto px-4 sm:px-6 -mt-4 mb-10 text-center text-base text-[#1d1d1f]/70 leading-relaxed">{{ $isPro ? __('software.choose.pro_text') : __('software.choose.simple_text') }}</p>
-
     @unless ($isPro)
+        <p class="max-w-2xl mx-auto px-4 sm:px-6 -mt-4 mb-10 text-center text-base text-[#1d1d1f]/70 leading-relaxed">{{ __('software.choose.simple_text') }}</p>
         <nav class="max-w-[1100px] mx-auto px-4 sm:px-6 mb-10 flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm font-semibold" aria-label="{{ __('software.title') }}">
             @foreach ($groups as $key => $items)
                 <a href="#{{ $key }}" class="text-[#0071e3] hover:underline">{{ __('software.groups.'.$key) }} ({{ $items->count() }})</a>
@@ -47,20 +46,29 @@
         </nav>
     @endunless
 
-    @if ($isPro && $groups->isEmpty())
+    @if ($isPro)
         <section id="pro" class="max-w-[1100px] mx-auto px-4 sm:px-6 scroll-mt-24">
-            <div class="rounded-[24px] bg-white border border-black/5 shadow-sm p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
-                <span class="min-w-0">
-                    <h2 class="text-xl sm:text-2xl font-bold">{{ __('software.choose.pro_soon_title') }}</h2>
-                    <span class="block mt-2 text-sm text-[#1d1d1f]/60">{{ __('software.choose.pro_soon_text') }}</span>
-                </span>
-                <a href="{{ route('custom-solutions') }}" class="inline-flex min-h-12 items-center rounded-full bg-[#1d1d1f] px-6 text-base font-semibold text-white hover:bg-black">{{ __('software.choose.pro_soon_action') }}</a>
+            @include('softwarestore::landing.section-title', ['id' => 'pro', 'title' => __('software.groups.pro')])
+            <p class="mt-2 mb-6 text-sm text-[#1d1d1f]/60">{{ __('software.group_hint.pro') }}</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                @foreach (config('pro_systems', []) as $system => $config)
+                    <a href="{{ route('services.pro.show', $system) }}" class="rounded-[28px] bg-[#1d1d1f] text-white p-6 sm:p-8 flex flex-col gap-3 hover:bg-black transition-colors">
+                        <span class="flex w-12 h-12 items-center justify-center rounded-2xl bg-white/10 text-2xl"><i class="{{ $config['icon'] }}" aria-hidden="true"></i></span>
+                        <span class="text-2xl font-bold">{{ __($config['lang'].'.name') }}</span>
+                        <span class="text-base font-semibold">{{ __($config['lang'].'.headline') }}</span>
+                        <span class="text-sm text-white/70 leading-relaxed">{{ __($config['lang'].'.lead') }}</span>
+                        <span class="mt-auto pt-2 flex flex-wrap items-center justify-between gap-3">
+                            <span class="text-xl font-bold">{{ __($config['lang'].'.price') }}</span>
+                            <span class="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-semibold text-[#1d1d1f]">{{ __('software.details') }}</span>
+                        </span>
+                    </a>
+                @endforeach
             </div>
         </section>
     @endif
 
     @forelse ($groups as $key => $items)
-        <section id="{{ $key }}" class="max-w-[1100px] mx-auto px-4 sm:px-6 {{ $loop->first ? '' : 'mt-16' }} scroll-mt-24">
+        <section id="{{ $key === 'pro' ? 'pro-more' : $key }}" class="max-w-[1100px] mx-auto px-4 sm:px-6 {{ $loop->first && ! $isPro ? '' : 'mt-16' }} scroll-mt-24">
             @include('softwarestore::landing.section-title', ['id' => $key, 'title' => __('software.groups.'.$key)])
             <p class="mt-2 mb-6 text-sm text-[#1d1d1f]/60">{{ __('software.group_hint.'.$key) }}</p>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">

@@ -31,6 +31,15 @@ class SoftwareProductController extends Controller
         return $this->tierPage('pro');
     }
 
+    /** The full page of one PRO system from config/pro_systems.php. */
+    public function proSystem(string $system)
+    {
+        $config = config('pro_systems.'.$system);
+        abort_unless(is_array($config), 404);
+
+        return view('softwarestore::pro-system', ['system' => $system, 'lang' => $config['lang']]);
+    }
+
     private function tierPage(string $tier)
     {
         $products = SoftwareProduct::where('is_active', true)

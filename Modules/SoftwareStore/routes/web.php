@@ -15,6 +15,7 @@ Route::middleware('web')->group(function () {
     // ── Public landing pages ────────────────────────────────────────
     Route::get('/services', [SoftwareProductController::class, 'index'])->name('services.index');
     Route::get('/services/pro', [SoftwareProductController::class, 'pro'])->name('services.pro');
+    Route::get('/services/pro/{system}', [SoftwareProductController::class, 'proSystem'])->where('system', '[a-z0-9-]+')->name('services.pro.show');
 
     // ── Free tools (listed in /services) ────────────────────────────
     Route::get('/services/tools', [FreeToolController::class, 'index'])->name('services.tools.index');

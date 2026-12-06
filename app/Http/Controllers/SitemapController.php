@@ -93,6 +93,10 @@ class SitemapController extends Controller
             }
         }
 
+        foreach (array_keys(config('pro_systems', [])) as $system) {
+            $urls[] = $this->url(route('services.pro.show', $system), $today, 'weekly', '0.8');
+        }
+
         // Each client project is a page of real work, the best proof a visitor can find in search.
         foreach (array_keys(PortfolioData::all()) as $slug) {
             $urls[] = $this->url(url('/portfolio/'.$slug), $today, 'monthly', '0.8');
