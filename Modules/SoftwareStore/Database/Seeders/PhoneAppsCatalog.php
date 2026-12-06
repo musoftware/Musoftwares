@@ -41,6 +41,9 @@ class PhoneAppsCatalog
         'iptv-player-app' => 'Forga',
         'fanar-app' => 'Fanar',
         'dawwar-app' => 'Dawwar',
+        'rassa-app' => 'Rassa',
+        'alli-app' => 'Alli',
+        'sikka-app' => 'Sikka',
     ];
 
     /**
@@ -113,6 +116,9 @@ class PhoneAppsCatalog
         'iptv-player-app' => 6000,
         'fanar-app' => 4000,
         'dawwar-app' => 4000,
+        'rassa-app' => 4000,
+        'alli-app' => 4000,
+        'sikka-app' => 6000,
     ];
 
     /** The code is bought once, so the price label must not fall back to "per year". */
@@ -295,6 +301,9 @@ class PhoneAppsCatalog
             'iptv-player-app' => PhoneAppsCopyIptv::forga(),
             'fanar-app' => PhoneAppsCopyGames::fanar(),
             'dawwar-app' => PhoneAppsCopyGames::dawwar(),
+            'rassa-app' => PhoneAppsCopyScoreGames::rassa(),
+            'alli-app' => PhoneAppsCopyScoreGames::alli(),
+            'sikka-app' => PhoneAppsCopySikka::sikka(),
         ];
     }
 }

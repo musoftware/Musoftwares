@@ -3,7 +3,7 @@
 namespace Modules\SoftwareStore\Database\Seeders;
 
 /**
- * Page text of the phone games (Android_Projects/SYSTEMs). Fanar (فنار) is a side-view puzzle game with gravity and 40 levels.
+ * Page text of the phone games (Android_Projects/SYSTEMs). Fanar (فنار) is a side-view puzzle game with gravity and 4 tracks of levels (Easy 30, Medium 40, Hard 40, Genius 12).
  * Dawwar (دوّار) is a chain-reaction machine puzzle on a wooden pegboard with 60 levels and the same hint credits as Fanar.
  * Owner's model (2026-12-05): the game is free (every level, from the APK gallery in the Musoftwares app), it opens straight
  * to the levels with no sign-in, and /services sells its source code. The APK asks for no internet permission and shows
@@ -26,11 +26,11 @@ class PhoneAppsCopyGames
     private static function fanarAr(): array
     {
         return [
-            'tagline' => 'لعبة ألغاز بالجاذبية فيها 40 مرحلة: نور بفانوسها بتفتح صناديق الكهف عشان الحارس يسيب البوابة. مجانية، من غير حساب ومن غير إعلانات.',
+            'tagline' => 'لعبة ألغاز بالجاذبية فيها 4 مستويات، من سهل للأطفال من 3 سنين لحد عبقري: نور بفانوسها بتفتح صناديق الكهف عشان الحارس يسيب البوابة. مجانية، من غير حساب ومن غير إعلانات.',
             'kicker' => 'لعبة ألغاز مجانية لأي حد بيحب يفكّر',
             'headline' => 'افتح كل الصناديق، والحارس يسيب البوابة.',
-            'subheadline' => '40 مرحلة في كهف تحت منارة قديمة: تمشي وتنط وتشيل الصخر وتبني بيه سلالم. العب كل المراحل ببلاش من معرض التطبيقات، من غير حساب ومن غير إعلانات ومن غير نت.',
-            'who' => 'أي حد بيحب ألغاز التفكير اللي بتتحل بالهدوء مش بالسرعة، صغير أو كبير. وكمان للمبرمج أو الشركة اللي عايزة لعبة ألغاز جاهزة تبني عليها مراحلها.',
+            'subheadline' => '122 مرحلة في 4 مستويات، سهل ومتوسط وصعب وعبقري، في كهف تحت منارة قديمة: تمشي وتنط وتشيل الصخر وتبني بيه سلالم. العب كل المراحل ببلاش من معرض التطبيقات، من غير حساب ومن غير إعلانات ومن غير نت.',
+            'who' => 'أي حد بيحب ألغاز التفكير اللي بتتحل بالهدوء مش بالسرعة: الأطفال من 3 سنين في السهل، ولحد الكبار اللي عايزين تحدي في العبقري. وكمان للمبرمج أو الشركة اللي عايزة لعبة ألغاز جاهزة تبني عليها مراحلها.',
             'problems_kicker' => 'مشاكل ألعاب الموبايل',
             'problems_title' => 'ليه ألعاب الألغاز على الموبايل بتزهّق؟',
             'problems' => [
@@ -40,23 +40,24 @@ class PhoneAppsCopyGames
             ],
             'showcase_title' => 'مراحل بتعلّمك وانت بتلعب',
             'showcase' => [
-                ['title' => 'أول مراحل بتعلّم', 'body' => 'أول 4 مراحل بتوريك الحركة على الشاشة: المس عشان تمشي، واسحب لفوق عشان تنط وتكسر الصخرة، واسحب لتحت عشان تشيلها.'],
+                ['title' => 'مستوى لكل سن', 'body' => 'أول شاشة فيها 4 مستويات، كل واحد بيبدأ من المرحلة 1: سهل من 3 لـ 7 سنين، ومتوسط من 8 لـ 11، وصعب من 12 سنة وأكبر، وعبقري للي عايز يتحدى نفسه. ومراحل السهل بتعلّم كل حاجة لوحدها بجملة قصيرة الأهل يقروها للطفل.'],
                 ['title' => 'صخر وأنفاق', 'body' => 'نور وهي شايلة صخرة بتوطّي وتدخل الأنفاق الواطية، وتحط الصخرة قدامها سلمة تطلع عليها.'],
                 ['title' => 'صناديق بقفل ومفاتيح', 'body' => 'صناديق بقفل أحمر وأزرق ودهبي، ومفتاح كل لون جوه صندوق تاني. لازم ترتّب مين يتفتح الأول.'],
             ],
             'pillars_title' => 'لعبة هادية تتلعب في أي وقت',
             'pillars' => [
-                ['icon' => 'star', 'title' => 'نجوم على قلة الحركات', 'body' => 'كل مرحلة ليها أقل عدد حركات مكتوب قدامك، ولو حليتها قريب منه تاخد 3 نجوم. المراحل بتتفتح ورا بعض.'],
+                ['icon' => 'star', 'title' => 'نجوم على قلة الحركات', 'body' => 'كل مرحلة ليها أقل عدد حركات مكتوب قدامك، ولو حليتها قريب منه تاخد 3 نجوم. المستويات الأربعة مفتوحة من الأول، ومراحل كل مستوى بتتفتح ورا بعض.'],
                 ['icon' => 'refresh', 'title' => 'ارجع خطوة في أي وقت', 'body' => 'ضغطة طويلة في أي مكان بترجّع آخر حركة، فمفيش خسارة ومفيش إعادة من الأول.'],
                 ['icon' => 'phone', 'title' => 'شغالة من غير نت', 'body' => 'مفيش حساب ولا تسجيل دخول ولا إعلانات، والتقدم بيتحفظ على الموبايل. النت وحساب الموقع بيلزموا بس لو اخترت تشتري حلول زيادة.'],
             ],
             'metrics' => [
-                ['value' => '40', 'label' => 'مرحلة، كلها مجانية'],
-                ['value' => '120', 'label' => 'نجمة تجمعها في اللعبة كلها'],
+                ['value' => '122', 'label' => 'مرحلة في 4 مستويات، كلها مجانية'],
+                ['value' => '366', 'label' => 'نجمة تجمعها في اللعبة كلها'],
             ],
             'details' => ['نور معاها فانوس وبتدخل كهف تحت منارة قديمة. على بوابة سلالم المنارة قاعد أخطبوط كبير، حارس الكهف، ومش بيمشي غير لما كل الصناديق تتفتح. كل حركة دور، وبعدها نور والصخر بيقعوا لتحت لحد ما يستقروا.'],
             'list' => [
-                '40 مرحلة، وكل مرحلة متثبت إنها بتتحل',
+                '4 مستويات: سهل (30 مرحلة، من 3 لـ 7 سنين)، ومتوسط (40، من 8 لـ 11)، وصعب (40، من 12 سنة وأكبر)، وعبقري (12)',
+                'كل مرحلة في كل مستوى متثبت إنها بتتحل',
                 'المس أي خانة ونور تمشي لها، والطريق بيبان وانت ضاغط',
                 'اسحب يمين أو شمال خطوة، ولفوق نطة، ولتحت تشيل الصخرة أو تحطها',
                 'النطة فوق صخرة بتكسرها، فتنزل في كوم الصخر',
@@ -65,17 +66,18 @@ class PhoneAppsCopyGames
                 'صناديق خشب، وصناديق بقفل أحمر وأزرق ودهبي ومفاتيحها',
                 'ضغطة طويلة ترجّع آخر حركة',
                 'من نجمة لـ 3 نجوم في كل مرحلة حسب عدد الحركات',
-                'أول 4 مراحل بتعلّم الحركات على الشاشة',
+                'مراحل السهل بتعلّم كل حاجة لوحدها بجملة قصيرة، وإيد بتتحرك على الشاشة بتوري الحركة',
+                'زرار "شارك" بيبعت لصحابك انت في أنهي مستوى ومرحلة، بصورة',
                 'اهتزاز خفيف مع الحركة، وتقدر تقفله',
                 'المرحلة بتكبر على قد الشاشة، في الموبايل الصغير والكبير والتابلت',
                 'زرار "قولي الحل" بيوريك الخطوة الجاية أو الحل كله خطوة بخطوة، والحلول بتكسبها ببلاش وانت بتلعب',
                 'شغالة كلها من غير نت، ومن غير حساب ولا إعلانات',
             ],
             'faq' => [
-                ['q' => 'المراحل صعبة؟', 'a' => 'بتبدأ سهلة جداً وبتصعب شوية بشوية: أول مرحلة بتتحل في 10 حركات، وآخر مرحلة في 63 حركة.'],
+                ['q' => 'المراحل صعبة؟', 'a' => 'على حسب المستوى اللي تختاره: مراحل السهل بتتحل من 3 لـ 16 حركة ومعمولة للأطفال، والصعب والعبقري محتاجين تفكير طويل، وأطول مرحلة في العبقري بتتحل في 162 حركة.'],
                 ['q' => 'محتاج حساب عشان ألعب؟', 'a' => 'لا، اللعبة بتفتح على المراحل على طول من غير تسجيل دخول، وبتشتغل كلها من غير نت. النت وحساب الموقع بيلزموا بس لو اخترت تشتري حلول زيادة من رصيد محفظتك.'],
                 ['q' => 'لو اتزنقت في مرحلة؟', 'a' => 'دوس "قولي الحل" يوريك الخطوة الجاية أو الحل كله خطوة بخطوة. الحلول دي بتكسبها ببلاش وانت بتلعب، ولو خلصت وعايز تاني تقدر تشتري باقة حلول من رصيدك على الموقع.'],
-                ['q' => 'أقدر أضيف مراحل في الكود؟', 'a' => 'أيوه. المراحل في ملف نصي بسيط، كل حرف فيه خانة في الكهف. والحلّال بيقولك المرحلة بتتحل ولا لأ، وفي كام حركة بالظبط.'],
+                ['q' => 'أقدر أضيف مراحل في الكود؟', 'a' => 'أيوه. كل مستوى في ملف نصي بسيط، كل حرف فيه خانة في الكهف. والحلّال بيقولك المرحلة بتتحل ولا لأ، وفي كام حركة بالظبط.'],
             ],
             'cta_title' => 'جاهز تفتح أول صندوق؟',
             'shared' => [
@@ -84,7 +86,7 @@ class PhoneAppsCopyGames
                     ['title' => 'بعد الدفع إيه اللي بيحصل؟', 'body' => 'بيظهرلك رابط تنزيل ملف الكود على طول. ولو محتاج مساعدة في تغيير الاسم أو النشر على جوجل بلاي، بنسعّرها حسب الطلب.'],
                 ],
                 'pillars' => [
-                    ['icon' => 'check', 'title' => 'كود نضيف ومختبر', 'body' => 'Flutter، وقواعد اللعبة مكتوبة لوحدها بعيد عن الشاشة، واختبارات آلية بتثبت إن كل مرحلة من الـ 40 بتتحل في عدد الحركات المكتوب بالظبط.'],
+                    ['icon' => 'check', 'title' => 'كود نضيف ومختبر', 'body' => 'Flutter، وقواعد اللعبة مكتوبة لوحدها بعيد عن الشاشة، واختبارات آلية بتثبت إن كل مرحلة في المستويات الأربعة بتتحل في عدد الحركات المكتوب بالظبط.'],
                 ],
                 'steps' => ['kicker' => 'خطوات البداية', 'title' => 'من اللعب للعبة باسمك', 'items' => [
                     ['title' => 'جرّبها ببلاش', 'body' => 'نزّلها مجاناً من معرض التطبيقات والعب كل المراحل.'],
@@ -93,7 +95,7 @@ class PhoneAppsCopyGames
                     ['title' => 'ابنيها وانشرها', 'body' => 'اعمل APK بمفتاحك أو انشرها على جوجل بلاي باسمك.'],
                 ]],
                 'metrics' => [['value' => '0', 'label' => 'إعلانات، ومن غير حساب ولا نت عشان تلعب']],
-                'details' => 'الملف فيه اللعبة والأجزاء المشتركة: قواعد اللعبة والجاذبية، والرسم والحركة، والحلّال، وأداة بتطلّع مراحل أصعب من مرحلة مرسومة بإيدك، وملف المراحل، والاختبارات، ودليل البناء. كل الرسومات من شغلنا ومرسومة بالكود. اللعبة متجربة على أندرويد بس.',
+                'details' => 'الملف فيه اللعبة والأجزاء المشتركة: قواعد اللعبة والجاذبية، والرسم والحركة، والحلّال، وأداة بتطلّع مراحل أصعب من مرحلة مرسومة بإيدك، وملف مراحل لكل مستوى، والاختبارات، ودليل البناء. كل الرسومات من شغلنا ومرسومة بالكود. اللعبة متجربة على أندرويد بس.',
                 'list_title' => 'اللي في اللعبة',
                 'faq' => [
                     ['q' => 'اللعبة نفسها بفلوس؟', 'a' => 'لا، كل المراحل مجانية من معرض التطبيقات في تطبيق Musoftwares، ومن غير إعلانات. الحاجة الوحيدة اللي بفلوس هي باقات الحلول الزيادة لو حبيت تشتريها من رصيدك. الصفحة دي لبيع الكود المصدري.'],
@@ -110,11 +112,11 @@ class PhoneAppsCopyGames
     private static function fanarEn(): array
     {
         return [
-            'tagline' => 'A puzzle game with gravity and 40 levels: Nour and her lantern open the chests of the cave so the guardian leaves the gate. Free, with no account and no ads.',
+            'tagline' => 'A puzzle game with gravity and 4 tracks, from Easy for children aged 3 up to Genius: Nour and her lantern open the chests of the cave so the guardian leaves the gate. Free, with no account and no ads.',
             'kicker' => 'A free puzzle game for anyone who likes to think',
             'headline' => 'Open every chest, and the guardian leaves the gate.',
-            'subheadline' => '40 levels in a cave under an old lighthouse: walk, jump, carry rocks and build steps with them. Play every level free from the apps gallery, with no account, no ads and no internet.',
-            'who' => 'Anyone, young or old, who likes thinking puzzles that are solved calmly, not fast. Also for a developer or a company that wants a ready puzzle game to build its own levels on.',
+            'subheadline' => '122 levels in 4 tracks, Easy, Medium, Hard and Genius, in a cave under an old lighthouse: walk, jump, carry rocks and build steps with them. Play every level free from the apps gallery, with no account, no ads and no internet.',
+            'who' => 'Anyone who likes thinking puzzles that are solved calmly, not fast: children from 3 years old on the Easy track, up to adults who want a challenge on Genius. Also for a developer or a company that wants a ready puzzle game to build its own levels on.',
             'problems_kicker' => 'Phone game problems',
             'problems_title' => 'Why do puzzle games on the phone get tiring?',
             'problems' => [
@@ -124,23 +126,24 @@ class PhoneAppsCopyGames
             ],
             'showcase_title' => 'Levels that teach you as you play',
             'showcase' => [
-                ['title' => 'First levels teach', 'body' => 'The first 4 levels show each move on the screen: tap to walk, swipe up to jump and break a rock, swipe down to lift it.'],
+                ['title' => 'A track for every age', 'body' => 'The first screen has 4 tracks, each starting at level 1: Easy for ages 3 to 7, Medium for 8 to 11, Hard for 12 and up, and Genius for anyone who wants a challenge. The Easy levels teach one thing at a time with a short line a parent can read to the child.'],
                 ['title' => 'Rocks and tunnels', 'body' => 'Carrying a rock, Nour ducks into low tunnels, and puts the rock down in front of her as a step to climb.'],
                 ['title' => 'Locked chests and keys', 'body' => 'Chests with red, blue and gold locks, and the key of each colour inside another chest. You must plan which one opens first.'],
             ],
             'pillars_title' => 'A calm game to play any time',
             'pillars' => [
-                ['icon' => 'star', 'title' => 'Stars for few moves', 'body' => 'Each level shows its fewest moves, and solving it close to that gives 3 stars. Levels open one after another.'],
+                ['icon' => 'star', 'title' => 'Stars for few moves', 'body' => 'Each level shows its fewest moves, and solving it close to that gives 3 stars. All four tracks are open from the start, and the levels of each track open one after another.'],
                 ['icon' => 'refresh', 'title' => 'Take back a move any time', 'body' => 'A long press anywhere takes back the last move, so there is no losing and no starting over.'],
                 ['icon' => 'phone', 'title' => 'Works with no internet', 'body' => 'No account, no sign-in and no ads, and your progress is saved on the phone. The internet and your website account are needed only if you choose to buy more hints.'],
             ],
             'metrics' => [
-                ['value' => '40', 'label' => 'Levels, all of them free'],
-                ['value' => '120', 'label' => 'Stars to collect in the whole game'],
+                ['value' => '122', 'label' => 'Levels in 4 tracks, all of them free'],
+                ['value' => '366', 'label' => 'Stars to collect in the whole game'],
             ],
             'details' => ['Nour carries a lantern into a cave under an old lighthouse. A great octopus, the guardian of the cave, sits in the gate to the lighthouse stairs and leaves only when every chest is open. Every move is one turn, and after it Nour and the rocks fall down until they rest.'],
             'list' => [
-                '40 levels, each one proven to be solvable',
+                '4 tracks: Easy (30 levels, ages 3 to 7), Medium (40, ages 8 to 11), Hard (40, ages 12 and up) and Genius (12)',
+                'Every level of every track is proven to be solvable',
                 'Tap any cell and Nour walks there; the path shows while your finger is down',
                 'Swipe left or right for one step, up to jump, down to lift or put down a rock',
                 'A jump on a rock breaks it, so she goes down through rock piles',
@@ -149,17 +152,18 @@ class PhoneAppsCopyGames
                 'Wooden chests, and chests with red, blue and gold locks and their keys',
                 'A long press takes back the last move',
                 'One to 3 stars on each level by the number of moves',
-                'The first 4 levels teach the moves on the screen',
+                'The Easy levels teach one thing at a time with a short line, and a moving hand shows the gesture',
+                'A "Share" button tells your friends which track and level you are on, with a picture',
                 'A light vibration with each move, which you can turn off',
                 'The level grows to fit the screen, on small and big phones and tablets',
                 'The "Show me the answer" button shows the next step or the whole answer step by step, and you earn hints free as you play',
                 'Plays fully with no internet, no account and no ads',
             ],
             'faq' => [
-                ['q' => 'Are the levels hard?', 'a' => 'They start very easy and get harder bit by bit: the first level is solved in 10 moves, and the last one in 63.'],
+                ['q' => 'Are the levels hard?', 'a' => 'It depends on the track you choose: Easy levels are solved in 3 to 16 moves and are made for children, while Hard and Genius need long thinking; the longest Genius level takes 162 moves.'],
                 ['q' => 'Do I need an account to play?', 'a' => 'No, the game opens straight to the levels with no sign-in, and works fully with no internet. The internet and your website account are needed only if you choose to buy more hints from your wallet balance.'],
                 ['q' => 'What if I get stuck on a level?', 'a' => 'Tap "Show me the answer" to see the next step or the whole answer step by step. You earn these hints free as you play, and if you run out and want more you can buy a pack of hints from your balance on the website.'],
-                ['q' => 'Can I add levels in the code?', 'a' => 'Yes. The levels are in a simple text file where each letter is one cell of the cave. The solver tells you whether a level can be solved, and in exactly how many moves.'],
+                ['q' => 'Can I add levels in the code?', 'a' => 'Yes. Each track is a simple text file where each letter is one cell of the cave. The solver tells you whether a level can be solved, and in exactly how many moves.'],
             ],
             'cta_title' => 'Ready to open the first chest?',
             'shared' => [
@@ -168,7 +172,7 @@ class PhoneAppsCopyGames
                     ['title' => 'What happens after payment?', 'body' => 'The download link of the code file appears right away. If you need help changing the name or publishing on Google Play, we price it on request.'],
                 ],
                 'pillars' => [
-                    ['icon' => 'check', 'title' => 'Clean, tested code', 'body' => 'Flutter, with the game rules written on their own away from the screen, and automated tests that prove each of the 40 levels is solved in exactly its written number of moves.'],
+                    ['icon' => 'check', 'title' => 'Clean, tested code', 'body' => 'Flutter, with the game rules written on their own away from the screen, and automated tests that prove every level of the four tracks is solved in exactly its written number of moves.'],
                 ],
                 'steps' => ['kicker' => 'Getting started', 'title' => 'From playing to a game under your name', 'items' => [
                     ['title' => 'Try it for free', 'body' => 'Download it free from the apps gallery and play every level.'],
@@ -177,7 +181,7 @@ class PhoneAppsCopyGames
                     ['title' => 'Build and publish', 'body' => 'Make an APK with your own key or publish it on Google Play under your name.'],
                 ]],
                 'metrics' => [['value' => '0', 'label' => 'Ads, and no account or internet needed to play']],
-                'details' => 'The file has the game and the shared parts: the game rules and gravity, the drawing and animation, the solver, a tool that grows harder levels out of one you drew by hand, the level file, the tests and the build guide. All the art is our own, drawn in code. The game is tested on Android only.',
+                'details' => 'The file has the game and the shared parts: the game rules and gravity, the drawing and animation, the solver, a tool that grows harder levels out of one you drew by hand, a level file for each track, the tests and the build guide. All the art is our own, drawn in code. The game is tested on Android only.',
                 'list_title' => 'What is in the game',
                 'faq' => [
                     ['q' => 'Is the game itself paid?', 'a' => 'No, every level is free from the apps gallery in the Musoftwares app, with no ads. The only paid thing is extra packs of hints, if you choose to buy them from your balance. This page sells the source code.'],
@@ -251,6 +255,7 @@ class PhoneAppsCopyGames
                 'من نجمة لـ 3 نجوم في كل مرحلة حسب عدد القطع',
                 'اهتزاز خفيف وحركة هادية تقدر تقفلها من الإعدادات',
                 'اللوح بيكبر على قد الشاشة، في الموبايل الصغير والكبير والتابلت',
+                'زرار "شارك" بيبعت لصحابك انت في أنهي مرحلة، بصورة',
                 'شغالة كلها من غير نت، ومن غير حساب ولا إعلانات',
             ],
             'faq' => [
@@ -278,7 +283,7 @@ class PhoneAppsCopyGames
                 'details' => 'الملف فيه اللعبة والأجزاء المشتركة: قواعد القطع (تروس وسيور، وكور، وكهربا، ومية)، والمحرك اللي بيمشّي المكنة خطوة خطوة، ورسم كل قطعة وحركتها، والحلّال، وأداة بتطبع أقل عدد قطع لكل مرحلة، وأداة بتكتب تشغيل المكنة خطوة خطوة كنص، وملف المراحل، والاختبارات، ودليل البناء. كل الرسومات من شغلنا ومرسومة بالكود. اللعبة متجربة على أندرويد بس.',
                 'list_title' => 'اللي في اللعبة',
                 'faq' => [
-                    ['q' => 'اللعبة نفسها بفلوس؟', 'a' => 'لا، كل المراحل مجانية من معرض التطبيقات في تطبيق Musoftwares، ومن غير إعلانات ولا حاجة بتتشترى جوه اللعبة. الصفحة دي لبيع الكود المصدري.'],
+                    ['q' => 'اللعبة نفسها بفلوس؟', 'a' => 'لا، كل المراحل مجانية من معرض التطبيقات في تطبيق Musoftwares، ومن غير إعلانات. الحاجة الوحيدة اللي بفلوس هي باقات الحلول الزيادة لو حبيت تشتريها من رصيدك. الصفحة دي لبيع الكود المصدري.'],
                     ['q' => 'أقدر أنشرها باسمي؟', 'a' => 'أيوه، بعد ما تشتري الكود تغيّر الاسم واللوجو والألوان وتنشرها باسمك.'],
                     ['q' => 'محتاج إيه عشان أبنيها؟', 'a' => 'Flutter وبرنامج أندرويد ستوديو على جهازك. دليل البناء جوه الملف خطوة بخطوة.'],
                     ['q' => 'بتشتغل على آيفون؟', 'a' => 'الكود Flutter فممكن يتبني لآيفون، بس احنا جربناها واختبرناها على أندرويد بس.'],
@@ -314,7 +319,7 @@ class PhoneAppsCopyGames
             'pillars' => [
                 ['icon' => 'star', 'title' => 'Stars for few parts', 'body' => 'Each level shows its fewest parts. Solve it with that many for 3 stars, or one part more for 2 stars. Levels open one after another.'],
                 ['icon' => 'refresh', 'title' => 'Undo and start over', 'body' => 'The undo button takes back your last step, and "start over" clears the board, which you can also take back. If you get stuck, "Show me the answer" shows the next part or puts the whole answer down step by step.'],
-                ['icon' => 'phone', 'title' => 'Works with no internet', 'body' => 'No account, no sign-in, no ads and nothing to buy inside the game, and your progress is saved on the phone.'],
+                ['icon' => 'phone', 'title' => 'Works with no internet', 'body' => 'No account, no sign-in and no ads, and your progress is saved on the phone. The internet is needed only if you choose to buy more hints from your wallet balance on the website.'],
             ],
             'metrics' => [
                 ['value' => '60', 'label' => 'Levels, all of them free'],
@@ -337,6 +342,7 @@ class PhoneAppsCopyGames
                 'One to 3 stars on each level by the number of parts',
                 'A light vibration and calm motion that you can turn off in settings',
                 'The board grows to fit the screen, on small and big phones and tablets',
+                'A "Share" button tells your friends which level you are on, with a picture',
                 'Plays fully with no internet, no account and no ads',
             ],
             'faq' => [
@@ -364,7 +370,7 @@ class PhoneAppsCopyGames
                 'details' => 'The file has the game and the shared parts: the rules of the parts (gears and belts, balls, electricity and water), the engine that runs the machine one step at a time, the drawing and motion of every part, the solver, a tool that prints the fewest parts of each level, a tool that prints a run step by step as text, the level file, the tests and the build guide. All the art is our own, drawn in code. The game is tested on Android only.',
                 'list_title' => 'What is in the game',
                 'faq' => [
-                    ['q' => 'Is the game itself paid?', 'a' => 'No, every level is free from the apps gallery in the Musoftwares app, with no ads and nothing to buy inside the game. This page sells the source code.'],
+                    ['q' => 'Is the game itself paid?', 'a' => 'No, every level is free from the apps gallery in the Musoftwares app, with no ads. The only paid thing is extra packs of hints, if you choose to buy them from your balance. This page sells the source code.'],
                     ['q' => 'Can I publish it under my name?', 'a' => 'Yes, after buying the code you change the name, logo and colours and publish it under your name.'],
                     ['q' => 'What do I need to build it?', 'a' => 'Flutter and Android Studio on your computer. The build guide in the file goes step by step.'],
                     ['q' => 'Does it work on iPhone?', 'a' => 'The code is Flutter, so it can be built for iPhone, but we have tried and tested it on Android only.'],
