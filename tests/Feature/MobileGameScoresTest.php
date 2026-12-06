@@ -100,6 +100,26 @@ class MobileGameScoresTest extends TestCase
         $this->assertSame($scores->week(), $scores->week(Carbon::parse('2026-12-10 12:00', 'UTC')));
     }
 
+    public function test_a_score_made_offline_last_week_counts_for_last_week(): void
+    {
+        $user = $this->player('ياسر');
+        Carbon::setTestNow(Carbon::parse('2026-12-07 10:00', 'UTC'));
+        $scores = app(GameScores::class);
+
+        $this->send($user, 900, 600, ['played_at' => '2026-12-03T18:00:00Z'])->assertOk();
+        $this->send($user, 50, 600, ['played_at' => '2025-01-01T00:00:00Z'])->assertOk();
+
+        $this->assertSame(900, GameScore::where('week', $scores->week(Carbon::parse('2026-12-03 18:00', 'UTC')))->value('score'));
+        $this->assertSame(50, GameScore::where('week', $scores->week())->value('score'));
+    }
+
+    public function test_hafez_has_its_own_page_words(): void
+    {
+        $this->postJson('/api/mobile/games/hafez/scores', ['score' => 120, 'seconds' => 60], $this->bearer($this->player('نور')))->assertOk();
+
+        $this->get('/games/hafez/leaderboard')->assertOk()->assertSee(__('game_scores.hifz.score'))->assertSee('120');
+    }
+
     public function test_guests_cannot_send_and_unknown_games_are_404(): void
     {
         $this->postJson('/api/mobile/games/rassa/scores', ['score' => 1, 'seconds' => 1])->assertUnauthorized();

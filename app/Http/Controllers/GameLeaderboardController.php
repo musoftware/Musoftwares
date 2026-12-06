@@ -14,10 +14,12 @@ class GameLeaderboardController extends Controller
     {
         $config = $scores->game($game) ?? abort(404);
         $name = app()->getLocale() === 'ar' ? $config['name'] : $config['name_en'];
+        $words = isset($config['words']) ? 'game_scores.'.$config['words'].'.' : 'game_scores.';
 
         return view('games.leaderboard', [
             'game' => $game,
             'gameName' => $name,
+            'words' => $words,
             'board' => $scores->board($game, null),
             'title' => __('game_scores.title', ['game' => $name]),
             'pageUrl' => route('games.leaderboard', $game),

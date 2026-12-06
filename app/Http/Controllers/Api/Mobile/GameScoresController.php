@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\Mobile\GameScores;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
@@ -35,6 +36,7 @@ class GameScoresController extends Controller
             'seconds' => ['required', 'integer', 'min:0', 'max:'.self::MOST_SECONDS],
             'request_id' => ['nullable', 'string', 'uuid'],
             'name_shown' => ['nullable', Rule::in(GameScores::NAME_CHOICES)],
+            'played_at' => ['nullable', 'date'],
         ]);
         $user = $request->user();
         if (! $this->scores->believable($game, (int) $input['score'], (int) $input['seconds'])) {
@@ -45,7 +47,8 @@ class GameScoresController extends Controller
         if (isset($input['name_shown'])) {
             $user->forceFill(['game_name_shown' => $input['name_shown']])->save();
         }
-        $row = $this->scores->record($user, $game, (int) $input['score'], (int) $input['seconds']);
+        $week = $this->scores->weekOf(isset($input['played_at']) ? Carbon::parse($input['played_at']) : null);
+        $row = $this->scores->record($user, $game, (int) $input['score'], (int) $input['seconds'], $week);
 
         return response()->json(['best' => $row->score, 'rank' => $this->scores->rankOf($row), 'week' => $row->week]);
     }

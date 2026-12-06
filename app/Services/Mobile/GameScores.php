@@ -42,11 +42,23 @@ class GameScores
         return $config !== null && $score <= $config['base'] + $config['per_second'] * max($seconds, 1);
     }
 
-    /** Keeps the better of the saved and the new score of this week. */
-    public function record(User $user, string $game, int $score, int $seconds): GameScore
+    /**
+     * The week a score belongs to: the week it was made in, when the phone says so and that is this week or last
+     * week (a score made offline can arrive days later); otherwise this week.
+     */
+    public function weekOf(?Carbon $playedAt): string
     {
-        return DB::transaction(function () use ($user, $game, $score, $seconds) {
-            $row = GameScore::lockForUpdate()->firstOrNew(['user_id' => $user->id, 'game' => $game, 'week' => $this->week()]);
+        $now = Carbon::now();
+        $believable = $playedAt !== null && $playedAt->lte($now->copy()->addMinutes(10)) && $playedAt->gte($now->copy()->subDays(8));
+
+        return $this->week($believable ? $playedAt : $now);
+    }
+
+    /** Keeps the better of the saved and the new score of the week ([$week], this week by default). */
+    public function record(User $user, string $game, int $score, int $seconds, ?string $week = null): GameScore
+    {
+        return DB::transaction(function () use ($user, $game, $score, $seconds, $week) {
+            $row = GameScore::lockForUpdate()->firstOrNew(['user_id' => $user->id, 'game' => $game, 'week' => $week ?? $this->week()]);
             if ($row->exists && $row->score >= $score) {
                 return $row;
             }

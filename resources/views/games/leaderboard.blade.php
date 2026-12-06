@@ -7,12 +7,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ $title }}</title>
-    <meta name="description" content="{{ __('game_scores.lead') }}">
+    <meta name="description" content="{{ __($words.'lead') }}">
     <link rel="canonical" href="{{ $pageUrl }}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Musoftwares">
     <meta property="og:title" content="{{ $title }}">
-    <meta property="og:description" content="{{ __('game_scores.lead') }}">
+    <meta property="og:description" content="{{ __($words.'lead') }}">
     <meta property="og:url" content="{{ $pageUrl }}">
     <meta property="og:image" content="{{ asset('images/default-meta.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,16 +46,16 @@
 <body>
 <main>
     <h1>{{ $title }}</h1>
-    <p class="lead">{{ __('game_scores.lead') }}</p>
+    <p class="lead">{{ __($words.'lead') }}</p>
 
     <section class="table" aria-label="{{ $title }}">
         @if ($board['top'] === [])
-            <p class="empty">{{ __('game_scores.empty') }}</p>
+            <p class="empty">{{ __($words.'empty') }}</p>
         @else
             <div class="row head" aria-hidden="true">
                 <span>{{ __('game_scores.rank') }}</span>
-                <span>{{ __('game_scores.player') }}</span>
-                <span>{{ __('game_scores.score') }}</span>
+                <span>{{ __($words.'player') }}</span>
+                <span>{{ __($words.'score') }}</span>
             </div>
             <ol class="list">
                 @foreach ($board['top'] as $line)
@@ -71,9 +71,9 @@
 
     <a class="cta" href="{{ url('/apk/'.$game) }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        {{ __('game_scores.cta', ['game' => $gameName]) }}
+        {{ __($words.'cta', ['game' => $gameName]) }}
     </a>
-    <p class="note">{{ __('game_scores.note') }}</p>
+    <p class="note">{{ __($words.'note') }}</p>
 </main>
 </body>
 </html>
