@@ -70,7 +70,7 @@ class PhoneAppsCopySikka
             ],
             'faq' => [
                 ['q' => 'محتاج حساب عشان ألعب؟', 'a' => 'لا، اللعبة بتفتح على طول من غير تسجيل دخول، وبتشتغل كلها من غير نت.'],
-                ['q' => 'اللعبة تقيلة على الموبايل؟', 'a' => 'ملف التثبيت حوالي 80 ميجا، والرسومات معمولة عشان تشتغل على موبايلات أندرويد العادية. لو موبايلك قديم جداً جرّبها الأول ببلاش.'],
+                ['q' => 'اللعبة تقيلة على الموبايل؟', 'a' => 'ملف التثبيت حوالي 95 ميجا، والرسومات معمولة عشان تشتغل على موبايلات أندرويد العادية. لو موبايلك قديم جداً جرّبها الأول ببلاش.'],
                 ['q' => 'أقدر أضيف مراحل في الكود؟', 'a' => 'أيوه. المراحل في ملف JSON، وكل مرحلة ترتيب من حتت شارع مكتوبة كنص بسيط. والاختبارات بتقولك المرحلة ليها طريق للآخر ولا لأ، والنجوم ممكن تتجاب ولا لأ.'],
             ],
             'cta_title' => 'جاهز تجري في السوق؟',
@@ -151,7 +151,7 @@ class PhoneAppsCopySikka
             ],
             'faq' => [
                 ['q' => 'Do I need an account to play?', 'a' => 'No, the game opens straight away with no sign-in and works fully with no internet.'],
-                ['q' => 'Is the game heavy for my phone?', 'a' => 'The install file is about 80 MB, and the graphics are made to run on everyday Android phones. If your phone is very old, try it free first.'],
+                ['q' => 'Is the game heavy for my phone?', 'a' => 'The install file is about 95 MB, and the graphics are made to run on everyday Android phones. If your phone is very old, try it free first.'],
                 ['q' => 'Can I add levels in the code?', 'a' => 'Yes. The levels are in a JSON file, each one an order of street pieces written as plain text. The tests tell you whether a level has a way through and whether its stars can be reached.'],
             ],
             'cta_title' => 'Ready to run through the market?',
