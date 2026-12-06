@@ -1,7 +1,16 @@
-@php $storeSeo = app(\Modules\SoftwareStore\Services\StoreSeo::class); @endphp
-@extends('layouts.public', ['title' => __('software.share_title'), 'description' => $storeSeo->indexDescription($products), 'image' => $storeSeo->indexImage(), 'canonical' => \App\Support\LocaleUrl::canonical(route('services.index'))])
+@php
+    $storeSeo = app(\Modules\SoftwareStore\Services\StoreSeo::class);
+    $isPro = $tier === 'pro';
+    $pageRoute = $isPro ? 'services.pro' : 'services.index';
+@endphp
+@extends('layouts.public', [
+    'title' => $isPro ? __('software.choose.pro_page_title') : __('software.share_title'),
+    'description' => $isPro ? __('software.choose.pro_meta_description') : $storeSeo->indexDescription($products),
+    'image' => $storeSeo->indexImage(),
+    'canonical' => \App\Support\LocaleUrl::canonical(route($pageRoute)),
+])
 
-@include('softwarestore::landing.seo-index', ['products' => $products])
+@include('softwarestore::landing.seo-index', ['products' => $products, 'pageUrl' => route($pageRoute)])
 
 @section('content')
 @include('softwarestore::landing.language')
@@ -11,12 +20,44 @@
         <p class="mt-4 text-base text-[#1d1d1f]/60">{{ __('software.subtitle') }}</p>
     </div>
 
-    <nav class="max-w-[1100px] mx-auto px-4 sm:px-6 mb-10 flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm font-semibold" aria-label="{{ __('software.title') }}">
-        @foreach ($groups as $key => $items)
-            <a href="#{{ $key }}" class="text-[#0071e3] hover:underline">{{ __('software.groups.'.$key) }} ({{ $items->count() }})</a>
-        @endforeach
-        <a href="#tools" class="text-emerald-700 hover:underline">{{ __('free_tools.section.title') }} ({{ count(\Modules\SoftwareStore\Services\FreeTools::TOOLS) }})</a>
+    {{-- Two ways in, each its own page: a cheap ready system you can try, or a PRO system for companies --}}
+    <nav class="px-4 sm:px-6 mb-10 flex justify-center" aria-label="{{ __('software.choose.tabs_label') }}">
+        <div class="grid grid-cols-2 w-full max-w-xl rounded-full bg-black/5 p-1.5">
+            <a href="{{ route('services.index') }}" @if (! $isPro) aria-current="page" @endif
+               class="flex min-h-12 py-2 flex-col items-center justify-center rounded-full px-3 text-center {{ $isPro ? 'text-[#1d1d1f]/70 hover:text-[#1d1d1f]' : 'bg-white text-[#1d1d1f] shadow-sm' }}">
+                <span class="text-base sm:text-lg font-bold">{{ __('software.choose.simple_title') }}</span>
+                <span class="text-xs sm:text-sm">{{ __('software.choose.simple_tag') }}</span>
+            </a>
+            <a href="{{ route('services.pro') }}" @if ($isPro) aria-current="page" @endif
+               class="flex min-h-12 py-2 flex-col items-center justify-center rounded-full px-3 text-center {{ $isPro ? 'bg-[#1d1d1f] text-white shadow-sm' : 'text-[#1d1d1f]/70 hover:text-[#1d1d1f]' }}">
+                <span class="text-base sm:text-lg font-bold">{{ __('software.choose.pro_title') }}</span>
+                <span class="text-xs sm:text-sm">{{ __('software.choose.pro_price') }}</span>
+            </a>
+        </div>
     </nav>
+
+    <p class="max-w-2xl mx-auto px-4 sm:px-6 -mt-4 mb-10 text-center text-base text-[#1d1d1f]/70 leading-relaxed">{{ $isPro ? __('software.choose.pro_text') : __('software.choose.simple_text') }}</p>
+
+    @unless ($isPro)
+        <nav class="max-w-[1100px] mx-auto px-4 sm:px-6 mb-10 flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm font-semibold" aria-label="{{ __('software.title') }}">
+            @foreach ($groups as $key => $items)
+                <a href="#{{ $key }}" class="text-[#0071e3] hover:underline">{{ __('software.groups.'.$key) }} ({{ $items->count() }})</a>
+            @endforeach
+            <a href="#tools" class="text-emerald-700 hover:underline">{{ __('free_tools.section.title') }} ({{ count(\Modules\SoftwareStore\Services\FreeTools::TOOLS) }})</a>
+        </nav>
+    @endunless
+
+    @if ($isPro && $groups->isEmpty())
+        <section id="pro" class="max-w-[1100px] mx-auto px-4 sm:px-6 scroll-mt-24">
+            <div class="rounded-[24px] bg-white border border-black/5 shadow-sm p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
+                <span class="min-w-0">
+                    <h2 class="text-xl sm:text-2xl font-bold">{{ __('software.choose.pro_soon_title') }}</h2>
+                    <span class="block mt-2 text-sm text-[#1d1d1f]/60">{{ __('software.choose.pro_soon_text') }}</span>
+                </span>
+                <a href="{{ route('custom-solutions') }}" class="inline-flex min-h-12 items-center rounded-full bg-[#1d1d1f] px-6 text-base font-semibold text-white hover:bg-black">{{ __('software.choose.pro_soon_action') }}</a>
+            </div>
+        </section>
+    @endif
 
     @forelse ($groups as $key => $items)
         <section id="{{ $key }}" class="max-w-[1100px] mx-auto px-4 sm:px-6 {{ $loop->first ? '' : 'mt-16' }} scroll-mt-24">
@@ -54,14 +95,18 @@
             @endif
         </section>
     @empty
-        <p class="text-center text-[#1d1d1f]/60">{{ __('software.empty') }}</p>
+        @unless ($isPro)
+            <p class="text-center text-[#1d1d1f]/60">{{ __('software.empty') }}</p>
+        @endunless
     @endforelse
 
+    @unless ($isPro)
     <section id="tools" class="max-w-[1100px] mx-auto px-4 sm:px-6 mt-16 scroll-mt-24">
         @include('softwarestore::landing.section-title', ['id' => 'tools', 'title' => __('free_tools.section.title')])
         <p class="mt-2 text-sm text-[#1d1d1f]/60">{{ __('free_tools.section.hint') }}</p>
         @include('softwarestore::tools.grid')
     </section>
+    @endunless
 </div>
 @endsection
 

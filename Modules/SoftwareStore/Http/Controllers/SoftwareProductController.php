@@ -13,18 +13,37 @@ class SoftwareProductController extends Controller
     /** Old address of a program that was renamed. */
     private const RENAMED = ['amc-tasks' => 'marketing-suite'];
 
+    /** The store's two tabs: each is its own page, so search engines can list both. */
+    private const TIERS = [
+        'simple' => ['systems', 'apps', 'programs', 'services'],
+        'pro' => ['pro'],
+    ];
+
+    /** Simple: the cheap ready systems you can try first. */
     public function index()
+    {
+        return $this->tierPage('simple');
+    }
+
+    /** PRO: the large systems for companies, starting with the ERP. */
+    public function pro()
+    {
+        return $this->tierPage('pro');
+    }
+
+    private function tierPage(string $tier)
     {
         $products = SoftwareProduct::where('is_active', true)
             ->orderBy('sort_order')
             ->orderBy('id')
-            ->get();
+            ->get()
+            ->filter(fn (SoftwareProduct $product) => in_array($product->group(), self::TIERS[$tier], true));
 
-        $groups = collect(['systems', 'apps', 'programs', 'services'])
+        $groups = collect(self::TIERS[$tier])
             ->mapWithKeys(fn (string $key) => [$key => $products->filter(fn (SoftwareProduct $product) => $product->group() === $key)])
             ->filter(fn ($items) => $items->isNotEmpty());
 
-        return view('softwarestore::index', compact('products', 'groups'));
+        return view('softwarestore::index', compact('products', 'groups', 'tier'));
     }
 
     /**

@@ -125,6 +125,7 @@ class SoftwareProduct extends Model
     {
         return match (true) {
             in_array($this->slug, self::SERVICE_SLUGS, true) => 'services',
+            str_starts_with($this->slug, 'pro-') => 'pro',
             str_ends_with($this->slug, '-system'), str_ends_with($this->slug, '-platform') => 'systems',
             str_ends_with($this->slug, '-app') => 'apps',
             default => 'programs',
