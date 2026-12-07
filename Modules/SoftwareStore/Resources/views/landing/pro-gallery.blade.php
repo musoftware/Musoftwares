@@ -67,7 +67,28 @@
     }
     .pro-cf-slide[data-pos="active"] .pro-cf-img { cursor: zoom-in; transition: transform 0.3s ease, filter 0.3s ease; }
     .pro-cf-slide[data-pos="active"] .pro-cf-frame:hover .pro-cf-img { transform: scale(1.015); filter: brightness(0.96); }
-    .pro-cf-info-wrap { opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+    /* Position and colours are written here with logical properties so the button sits at the top end corner
+       and the note opens inward in both Arabic and English, whatever the built utility classes contain. */
+    .pro-cf-info-wrap {
+        position: absolute; top: 14px; inset-inline-end: 14px; z-index: 30;
+        opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    .pro-cf-info-btn {
+        display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.95); color: #1d1d1f; border: 1px solid rgba(0, 0, 0, 0.1);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.12); transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+    .pro-cf-info-btn:hover, .pro-cf-info-btn:focus-visible { background: #0071e3; color: #fff; transform: scale(1.05); }
+    .pro-cf-info-btn:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
+    .pro-cf-popover {
+        position: absolute; top: 52px; inset-inline-end: 0; width: 18rem; max-width: calc(100vw - 48px);
+        border-radius: 16px; padding: 16px; text-align: start;
+        background: rgba(29, 29, 31, 0.96); color: #fff; border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    }
+    .pro-cf-popover-text { color: rgba(255, 255, 255, 0.8); }
+    .pro-cf-popover-link { color: #60a5fa; }
+    @media (max-width: 639px) { .pro-cf-popover { display: none; } }
     .pro-cf-slide[data-pos="active"] .pro-cf-info-wrap { opacity: 1; pointer-events: auto; }
     .pro-cf-popover {
         opacity: 0; visibility: hidden; transform: translateY(6px);
@@ -138,17 +159,16 @@
 
                         {{-- Circular "i" info icon with short summary popover; clicking opens the related docs chapter --}}
                         @if ($slide['docUrl'])
-                            <div class="pro-cf-info-wrap absolute top-3.5 end-3.5 z-30">
+                            <div class="pro-cf-info-wrap">
                                 <a href="{{ $slide['docUrl'] }}"
                                    aria-label="{{ __('software.pro_gallery.info_label', ['title' => $slide['title']]) }}"
-                                   class="flex w-11 h-11 items-center justify-center rounded-full bg-white/95 text-[#1d1d1f] border border-black/10 shadow-lg backdrop-blur-md hover:bg-[#0071e3] hover:text-white hover:scale-105 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]">
+                                   class="pro-cf-info-btn">
                                     <i class="ri-information-line text-xl" aria-hidden="true"></i>
                                 </a>
-                                <div role="tooltip"
-                                     class="pro-cf-popover hidden sm:block absolute top-13 end-0 w-72 rounded-2xl bg-[#1d1d1f]/95 text-white p-4 shadow-2xl backdrop-blur-md border border-white/10 text-start">
+                                <div role="tooltip" class="pro-cf-popover">
                                     <p class="text-sm font-bold">{{ $slide['title'] }}</p>
-                                    <p class="mt-1.5 text-xs text-white/80 leading-relaxed">{{ $slide['text'] }}</p>
-                                    <span class="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#60a5fa]">
+                                    <p class="pro-cf-popover-text mt-1.5 text-xs leading-relaxed">{{ $slide['text'] }}</p>
+                                    <span class="pro-cf-popover-link mt-2.5 inline-flex items-center gap-1 text-xs font-semibold">
                                         <i class="ri-book-open-line" aria-hidden="true"></i>
                                         {{ __('software.pro_gallery.open_docs') }}
                                     </span>
