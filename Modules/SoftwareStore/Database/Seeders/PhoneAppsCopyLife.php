@@ -13,11 +13,11 @@ class PhoneAppsCopyLife
             'name_en' => 'Mozakrty: Study and Lessons Planner',
             'colors' => ['accent' => '#4f46e5', 'ink' => '#14123a'],
             'ar' => [
-                'tagline' => 'جدول الحصص والمذاكرة، وكل مادة بفصولها ودروسها، وحفظ ومراجعة في ميعادها، وعداد تركيز، على موبايل الطالب.',
+                'tagline' => 'ارفع كتاب المادة PDF والتطبيق يقسمه فصول ودروس بصوره، ومعاه جدول الحصص والمذاكرة، وحفظ ومراجعة في ميعادها، وعداد تركيز، على موبايل الطالب.',
                 'kicker' => 'لكل طالب، وخصوصاً الثانوية العامة',
                 'headline' => 'يومك كله قدامك: حصص ومذاكرة ومراجعة وصلاة.',
                 'subheadline' => 'رتّب كل مادة فصول ودروس، واحفظ الدرس حتة حتة، وراجع اللي عليك النهارده، واختبر نفسك من غير كتاب. ومعاهم جدول الأسبوع ومواعيد الصلاة وعداد التركيز.',
-                'who' => 'طلاب الإعدادي والثانوي والجامعة، وأولياء الأمور اللي عايزين يرتبوا يوم ولادهم.',
+                'who' => 'طلاب المدارس من أولى ابتدائي لتالتة ثانوي وطلاب الجامعة، وأولياء الأمور اللي عايزين يرتبوا يوم ولادهم.',
                 'problems_kicker' => 'مشاكل المذاكرة',
                 'problems_title' => 'ليه اليوم بيضيع من غير مذاكرة؟',
                 'problems' => [
@@ -27,6 +27,9 @@ class PhoneAppsCopyLife
                 ],
                 'showcase_title' => 'اليوم والأسبوع والتركيز',
                 'showcase' => [
+                    ['title' => 'ارفع الكتاب والباقي عليه', 'body' => 'اختار كتاب المادة PDF أو Word، حتى لو صفحاته متصوّرة، والتطبيق يقراه ويقسمه فصول ودروس، ويطلّع منه أسئلة ونصوص حفظ. كله على الموبايل.'],
+                    ['title' => 'الدرس بصور الكتاب', 'body' => 'رسومات الكتاب بتتقص وتتحط في الدرس بعد السطر بتاعها ومعاها اسمها، وصفحات الكتاب نفسها موجودة تفتحها كبيرة.'],
+                    ['title' => 'صفك وكل سنة جديدة', 'body' => 'اختار صفك والتطبيق يجهزلك مواده. وفي سبتمبر بيسألك تنقل للصف اللي بعده، ومواد السنة اللي فاتت بتتشال في سنين فاتت وترجّعها وقت ما تحب.'],
                     ['title' => 'النهارده بالترتيب', 'body' => 'الصلاة الجاية وفاضل عليها قد إيه، وبعدها حصصك ومذاكرتك وصلواتك بالساعة.'],
                     ['title' => 'جدول الأسبوع', 'body' => 'من السبت للجمعة: كل حصة بالمادة والمدرس والسنتر، وكل ميعاد مذاكرة بمدته.'],
                     ['title' => 'عداد التركيز', 'body' => '25 دقيقة تركيز على مادة وبعدها راحة، وفي الآخر تكتب اللي فاكره ويتحفظ في الدرس.'],
@@ -44,6 +47,12 @@ class PhoneAppsCopyLife
                 'metrics' => [['value' => '27', 'label' => 'محافظة بمواعيد الصلاة بتاعتها']],
                 'details' => ['مواعيد الصلاة بتتحسب على الموبايل نفسه من موقع عاصمة المحافظة، فممكن تفرق دقيقة أو اتنين عن مسجد جنبك. عداد التركيز بيكمّل حتى لو قفلت التطبيق، وبيجيلك إشعار لما يخلص.'],
                 'list' => [
+                    'استيراد كتاب كامل PDF أو Word، والصفحات المتصوّرة بتتقري بـ OCR عربي وإنجليزي',
+                    'تقسيم الكتاب لفصول ودروس وملخصات، وأسئلة ونصوص حفظ من الكتاب',
+                    'صور الكتاب جوه الدرس في مكانها ومعاها اسمها، وصفحات الكتاب لكل درس',
+                    'اختيار الصف من أولى ابتدائي لتالتة ثانوي، ومواد كل صف جاهزة',
+                    'نقل للصف اللي بعده كل سبتمبر، وأرشيف للسنين اللي فاتت',
+                    'رابط دروس وكتب الصف على منصة مدرستنا',
                     'جدول أسبوعي للحصص والمذاكرة، والسبت أول الأسبوع',
                     'لكل حصة: المادة والأيام والساعة والمدة والمدرس أو السنتر',
                     'مواد بألوان تعرفها بيها في الجدول',
@@ -60,6 +69,8 @@ class PhoneAppsCopyLife
                     'نسخة احتياطية واسترجاعها',
                 ],
                 'faq' => [
+                    ['q' => 'استيراد الكتاب محتاج نت؟', 'a' => 'الكتاب بيتقري ويتقسم على الموبايل نفسه ومش بيتبعت لأي حتة. أول مرة تقرا كتاب صفحاته متصوّرة، التطبيق بينزّل ملف قراية العربي مرة واحدة، وبعدها بيشتغل من غير نت.'],
+                    ['q' => 'التطبيق بيجيب الكتب لوحده؟', 'a' => 'لا. بتنزّل كتاب المادة PDF من منصة مدرستنا أو من أي مكان، وبعدين تستورده من استيراد كتاب.'],
                     ['q' => 'مواعيد الصلاة محتاجة نت؟', 'a' => 'لا، بتتحسب على الموبايل نفسه. بس بتختار محافظتك مرة واحدة من الإعدادات.'],
                     ['q' => 'لو قفلت التطبيق والعداد شغال؟', 'a' => 'العداد بيكمّل، وبيجيلك إشعار لما الجلسة تخلص، والجلسة بتتسجل لما تفتح التطبيق.'],
                     ['q' => 'اختبر نفسك محتاج نت؟', 'a' => 'لا، المقارنة بنقط الدرس بتحصل على الموبايل. تحويل الصوت لكتابة بيشتغل لو الموبايل فيه التعرف على الكلام بالعربي، ولو مش فيه التسجيل بيتحفظ وتكتب انت.'],
@@ -67,11 +78,11 @@ class PhoneAppsCopyLife
                 'cta_title' => 'جاهز ترتّب مذاكرتك؟',
             ],
             'en' => [
-                'tagline' => 'The lessons and study timetable, each subject with its chapters and lessons, memorizing and reviews on time, and a focus timer, on the student\'s phone.',
+                'tagline' => 'Upload the subject\'s book as a PDF and the app splits it into chapters and lessons with its pictures, plus the lessons and study timetable, memorizing and reviews on time, and a focus timer, on the student\'s phone.',
                 'kicker' => 'For every student, especially in the final secondary year',
                 'headline' => 'Your whole day in front of you: lessons, study, review and prayer.',
                 'subheadline' => 'Arrange each subject into chapters and lessons, memorize a lesson piece by piece, review what is due today, and test yourself with the book closed. With the week\'s timetable, prayer times and a focus timer.',
-                'who' => 'Preparatory, secondary and university students, and parents who want to organize their children\'s day.',
+                'who' => 'School students from first primary to third secondary, university students, and parents who want to organize their children\'s day.',
                 'problems_kicker' => 'Study problems',
                 'problems_title' => 'Why does the day go by without studying?',
                 'problems' => [
@@ -81,6 +92,9 @@ class PhoneAppsCopyLife
                 ],
                 'showcase_title' => 'The day, the week and the focus',
                 'showcase' => [
+                    ['title' => 'Upload the book, the app does the rest', 'body' => 'Pick the subject\'s book as a PDF or Word file, even with scanned pages, and the app reads it, splits it into chapters and lessons, and draws questions and memorizing texts from it. All on the phone.'],
+                    ['title' => 'Lessons with the book\'s pictures', 'body' => 'The book\'s drawings are cut out and placed in the lesson after their line with their caption, and the book pages themselves open full screen.'],
+                    ['title' => 'Your grade, and every new year', 'body' => 'Pick your grade and the app sets up its subjects. In September it offers to move you up a grade, and last year\'s subjects go to past years, ready to bring back any time.'],
                     ['title' => 'Today in order', 'body' => 'The next prayer and how long until it, then your lessons, study and prayers by the hour.'],
                     ['title' => 'The week\'s timetable', 'body' => 'Saturday to Friday: each lesson with its subject, teacher and centre, and each study block with its length.'],
                     ['title' => 'The focus timer', 'body' => '25 minutes of focus on one subject, then a break, and at the end you write what you remember into the lesson.'],
@@ -98,6 +112,12 @@ class PhoneAppsCopyLife
                 'metrics' => [['value' => '27', 'label' => 'Governorates, each with its own prayer times']],
                 'details' => ['Prayer times are worked out on the phone from the governorate capital\'s location, so they can differ by a minute or two from a mosque near you. The focus timer keeps going when the app is closed and sends a notification when it ends.'],
                 'list' => [
+                    'Import a whole book as PDF or Word; scanned pages are read with Arabic and English OCR',
+                    'The book split into chapters, lessons and summaries, with questions and memorizing texts from it',
+                    'The book\'s pictures inside each lesson in their place with their captions, and each lesson\'s book pages',
+                    'Pick a grade from first primary to third secondary, with each grade\'s subjects ready',
+                    'Move up a grade every September, with an archive of past years',
+                    'A link to the grade\'s lessons and books on the Madrasetna platform',
                     'A weekly timetable of lessons and study, starting on Saturday',
                     'For each lesson: subject, days, time, length and teacher or centre',
                     'Coloured subjects you can spot in the timetable',
@@ -114,6 +134,8 @@ class PhoneAppsCopyLife
                     'Backup and restore',
                 ],
                 'faq' => [
+                    ['q' => 'Does importing a book need the internet?', 'a' => 'The book is read and split on the phone and is not sent anywhere. The first time you import a book with scanned pages, the app downloads the Arabic reading file once; after that it works with no internet.'],
+                    ['q' => 'Does the app fetch the books by itself?', 'a' => 'No. You download the subject\'s book as a PDF from the Madrasetna platform or anywhere else, then import it with import a book.'],
                     ['q' => 'Do the prayer times need the internet?', 'a' => 'No, they are worked out on the phone. You choose your governorate once in the settings.'],
                     ['q' => 'What if I close the app while the timer runs?', 'a' => 'The timer keeps going, a notification comes when the session ends, and the session is saved when you open the app.'],
                     ['q' => 'Does test yourself need the internet?', 'a' => 'No, the comparison with the lesson points runs on the phone. Speech to text works when the phone has Arabic speech recognition; if not, the recording is kept and you type.'],
