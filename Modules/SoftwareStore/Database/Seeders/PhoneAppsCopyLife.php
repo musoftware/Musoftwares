@@ -69,7 +69,7 @@ class PhoneAppsCopyLife
                     'نسخة احتياطية واسترجاعها',
                 ],
                 'faq' => [
-                    ['q' => 'استيراد الكتاب محتاج نت؟', 'a' => 'الكتاب بيتقري ويتقسم على الموبايل نفسه ومش بيتبعت لأي حتة. أول مرة تقرا كتاب صفحاته متصوّرة، التطبيق بينزّل ملف قراية العربي مرة واحدة، وبعدها بيشتغل من غير نت.'],
+                    ['q' => 'استيراد الكتاب محتاج نت؟', 'a' => 'لا. الكتاب بيتقري ويتقسم على الموبايل نفسه ومش بيتبعت لأي حتة، حتى الصفحات المتصوّرة: ملفات قراية العربي والإنجليزي جوه التطبيق.'],
                     ['q' => 'التطبيق بيجيب الكتب لوحده؟', 'a' => 'لا. بتنزّل كتاب المادة PDF من منصة مدرستنا أو من أي مكان، وبعدين تستورده من استيراد كتاب.'],
                     ['q' => 'مواعيد الصلاة محتاجة نت؟', 'a' => 'لا، بتتحسب على الموبايل نفسه. بس بتختار محافظتك مرة واحدة من الإعدادات.'],
                     ['q' => 'لو قفلت التطبيق والعداد شغال؟', 'a' => 'العداد بيكمّل، وبيجيلك إشعار لما الجلسة تخلص، والجلسة بتتسجل لما تفتح التطبيق.'],
@@ -134,7 +134,7 @@ class PhoneAppsCopyLife
                     'Backup and restore',
                 ],
                 'faq' => [
-                    ['q' => 'Does importing a book need the internet?', 'a' => 'The book is read and split on the phone and is not sent anywhere. The first time you import a book with scanned pages, the app downloads the Arabic reading file once; after that it works with no internet.'],
+                    ['q' => 'Does importing a book need the internet?', 'a' => 'No. The book is read and split on the phone and is not sent anywhere, scanned pages included: the Arabic and English reading files come inside the app.'],
                     ['q' => 'Does the app fetch the books by itself?', 'a' => 'No. You download the subject\'s book as a PDF from the Madrasetna platform or anywhere else, then import it with import a book.'],
                     ['q' => 'Do the prayer times need the internet?', 'a' => 'No, they are worked out on the phone. You choose your governorate once in the settings.'],
                     ['q' => 'What if I close the app while the timer runs?', 'a' => 'The timer keeps going, a notification comes when the session ends, and the session is saved when you open the app.'],
