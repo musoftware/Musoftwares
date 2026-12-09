@@ -18,7 +18,7 @@ Short, plain meanings of the words used in this guide and inside ProMarket, with
 | Courier | The person who delivers orders: a platform courier, or a store's own courier |
 | Delivery code | The 4-digit code the customer gives the courier at the door |
 | Delivery rate | The base fee, free km, fee per km, minimum and maximum of a zone and business type |
-| Deposit | The EGP 10,000 that books the live demo and comes off the price when you buy |
+| Deposit | The EGP 1,000 that books the live demo and comes off the price when you buy |
 | Dispatch | Offering each ready order to the nearest free courier, one after the other |
 | Feature switch | A setting that turns an optional feature on or off |
 | Flash sale | A lower price for a set time, with a countdown |

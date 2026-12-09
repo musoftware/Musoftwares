@@ -1,12 +1,12 @@
 # Buying, Support and Updates
 
-This chapter explains how you buy ProERP step by step, what the price of EGP 300,000 includes, how support and updates work after go-live, and which points are set in your contract.
+This chapter explains how you buy ProERP step by step, what the price of EGP 30,000 includes, how support and updates work after go-live, and which points are set in your contract.
 
 ## Buying steps
 
 | Step | What happens |
 |---|---|
-| 1. Deposit and live demo | You pay a deposit of EGP 10,000 online by card. It books a live demo with us on your kind of business. The deposit comes off the price when you buy. It is not refunded if you do not buy. |
+| 1. Deposit and live demo | You pay a deposit of EGP 1,000 online by card. It books a live demo with us on your kind of business. The deposit comes off the price when you buy. It is not refunded if you do not buy. |
 | 2. Study and written plan | We study your work: branches, documents, reports, devices and current data. You get a written plan with the template, the changes, the data to import and the timeline. |
 | 3. Contract | We sign a contract with the scope, the timeline, the payment schedule and the support terms. Payment terms are as agreed in your contract. |
 | 4. Setup | Installation on your server or our hosting in Egypt, company setup from your template, tax authority connection, devices and printers. |
@@ -16,7 +16,7 @@ This chapter explains how you buy ProERP step by step, what the price of EGP 300
 
 ## What the price includes
 
-The price of EGP 300,000 (about USD 5,500) includes:
+The price of EGP 30,000 (about USD 550) includes:
 
 - ProERP with the modules in your plan.
 - One business template from the first release, set up for your company.

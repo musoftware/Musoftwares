@@ -2,19 +2,19 @@
 
 return [
     'name' => 'ProMarket',
-    'page_title' => 'ProMarket: your own delivery marketplace for EGP 300,000 | Musoftwares',
-    'meta_description' => 'ProMarket is a full delivery marketplace under your own brand: a customer app, a store app, a courier app, an admin panel and a website, for restaurants, groceries, pharmacies and parcels. One payment of EGP 300,000.',
+    'page_title' => 'ProMarket: your own delivery marketplace for EGP 30,000 | Musoftwares',
+    'meta_description' => 'ProMarket is a full delivery marketplace under your own brand: a customer app, a store app, a courier app, an admin panel and a website, for restaurants, groceries, pharmacies and parcels. One payment of EGP 30,000.',
     'kicker' => 'A PRO system from Musoftwares',
     'headline' => 'Your own delivery marketplace, under your name',
     'lead' => 'Restaurants, groceries, pharmacies and parcels in one marketplace you run. Customers order from the app or the website, stores take the orders, couriers deliver, and you see every order and every pound.',
-    'price' => 'EGP 300,000',
+    'price' => 'EGP 30,000',
     'price_note' => 'One payment for your company, under your own brand and name.',
     'demo_action' => 'Book a live demo',
     'whatsapp_action' => 'Ask on WhatsApp',
     'whatsapp_text' => 'Hello, I would like to know more about ProMarket',
     'deposit_name' => 'ProMarket deposit',
     'deposit_title' => 'Book a live demo with a deposit of :amount',
-    'deposit_text' => 'The deposit books a live demo where we place an order and follow it from the customer app to the store, the courier and the door, and we hear your plan in detail. If you go ahead, the deposit comes off the EGP 300,000. If you do not, the deposit is not refunded, because it pays for preparing and giving the demo.',
+    'deposit_text' => 'The deposit books a live demo where we place an order and follow it from the customer app to the store, the courier and the door, and we hear your plan in detail. If you go ahead, the deposit comes off the EGP 30,000. If you do not, the deposit is not refunded, because it pays for preparing and giving the demo.',
     'deposit_action' => 'Pay the deposit and book',
     'deposit_note' => 'Paid online by card. After payment we contact you on WhatsApp to set the demo time.',
     'trial_title' => 'Try it for 24 hours',
@@ -78,7 +78,7 @@ return [
     'api_text' => 'The apps, the panels and the website all talk to one GraphQL API with a typed schema, so a developer can add a screen or connect another program on the same contract. It comes with full documentation in Arabic and English for every app, every panel and every setting.',
     'api_points' => ['Each app signs in on its own, and a token from one app never works in another', 'Excel export of orders, products, statements and the ledger, and Excel import of products', 'Ready links to Paymob, Kashier, SMS gateways, Firebase push and email servers'],
 
-    'includes_title' => 'What EGP 300,000 includes',
+    'includes_title' => 'What EGP 30,000 includes',
     'includes' => [
         'The system is yours for your company, under your own brand and name',
         'The customer, store and courier apps with your name and logo, on the stores under your own accounts',
@@ -93,7 +93,7 @@ return [
 
     'steps_title' => 'How we work',
     'steps' => [
-        ['title' => 'Deposit and live demo', 'text' => 'You pay a deposit of EGP 10,000 that comes off the price, and we show you a full order from the customer to the door and hear your plan.'],
+        ['title' => 'Deposit and live demo', 'text' => 'You pay a deposit of EGP 1,000 that comes off the price, and we show you a full order from the customer to the door and hear your plan.'],
         ['title' => 'Plan', 'text' => 'We write down your brand, your zones, the business types, the payment methods and the dates.'],
         ['title' => 'Brand and setup', 'text' => 'We put your brand on every app, set up the server, the zones and the fees, and prepare the apps for the stores.'],
         ['title' => 'Training and go-live', 'text' => 'We train the team, help you add the first stores and couriers, and run it with you until orders flow.'],
@@ -102,7 +102,7 @@ return [
     'faq_title' => 'Common questions',
     'faq' => [
         ['q' => 'What is ProMarket exactly?', 'a' => 'A delivery marketplace that you own and run under your brand: customers order from many stores in one app, the stores prepare, your couriers or the store\'s own couriers deliver, and you take a commission and the delivery fees.'],
-        ['q' => 'Why is there a deposit before the demo?', 'a' => 'A live demo is prepared for your plan and takes our team\'s time, so the deposit makes sure that time goes to a serious company. If you buy, the EGP 10,000 comes off the price.'],
+        ['q' => 'Why is there a deposit before the demo?', 'a' => 'A live demo is prepared for your plan and takes our team\'s time, so the deposit makes sure that time goes to a serious company. If you buy, the EGP 1,000 comes off the price.'],
         ['q' => 'Do the apps carry my name?', 'a' => 'Yes. The customer, store and courier apps carry your name, logo and colours, and they are published under your own Google Play and Apple developer accounts.'],
         ['q' => 'Is there a monthly fee?', 'a' => 'No. ProMarket is yours after one payment, with no licence fee and no lock. If you want updates and support after the support period, there is an optional yearly plan.'],
         ['q' => 'What do I need besides the system?', 'a' => 'A Linux server, a domain, an SMS provider for sign-in codes, and developer accounts on Google Play and the App Store. A payment gateway and Firebase push are optional; without a gateway you take cash and wallet only.'],

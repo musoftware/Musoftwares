@@ -19,7 +19,7 @@ Short, plain meanings of the words used in this documentation and inside ProERP,
 | Country pack | The settings, taxes, documents and payroll rules for one country (Egypt, Saudi Arabia, UAE) |
 | Custom field | A field you add to any record without programming; it can have a Qayd expression |
 | Data subject | The person that personal data is about, such as a customer or an employee |
-| Deposit | The EGP 10,000 paid to book the live demo; it comes off the price when you buy |
+| Deposit | The EGP 1,000 paid to book the live demo; it comes off the price when you buy |
 | Draft | A document that is saved but not posted; it can still be changed or deleted |
 | E-invoice | A tax invoice sent to the tax authority in electronic form and signed |
 | E-receipt | A sales receipt for consumers sent to the Egyptian Tax Authority in electronic form |

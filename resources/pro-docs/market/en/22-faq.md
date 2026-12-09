@@ -6,7 +6,7 @@ Direct answers to the questions buyers ask most about ProMarket: price, brand, a
 
 ### How much does ProMarket cost?
 
-EGP 300,000 (about USD 5,500), one payment. It includes the system under your brand, the apps, the website and panels, installation, setup of zones and fees, training and two weeks of close support after go-live. See the buying chapter for the full list.
+EGP 30,000 (about USD 550), one payment. It includes the system under your brand, the apps, the website and panels, installation, setup of zones and fees, training and two weeks of close support after go-live. See the buying chapter for the full list.
 
 ### Is there a monthly or licence fee?
 
@@ -14,7 +14,7 @@ No. ProMarket is yours after one payment, with no licence fee and no lock. An op
 
 ### Why do I pay a deposit before the demo?
 
-The live demo is prepared for your plan and takes real time from our team. The EGP 10,000 deposit books it. It comes off the price when you buy. It is not refunded if you do not buy.
+The live demo is prepared for your plan and takes real time from our team. The EGP 1,000 deposit books it. It comes off the price when you buy. It is not refunded if you do not buy.
 
 ### Do I get the source code?
 

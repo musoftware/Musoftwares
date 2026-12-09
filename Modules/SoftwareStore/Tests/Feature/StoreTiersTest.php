@@ -73,16 +73,16 @@ class StoreTiersTest extends TestCase
     {
         config(['services.kashier.merchant_id' => 'MID-1', 'services.kashier.secret_key' => 'secret', 'services.kashier.mode' => 'test']);
 
-        $this->get('/services/pro/market')->assertSee('action="'.route('software.orders.store', 'pro-market-deposit').'"', false)->assertSee('10,000');
+        $this->get('/services/pro/market')->assertSee('action="'.route('software.orders.store', 'pro-market-deposit').'"', false)->assertSee('1,000');
         $deposit = SoftwareProduct::where('slug', 'pro-market-deposit')->firstOrFail();
         $this->assertFalse($deposit->is_active);
-        $this->assertSame(10000.0, $deposit->salePrice());
+        $this->assertSame(1000.0, $deposit->salePrice());
         $this->assertSame(trans('pro_market.deposit_name', [], 'en'), $deposit->name_en);
 
         $this->post('/services/pro-market-deposit/order', ['client_name' => 'Sara', 'client_email' => 'sara@example.com', 'client_whatsapp' => '+201000000000'])
             ->assertRedirect();
         $order = SoftwareOrder::where('software_product_id', $deposit->id)->firstOrFail();
-        $this->assertSame(10000.0, (float) $order->amount);
+        $this->assertSame(1000.0, (float) $order->amount);
 
         $this->get('/services/pro-market-deposit')->assertNotFound();
         $this->get('/sitemaps/pages.xml')->assertDontSee('pro-market-deposit');
@@ -92,15 +92,15 @@ class StoreTiersTest extends TestCase
     {
         config(['services.kashier.merchant_id' => 'MID-1', 'services.kashier.secret_key' => 'secret', 'services.kashier.mode' => 'test']);
 
-        $this->get('/services/pro/erp')->assertSee('action="'.route('software.orders.store', 'pro-erp-deposit').'"', false)->assertSee('10,000');
+        $this->get('/services/pro/erp')->assertSee('action="'.route('software.orders.store', 'pro-erp-deposit').'"', false)->assertSee('1,000');
         $deposit = SoftwareProduct::where('slug', 'pro-erp-deposit')->firstOrFail();
         $this->assertFalse($deposit->is_active);
-        $this->assertSame(10000.0, $deposit->salePrice());
+        $this->assertSame(1000.0, $deposit->salePrice());
 
         $this->post('/services/pro-erp-deposit/order', ['client_name' => 'Sara', 'client_email' => 'sara@example.com', 'client_whatsapp' => '+201000000000'])
             ->assertRedirect();
         $order = SoftwareOrder::where('software_product_id', $deposit->id)->firstOrFail();
-        $this->assertSame(10000.0, (float) $order->amount);
+        $this->assertSame(1000.0, (float) $order->amount);
 
         app(SoftwareOrderService::class)->markPaid($order, 'TX-1');
         $this->get(route('software.orders.success', $order->uuid))->assertOk();

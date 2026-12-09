@@ -1,12 +1,12 @@
 # Buying, Support and Updates
 
-This chapter explains how you buy ProMarket step by step, what the price of EGP 300,000 includes, how support and updates work after go-live, and which points are set in your contract.
+This chapter explains how you buy ProMarket step by step, what the price of EGP 30,000 includes, how support and updates work after go-live, and which points are set in your contract.
 
 ## Buying steps
 
 | Step | What happens |
 |---|---|
-| 1. Deposit and live demo | You pay a deposit of EGP 10,000 online by card. It books a live demo where we follow a full order from the customer to the door. The deposit comes off the price when you buy. It is not refunded if you do not buy. |
+| 1. Deposit and live demo | You pay a deposit of EGP 1,000 online by card. It books a live demo where we follow a full order from the customer to the door. The deposit comes off the price when you buy. It is not refunded if you do not buy. |
 | 2. Study and written plan | We study your plan: your brand, your first zones, the business types, payment methods and the stores and couriers you start with. You get a written plan with the timeline. |
 | 3. Contract | We sign a contract with the scope, the timeline, the payment schedule and the support terms. Payment terms are as agreed in your contract. |
 | 4. Setup | Your brand on every app, installation on your own server, zones, delivery fees, commissions, payment gateway, SMS and push. |
@@ -16,7 +16,7 @@ This chapter explains how you buy ProMarket step by step, what the price of EGP 
 
 ## What the price includes
 
-The price of EGP 300,000 (about USD 5,500) includes:
+The price of EGP 30,000 (about USD 550) includes:
 
 - ProMarket for your company, under your own brand and name, with no licence fee and no lock.
 - The customer, store and courier apps with your name and logo, and the ride driver and all-in-one apps if you want them.

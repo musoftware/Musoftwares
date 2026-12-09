@@ -6,11 +6,11 @@ Direct answers to the questions buyers ask most about ProERP: price, what is rea
 
 ### How much does ProERP cost?
 
-EGP 300,000 (about USD 5,500). It includes the system, one business template, installation, tax authority connection, data migration, training and two weeks of close support after go-live. See the buying chapter for the full list.
+EGP 30,000 (about USD 550). It includes the system, one business template, installation, tax authority connection, data migration, training and two weeks of close support after go-live. See the buying chapter for the full list.
 
 ### Why do I pay a deposit before the demo?
 
-The live demo is set up on your kind of business and takes real time from our team. The EGP 10,000 deposit books it. It comes off the price when you buy. It is not refunded if you do not buy.
+The live demo is set up on your kind of business and takes real time from our team. The EGP 1,000 deposit books it. It comes off the price when you buy. It is not refunded if you do not buy.
 
 ### How many users do I get?
 
