@@ -112,7 +112,9 @@ class IndexNowTest extends TestCase
 
         $this->assertSame(0, Artisan::call('seo:indexnow', ['--force' => true]));
         $this->assertStringContainsString('accepted', Artisan::output());
-        Http::assertSentCount(1);
+        // one request per site: IndexNow takes a single host in each request
+        Http::assertSentCount(2);
+        Http::assertSent(fn ($request) => $request['host'] === 'dokkana.musoftwares.com');
     }
 
     public function test_saving_a_product_queues_one_run(): void
