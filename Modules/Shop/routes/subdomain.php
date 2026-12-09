@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Shop\Http\Controllers\CartController;
 use Modules\Shop\Http\Controllers\CheckoutController;
+use Modules\Shop\Http\Controllers\ShopFeedController;
+use Modules\Shop\Http\Controllers\ShopPolicyController;
 use Modules\Shop\Http\Controllers\ShopRobotsController;
 use Modules\Shop\Http\Controllers\ShopSitemapController;
 use Modules\Shop\Http\Controllers\StorefrontController;
@@ -21,6 +23,9 @@ Route::domain(config('shop.domain', 'dokkana.musoftwares.com'))
         Route::get('/', [StorefrontController::class, 'home'])->name('home');
         Route::get('/robots.txt', [ShopRobotsController::class, 'robots'])->name('robots');
         Route::get('/sitemap.xml', [ShopSitemapController::class, 'show'])->name('sitemap');
+        Route::get('/google-shopping.xml', [ShopFeedController::class, 'googleShopping'])->name('google-shopping');
+        Route::get('/return-policy', [ShopPolicyController::class, 'returns'])->name('return-policy');
+        Route::get('/shipping-policy', [ShopPolicyController::class, 'shipping'])->name('shipping-policy');
         Route::get('/{key}.txt', [ShopRobotsController::class, 'indexNowKey'])
             ->where('key', '[a-f0-9]{32}')
             ->name('indexnow.key');

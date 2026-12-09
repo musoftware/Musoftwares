@@ -14,9 +14,12 @@ class ShopSitemap
     public function entries(): array
     {
         $products = ShopProduct::visible()->get(['id', 'slug', 'images', 'updated_at']);
+        $latest = $products->max('updated_at') ?? now();
 
         return [
-            ['loc' => ShopUrls::to('home'), 'lastmod' => $products->max('updated_at') ?? now(), 'images' => []],
+            ['loc' => ShopUrls::to('home'), 'lastmod' => $latest, 'images' => []],
+            ['loc' => ShopUrls::to('return-policy'), 'lastmod' => $latest, 'images' => []],
+            ['loc' => ShopUrls::to('shipping-policy'), 'lastmod' => $latest, 'images' => []],
             ...$this->categoryEntries(),
             ...$products->map(fn (ShopProduct $product) => [
                 'loc' => $product->url(),

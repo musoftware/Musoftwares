@@ -204,6 +204,7 @@ class ShopSeo
                 'merchantReturnDays' => 14,
                 'returnMethod' => 'https://schema.org/ReturnByMail',
                 'returnFees' => 'https://schema.org/ReturnShippingFees',
+                'merchantReturnLink' => ShopUrls::dokkana('return-policy'),
             ],
             'shippingDetails' => [
                 '@type' => 'OfferShippingDetails',

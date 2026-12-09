@@ -421,4 +421,46 @@ class ShopStorefrontTest extends TestCase
         $this->post('/store/cart/'.$product->id, ['quantity' => 1, 'size' => '40'])->assertRedirect();
         $this->get('http://dokkana.musoftwares.com/products/'.$slug)->assertOk();
     }
+
+    public function test_dokkana_serves_policy_pages_and_google_shopping_xml_feed(): void
+    {
+        $visible = $this->product(['compare_at_price' => 650, 'angazny_id' => 101]);
+        $hidden = $this->product(['name' => 'مخفي', 'slug' => 'hidden-feed-item', 'is_active' => false]);
+        $noPhoto = $this->product(['name' => 'بدون صورة', 'slug' => 'no-photo-item', 'images' => []]);
+
+        $this->get('http://dokkana.musoftwares.com/return-policy')
+            ->assertOk()
+            ->assertSee('سياسة الاستبدال والاسترجاع')
+            ->assertSee('14 يوماً')
+            ->assertSee('<link rel="canonical" href="http://dokkana.musoftwares.com/return-policy">', false);
+
+        $this->get('http://dokkana.musoftwares.com/shipping-policy')
+            ->assertOk()
+            ->assertSee('سياسة الشحن والتوصيل')
+            ->assertSee('80')
+            ->assertSee('<link rel="canonical" href="http://dokkana.musoftwares.com/shipping-policy">', false);
+
+        $this->get('http://dokkana.musoftwares.com/products/'.rawurlencode($visible->slug))
+            ->assertOk()
+            ->assertSee('"merchantReturnLink":"http://dokkana.musoftwares.com/return-policy"', false);
+
+        $this->get('http://dokkana.musoftwares.com/sitemap.xml')
+            ->assertOk()
+            ->assertSee('<loc>http://dokkana.musoftwares.com/return-policy</loc>', false)
+            ->assertSee('<loc>http://dokkana.musoftwares.com/shipping-policy</loc>', false);
+
+        $feed = $this->get('http://dokkana.musoftwares.com/google-shopping.xml')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+            ->assertSee('xmlns:g="http://base.google.com/ns/1.0"', false)
+            ->assertSee('<g:id>SHOP-'.$visible->id.'</g:id>', false)
+            ->assertSee('<g:price>650.00 EGP</g:price>', false)
+            ->assertSee('<g:sale_price>500.00 EGP</g:sale_price>', false)
+            ->assertSee('<g:availability>in_stock</g:availability>', false)
+            ->assertSee('<g:price>80.00 EGP</g:price>', false)
+            ->assertDontSee('SHOP-'.$hidden->id, false)
+            ->assertDontSee('SHOP-'.$noPhoto->id, false);
+
+        $this->assertNotFalse(simplexml_load_string($feed->getContent()));
+    }
 }

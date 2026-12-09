@@ -7,6 +7,8 @@ use Modules\Shop\Http\Controllers\Admin\AdminShopOrderController;
 use Modules\Shop\Http\Controllers\Admin\AdminShopProductController;
 use Modules\Shop\Http\Controllers\CartController;
 use Modules\Shop\Http\Controllers\CheckoutController;
+use Modules\Shop\Http\Controllers\ShopFeedController;
+use Modules\Shop\Http\Controllers\ShopPolicyController;
 use Modules\Shop\Http\Controllers\ShopSitemapController;
 use Modules\Shop\Http\Controllers\StorefrontController;
 use Modules\Shop\Http\Middleware\RedirectStoreToSubdomain;
@@ -17,6 +19,9 @@ Route::middleware('web')->group(function () {
     Route::prefix('store')->name('shop.')->middleware(RedirectStoreToSubdomain::class)->group(function () {
         Route::get('/', [StorefrontController::class, 'home'])->name('home');
         Route::get('/sitemap.xml', [ShopSitemapController::class, 'show'])->name('sitemap');
+        Route::get('/google-shopping.xml', [ShopFeedController::class, 'googleShopping'])->name('google-shopping');
+        Route::get('/return-policy', [ShopPolicyController::class, 'returns'])->name('return-policy');
+        Route::get('/shipping-policy', [ShopPolicyController::class, 'shipping'])->name('shipping-policy');
         Route::get('/search', [StorefrontController::class, 'search'])->middleware('throttle:60,1')->name('search');
         Route::get('/collections', [StorefrontController::class, 'collections'])->name('collections');
         Route::get('/collections/{category:slug}', [StorefrontController::class, 'collection'])->name('collection');
