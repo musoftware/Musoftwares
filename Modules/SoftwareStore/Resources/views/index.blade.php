@@ -58,7 +58,7 @@
                         <span class="text-base font-semibold">{{ __($config['lang'].'.headline') }}</span>
                         <span class="text-sm text-white/70 leading-relaxed">{{ __($config['lang'].'.lead') }}</span>
                         <span class="mt-auto pt-2 flex flex-wrap items-center justify-between gap-3">
-                            <span class="text-xl font-bold">{{ __($config['lang'].'.price') }}</span>
+                            <span class="text-xl font-bold">@include('softwarestore::landing.deal', ['full' => (float) $config['price'], 'format' => fn ($amount) => __('software.deal.egp', ['amount' => number_format($amount)]), 'noteColor' => '#ffb4ab'])</span>
                             <span class="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-semibold text-[#1d1d1f]">{{ __('software.details') }}</span>
                         </span>
                     </a>
@@ -80,10 +80,11 @@
                         <div class="flex-1">
                             <h3 class="text-xl font-bold">{{ $product->localized('name') }}</h3>
                             <p class="mt-2 text-sm text-[#1d1d1f]/60">{{ $product->localized('tagline') }}</p>
+                            <span class="mt-3 block">@include('softwarestore::landing.stats')</span>
                         </div>
                         <div class="flex items-center justify-between gap-3">
-                            <span class="text-lg font-semibold">@if ($product->hasPlans())<span class="text-sm font-normal text-[#1d1d1f]/60">{{ __('software.from') }}</span> @endif{{ $product->money($product->startingPrice()) }} {{ $product->saleCurrency() }} <span class="text-sm font-normal text-[#1d1d1f]/60">{{ $product->approxUsdLabel($product->startingPrice()) }} {{ $product->periodLabel() }}</span></span>
-                            <span class="text-sm font-semibold text-[#0071e3]">{{ __('software.details') }}</span>
+                            <span class="text-lg font-semibold">@if ($product->hasPlans())<span class="text-sm font-normal text-[#1d1d1f]/60">{{ __('software.from') }}</span> @endif @include('softwarestore::landing.deal', ['full' => (float) $product->startingPrice(), 'format' => fn ($amount) => $product->money($amount).' '.$product->saleCurrency(), 'applies' => app(\Modules\SoftwareStore\Services\StoreDiscount::class)->appliesTo($product)]) <span class="text-sm font-normal text-[#1d1d1f]/60">{{ $product->approxUsdLabel(app(\Modules\SoftwareStore\Services\StoreDiscount::class)->appliesTo($product) ? app(\Modules\SoftwareStore\Services\StoreDiscount::class)->discounted((float) $product->startingPrice()) : $product->startingPrice()) }} {{ $product->periodLabel() }}</span></span>
+                            <span class="shrink-0 whitespace-nowrap text-sm font-semibold text-[#0071e3]">{{ __('software.details') }}</span>
                         </div>
                     </a>
                 @endforeach

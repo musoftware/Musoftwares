@@ -62,6 +62,7 @@
                         {{ __('software.ask_whatsapp') }}
                     </a>
                 </div>
+                @include('softwarestore::landing.stats', ['tone' => 'dark'])
                 @if ($freeApk)
                     <p class="text-sm text-white/60">{{ __('software.apk_details', ['size' => round($freeApk->apk_size / 1048576, 1), 'version' => $freeApk->version_name]) }}</p>
                 @endif

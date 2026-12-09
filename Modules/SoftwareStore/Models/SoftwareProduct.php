@@ -7,10 +7,12 @@ use App\Models\AndroidApk;
 use App\Models\CurrenciesExchange;
 use App\Models\Currency;
 use App\Models\SerialSoftware;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Modules\SoftwareStore\Database\Seeders\PhoneAppsCatalog;
 
@@ -253,6 +255,31 @@ class SoftwareProduct extends Model
     public function orders(): HasMany
     {
         return $this->hasMany(SoftwareOrder::class);
+    }
+
+    /** The number of paid orders, as sales_count, for withCount() and loadCount(). */
+    public static function salesCount(): array
+    {
+        return ['orders as sales_count' => fn ($orders) => $orders->where('status', SoftwareOrder::STATUS_PAID)];
+    }
+
+    public function scopeWithSalesCount(Builder $query): Builder
+    {
+        return $query->withCount(self::salesCount());
+    }
+
+    /** Adds one view to the public counter; bots are not counted. It never touches updated_at. */
+    public function recordView(?string $userAgent): void
+    {
+        // the column comes with a migration; until it runs, pages keep working without counting
+        static $hasCounter = null;
+        $hasCounter ??= Schema::hasColumn($this->getTable(), 'views_count');
+        if (! $hasCounter || \Modules\SoftwareStore\Services\VisitorAgent::isBot($userAgent)) {
+            return;
+        }
+
+        $this->newQuery()->whereKey($this->getKey())->toBase()->increment('views_count');
+        $this->views_count = (int) ($this->views_count ?? 0) + 1;
     }
 
     public function latestRelease(): ?SoftwareRelease

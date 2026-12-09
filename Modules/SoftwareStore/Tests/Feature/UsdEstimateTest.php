@@ -22,6 +22,8 @@ class UsdEstimateTest extends TestCase
 
     public function test_english_pages_show_an_estimated_usd_next_to_egp_prices_and_say_it_is_only_an_estimate(): void
     {
+        // full prices: the discount days have their own test (StoreDiscountTest)
+        config(['store_discounts.base_percent' => 0, 'store_discounts.occasions' => [], 'store_discounts.random_days_per_month' => 0]);
         $this->seedUsdEgpRates();
         $this->seedStore();
 

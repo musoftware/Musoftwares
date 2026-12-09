@@ -679,6 +679,8 @@ class SoftwareProductsTest extends TestCase
 
     public function test_the_six_systems_are_sold_as_source_code_or_with_changes_for_one_payment(): void
     {
+        // full prices: the discount days have their own test (StoreDiscountTest)
+        config(['store_discounts.base_percent' => 0, 'store_discounts.occasions' => [], 'store_discounts.random_days_per_month' => 0]);
         config(['services.kashier.merchant_id' => 'MID-1', 'services.kashier.secret_key' => 'secret', 'services.kashier.mode' => 'test']);
         $this->seed(SoftwareProductSeeder::class);
         $slugs = ['workshop-system', 'clinic-system', 'coffee-shop-system', 'gym-system', 'mobile-shop-system', 'salon-system'];

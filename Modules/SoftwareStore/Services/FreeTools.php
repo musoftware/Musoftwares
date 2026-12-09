@@ -71,7 +71,7 @@ class FreeTools
     /** Adds one view to the public counter. Search engine bots are not counted. */
     public static function recordView(string $slug, ?string $userAgent): void
     {
-        if ($userAgent === null || preg_match('~bot|crawl|spider|slurp|facebookexternalhit|preview|headless~i', $userAgent)) {
+        if (VisitorAgent::isBot($userAgent)) {
             return;
         }
 

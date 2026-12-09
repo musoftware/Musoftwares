@@ -36,7 +36,7 @@
                 <fieldset class="space-y-2">
                     <legend class="block text-sm font-medium mb-1">{{ __('software.choose_plan') }}</legend>
                     @foreach ($product->planList() as $plan)
-                        <label class="flex items-center justify-between gap-3 rounded-xl border border-black/15 p-3 cursor-pointer has-[:checked]:border-[var(--sw-accent)] has-[:checked]:bg-[var(--sw-accent)]/5">
+                        <label class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/15 p-3 cursor-pointer has-[:checked]:border-[var(--sw-accent)] has-[:checked]:bg-[var(--sw-accent)]/5">
                             <span class="flex items-center gap-3 min-w-0">
                                 <input type="radio" name="plan_key" value="{{ $plan['key'] }}" required class="accent-[var(--sw-accent)]"
                                        @checked(old('plan_key', $product->planList()[0]['key']) === $plan['key'])>
@@ -47,7 +47,8 @@
                                     @endif
                                 </span>
                             </span>
-                            <span class="font-bold shrink-0 text-end" dir="ltr">{{ $product->money((float) $plan['price']) }} {{ $product->saleCurrency() }}@if ($usd = $product->approxUsdLabel((float) $plan['price']))<span class="block text-xs font-medium text-black/50">{{ $usd }}</span>@endif</span>
+                            {{-- the price gets its own line under the plan name, so a discount note never squeezes the plan text --}}
+                            <span class="font-bold" style="flex-basis: 100%; padding-inline-start: 1.75rem;">@include('softwarestore::landing.deal', ['full' => (float) $plan['price'], 'format' => fn ($amount) => $product->money($amount).' '.$product->saleCurrency(), 'applies' => app(\Modules\SoftwareStore\Services\StoreDiscount::class)->appliesTo($product)])@if ($usd = $product->approxUsdLabel(app(\Modules\SoftwareStore\Services\StoreDiscount::class)->priceFor($product, $plan['key'])))<span class="block text-xs font-medium text-black/50">{{ $usd }}</span>@endif</span>
                         </label>
                     @endforeach
                     @error('plan_key')<p class="text-sm text-red-600">{{ $message }}</p>@enderror

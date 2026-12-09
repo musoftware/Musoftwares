@@ -56,6 +56,7 @@ class SoftwareProductController extends Controller
     private function tierPage(string $tier)
     {
         $products = SoftwareProduct::where('is_active', true)
+            ->withSalesCount()
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get()
@@ -93,7 +94,7 @@ class SoftwareProductController extends Controller
         ]);
     }
 
-    public function show(string $slug)
+    public function show(Request $request, string $slug)
     {
         if (isset(self::RENAMED[$slug])) {
             return redirect()->route('website-services.show', self::RENAMED[$slug], 301);
@@ -105,6 +106,9 @@ class SoftwareProductController extends Controller
         if (! $product) {
             return app(HomeController::class)->websiteServiceShow($slug);
         }
+
+        $product->recordView($request->userAgent());
+        $product->loadCount(SoftwareProduct::salesCount());
 
         return view('softwarestore::show', ['product' => $product, 'latest' => $product->latestRelease()]);
     }

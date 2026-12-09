@@ -10,7 +10,7 @@
         <h1 class="mt-2 text-3xl sm:text-5xl font-bold tracking-tight">{{ __($lang.'.name') }}</h1>
         <p class="mt-4 text-xl sm:text-2xl font-semibold leading-snug">{{ __($lang.'.headline') }}</p>
         <p class="mt-4 max-w-2xl text-base text-white/70 leading-relaxed">{{ __($lang.'.lead') }}</p>
-        <p class="mt-6 text-3xl font-bold">{{ __($lang.'.price') }}</p>
+        <p class="mt-6 text-3xl font-bold">@include('softwarestore::landing.deal', ['full' => (float) config('pro_systems.'.$system.'.price'), 'format' => fn ($amount) => __('software.deal.egp', ['amount' => number_format($amount)]), 'noteColor' => '#ffb4ab'])</p>
         <p class="mt-1 text-sm text-white/60">{{ __($lang.'.price_note') }}</p>
         <div class="mt-6 flex flex-wrap gap-3">
             <a href="#deposit" class="inline-flex min-h-12 items-center justify-center rounded-full bg-white px-6 text-base font-semibold text-[#1d1d1f] hover:bg-white/90">{{ __($lang.'.demo_action') }}</a>

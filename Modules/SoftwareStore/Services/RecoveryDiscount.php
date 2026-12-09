@@ -50,9 +50,12 @@ class RecoveryDiscount
             return false;
         }
 
-        if (round((float) $order->amount, 2) !== $amount) {
-            $order->forceFill(['amount' => $amount])->save();
+        // the order may already carry a bigger discount (an occasion); the reminder never raises the price
+        if ($amount >= round((float) $order->amount, 2)) {
+            return true;
         }
+
+        $order->forceFill(['amount' => $amount])->save();
 
         return true;
     }

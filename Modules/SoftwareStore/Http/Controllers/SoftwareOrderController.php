@@ -12,6 +12,7 @@ use Modules\SoftwareStore\Models\SoftwareOrder;
 use Modules\SoftwareStore\Models\SoftwareProduct;
 use Modules\SoftwareStore\Services\RecoveryDiscount;
 use Modules\SoftwareStore\Services\SoftwareOrderService;
+use Modules\SoftwareStore\Services\StoreDiscount;
 use Modules\SoftwareStore\Services\WhiteLabelService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,11 @@ use Illuminate\Validation\Rule;
 
 class SoftwareOrderController extends Controller
 {
-    public function __construct(private readonly SoftwareOrderService $orders, private readonly RecoveryDiscount $recoveryDiscount) {}
+    public function __construct(
+        private readonly SoftwareOrderService $orders,
+        private readonly RecoveryDiscount $recoveryDiscount,
+        private readonly StoreDiscount $storeDiscount,
+    ) {}
 
     public function store(Request $request, string $slug, GuestOrderCaptcha $captcha)
     {
@@ -49,7 +54,8 @@ class SoftwareOrderController extends Controller
         }
         $client['device_id'] = isset($client['device_id']) ? preg_replace('/\s+/', '', $client['device_id']) : null;
 
-        $basePrice = (float) $product->salePrice($client['plan_key'] ?? null);
+        // today's discount (occasion, sale day or everyday) is the price the page showed
+        $basePrice = $this->storeDiscount->priceFor($product, $client['plan_key'] ?? null);
         if ($basePrice <= 0) {
             return back()->with('error', __('software.price_not_set'));
         }
