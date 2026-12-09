@@ -31,7 +31,7 @@ const DIRECTORY_ITEMS: DirectoryItem[] = [
     { id: 'affiliate_pos', category: 'pos_engine', icon: Share2, href: '/sso/affsys' },
     { id: 'contracts', category: 'legal', icon: FileCheck2, href: '/isaas/contracts' },
     { id: 'marketplace', category: 'app_store', icon: ShoppingBag, href: '/marketplace/catalog', badge: 'store' },
-    { id: 'seller', category: 'app_store', icon: Store, href: '/marketplace/dashboard' },
+    { id: 'seller', category: 'app_store', icon: Store, href: '/seller/dashboard' },
     { id: 'recharge', category: 'finance', icon: Wallet, href: '/financial/add-balance' },
     { id: 'invoices', category: 'finance', icon: FileText, href: '/billing/invoices' },
     { id: 'transactions', category: 'finance', icon: ArrowRightLeft, href: '/financial/transactions' },

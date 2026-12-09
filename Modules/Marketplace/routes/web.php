@@ -61,6 +61,7 @@ Route::middleware('web')
         Route::middleware('auth')->group(function () {
 
             // Dashboard
+            // The old two-mode dashboard: buyers go to their orders, sellers to the seller dashboard.
             Route::get('/dashboard', [DashboardController::class, 'index'])->name('home');
             Route::get('/dashboard/alias', [DashboardController::class, 'index'])->name('dashboard.alias');
 
@@ -142,13 +143,16 @@ Route::middleware(['web', 'auth'])
     });
 
         // ── Seller Portal ─────────────────────────────────────────────────
-Route::middleware(['web', 'auth', 'role:seller'])
+// One seller dashboard for everyone who sells; each page reads only the user's own services and orders.
+Route::middleware(['web', 'auth'])
     ->prefix('seller')
     ->name('seller.')
     ->group(function () {
         Route::get('/dashboard', [\Modules\Marketplace\Http\Controllers\Seller\SellerPortalController::class, 'dashboard'])->name('dashboard');
         Route::get('/products', [\Modules\Marketplace\Http\Controllers\Seller\SellerPortalController::class, 'products'])->name('products');
-        Route::get('/payouts', [\Modules\Marketplace\Http\Controllers\Seller\SellerPortalController::class, 'payouts'])->name('payouts');
+        Route::get('/orders', [\Modules\Marketplace\Http\Controllers\Seller\SellerPortalController::class, 'orders'])->name('orders');
+        Route::get('/withdraw', [\Modules\Marketplace\Http\Controllers\Seller\SellerPortalController::class, 'withdraw'])->name('withdraw');
+        Route::permanentRedirect('/payouts', '/seller/withdraw')->name('payouts');
         Route::get('/serials', [ServiceSerialController::class, 'index'])->name('serials.index');
         Route::post('/serials', [ServiceSerialController::class, 'store'])->name('serials.store');
         Route::post('/serials/bulk', [ServiceSerialController::class, 'bulkStore'])->name('serials.bulkStore');

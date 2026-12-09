@@ -9,16 +9,8 @@
     $statusVal = is_object($order->status) ? $order->status->value : (string) $order->status;
     $otherParty = $isBuyer ? $order->seller : $order->buyer;
 
-    // every stored status shows as one of the four simple steps, or as cancelled
-    $stepOf = [
-        'draft' => 'paid', 'pending_payment' => 'paid', 'pending_requirements' => 'paid', 'pending' => 'paid',
-        'processing' => 'working', 'in_progress' => 'working', 'active' => 'working', 'need_more_information' => 'working',
-        'extension_requested' => 'working', 'revision' => 'working', 'disputed' => 'working', 'cancellation_requested' => 'working',
-        'delivered' => 'delivered', 'completed' => 'completed', 'auto_completed' => 'completed',
-        'cancelled' => 'cancelled', 'refunded' => 'cancelled',
-    ];
-    $step = $stepOf[$statusVal] ?? 'working';
-    $steps = array_keys(__('marketplace_order.steps'));
+    $step = \Modules\Marketplace\Enums\OrderStep::of($statusVal)->value;
+    $steps = array_map(fn ($s) => $s->value, \Modules\Marketplace\Enums\OrderStep::PROGRESS);
     $stepIndex = array_search($step, $steps, true);
     $nextKey = match ($step) {
         'paid', 'working' => $isSeller ? 'seller_working' : 'buyer_working',

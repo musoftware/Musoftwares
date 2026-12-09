@@ -230,7 +230,7 @@
             @auth
                 <a href="{{ route('marketplace.orders.index') }}" class="shrink-0 {{ request()->routeIs('marketplace.orders.*') ? 'text-[#0071e3]' : 'text-[#1d1d1f]/70 hover:text-[#0071e3]' }}">{{ $locale === 'ar' ? 'طلباتي' : 'My orders' }}</a>
                 <a href="{{ route('marketplace.favorites.index') }}" class="shrink-0 {{ request()->routeIs('marketplace.favorites.*') ? 'text-[#0071e3]' : 'text-[#1d1d1f]/70 hover:text-[#0071e3]' }}">{{ $locale === 'ar' ? 'المفضلة' : 'Saved' }}</a>
-                <a href="{{ route('marketplace.home') }}" class="shrink-0 {{ request()->routeIs('marketplace.home') ? 'text-[#0071e3]' : 'text-[#1d1d1f]/70 hover:text-[#0071e3]' }}">{{ $locale === 'ar' ? 'لوحة السوق' : 'Seller dashboard' }}</a>
+                <a href="{{ route('seller.dashboard') }}" class="shrink-0 text-[#1d1d1f]/70 hover:text-[#0071e3]">{{ $locale === 'ar' ? 'لوحة البائع' : 'Seller dashboard' }}</a>
             @endauth
         </div>
     </nav>

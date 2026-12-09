@@ -529,8 +529,15 @@ class ServiceController extends Controller
             ? __('general.service_created')
             : __('general.service_submitted_for_review_it_will_be_visible_once_approved');
 
-        return redirect()->route('marketplace.services.show', $service->id)
-            ->with('success', $msg);
+        return $this->afterSave($service, $isAdmin)->with('success', $msg);
+    }
+
+    /** A seller goes back to their products (a new or edited service waits for review); an admin sees the page. */
+    private function afterSave(Service $service, bool $isAdmin): \Illuminate\Http\RedirectResponse
+    {
+        return $isAdmin
+            ? redirect()->route('marketplace.services.show', $service->id)
+            : redirect()->route('seller.products');
     }
 
     public function edit(Service $service)
@@ -716,7 +723,10 @@ class ServiceController extends Controller
             }
         });
 
-        return redirect()->route('marketplace.services.show', $service->id)
+        $user = $request->user();
+        $isAdmin = $user->hasRole('admin') || $user->hasRole('super_admin') || ! empty($user->is_admin);
+
+        return $this->afterSave($service, $isAdmin)
             ->with('success', __('general.service_updated_successfully_and_submitted_for_re_approval'));
     }
 

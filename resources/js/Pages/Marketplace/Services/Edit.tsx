@@ -10,7 +10,7 @@ export default function EditService({ auth, service, categories, currencies, nee
                 categories={categories}
                 currencies={currencies}
                 mode="seller"
-                backUrl={route('marketplace.home', { mode: 'seller' })}
+                backUrl={route('seller.products')}
                 needsReview={needsReview}
                 adminUrl={adminUrl}
             />

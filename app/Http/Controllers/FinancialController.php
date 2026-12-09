@@ -11,6 +11,7 @@ use App\Helpers\KashierSignedAmount;
 use App\Models\CurrenciesExchange;
 use App\Models\User;
 use App\Services\BalanceService;
+use App\Services\WithdrawalOverview;
 use App\Traits\ConvertsCurrency;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -55,29 +56,9 @@ class FinancialController extends Controller
         ]);
     }
 
-    public function withdrawals(Request $request)
+    public function withdrawals(Request $request, WithdrawalOverview $overview)
     {
-        $user = $request->user();
-        $wallet = [
-            'id' => null,
-            'balance' => (float) $user->user_balance,
-            'locked_balance' => (float) $user->locked_balance(),
-            // what can be withdrawn: earned money minus pending withdrawal requests
-            'earned_balance' => app(BalanceService::class)->availableEarnedBalance($user),
-            'currency' => $user->currency_name(),
-        ];
-        $payoutMethods = $user->payoutMethods()->where('status', 'approved')->get();
-        $withdrawals = $user->withdraw()->with('payoutMethod')->latest()->paginate(15);
-
-        $withdrawals->getCollection()->transform(function ($wd) {
-            return $wd;
-        });
-
-        return Inertia::render('Client/Financial/Withdrawals', [
-            'withdrawals' => $withdrawals,
-            'payoutMethods' => $payoutMethods,
-            'wallet' => $wallet,
-        ]);
+        return Inertia::render('Client/Financial/Withdrawals', $overview->for($request->user()));
     }
 
     /**
