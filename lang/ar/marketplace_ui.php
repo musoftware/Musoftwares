@@ -51,5 +51,8 @@ return [
         'devops' => 'الاستضافة والتشغيل',
         'software-development' => 'تطوير البرمجيات',
         'software-development-it-services' => 'تطوير البرمجيات وخدمات تقنية المعلومات',
+        'payments-e-invoicing' => 'الدفع والفاتورة الإلكترونية',
+        'servers-site-rescue' => 'السيرفرات وإنقاذ المواقع',
+        'app-publishing-data' => 'نشر التطبيقات ونقل البيانات',
     ],
 ];

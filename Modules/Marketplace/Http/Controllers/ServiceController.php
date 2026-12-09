@@ -86,9 +86,8 @@ class ServiceController extends Controller
         }
 
         $services = $query->latest()->paginate(15)->withQueryString();
-        $categories = \Illuminate\Support\Facades\Cache::remember('mk_categories_list', 3600, function () {
-            return ServiceCategory::orderBy('name')->get();
-        });
+        // only categories with something to buy, so the row never leads to an empty page
+        $categories = ServiceCategory::whereHas('services', fn ($services) => $services->where('status', 'active'))->orderBy('name')->get();
 
         $currentLocale = app()->getLocale();
         $viewerCurrency = FinanceHelper::instance()->getViewerCurrency($request);
@@ -987,9 +986,8 @@ class ServiceController extends Controller
             ->whereJsonContains('tags', $tagClean);
 
         $services = $query->latest()->paginate(15)->withQueryString();
-        $categories = \Illuminate\Support\Facades\Cache::remember('mk_categories_list', 3600, function () {
-            return ServiceCategory::orderBy('name')->get();
-        });
+        // only categories with something to buy, so the row never leads to an empty page
+        $categories = ServiceCategory::whereHas('services', fn ($services) => $services->where('status', 'active'))->orderBy('name')->get();
 
         $services->getCollection()->transform(function ($service) {
             $service->makeHidden(['description', 'description_translations', 'auto_reply', 'auto_reply_translations', 'faq', 'requirements']);
@@ -1039,9 +1037,8 @@ class ServiceController extends Controller
             });
 
         $services = $query->latest()->paginate(15)->withQueryString();
-        $categories = \Illuminate\Support\Facades\Cache::remember('mk_categories_list', 3600, function () {
-            return ServiceCategory::orderBy('name')->get();
-        });
+        // only categories with something to buy, so the row never leads to an empty page
+        $categories = ServiceCategory::whereHas('services', fn ($services) => $services->where('status', 'active'))->orderBy('name')->get();
 
         $services->getCollection()->transform(function ($service) {
             $service->makeHidden(['description', 'description_translations', 'auto_reply', 'auto_reply_translations', 'faq', 'requirements']);

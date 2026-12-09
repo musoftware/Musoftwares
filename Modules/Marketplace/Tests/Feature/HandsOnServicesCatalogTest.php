@@ -1,0 +1,64 @@
+<?php
+
+namespace Modules\Marketplace\Tests\Feature;
+
+use App\Models\Currency;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Modules\Marketplace\Database\Seeders\HandsOnServices;
+use Modules\Marketplace\Models\Service;
+use Modules\Marketplace\Models\ServiceCategory;
+use Tests\TestCase;
+
+class HandsOnServicesCatalogTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_the_catalog_replaces_the_old_services_with_cheap_hands_on_ones(): void
+    {
+        $usd = Currency::firstOrCreate(['currency' => 'USD', 'symbol' => '$'], ['exchange_rate' => 1.0]);
+        $owner = User::factory()->create();
+        $old = Service::create([
+            'seller_id' => $owner->id, 'title' => 'AI image bulk tool', 'description' => 'Old one.', 'status' => 'active',
+            'category_id' => ServiceCategory::create(['name' => 'Automation', 'slug' => 'automation'])->id,
+        ]);
+
+        $this->assertSame(10, HandsOnServices::install($owner->id));
+        $this->assertSame(0, HandsOnServices::install($owner->id));
+
+        $this->assertSame('suspended', $old->fresh()->status);
+        $services = Service::where('status', 'active')->with('packages')->get();
+        $this->assertCount(10, $services);
+        foreach ($services as $service) {
+            $this->assertSame($owner->id, (int) $service->seller_id);
+            $this->assertCount(3, $service->packages);
+            $this->assertLessThanOrEqual(15, (float) $service->packages->min('price'));
+            $this->assertTrue($service->packages->every(fn ($package) => (int) $package->currency_id === $usd->id));
+            $this->assertNotEmpty($service->title_translations['ar']);
+            $this->assertNotEmpty($service->description_translations['ar']);
+        }
+    }
+
+    public function test_the_catalog_page_lists_the_new_services_under_arabic_category_names(): void
+    {
+        Currency::firstOrCreate(['currency' => 'USD', 'symbol' => '$'], ['exchange_rate' => 1.0]);
+        ServiceCategory::create(['name' => 'Graphic Design', 'slug' => 'graphic-design']);
+        HandsOnServices::install(User::factory()->create()->id);
+
+        $this->get('/marketplace/catalog?lang=ar')->assertOk()
+            ->assertSee('ربط بوابة دفع مصرية بموقعك')
+            ->assertSee('السيرفرات وإنقاذ المواقع')
+            ->assertDontSee('category=graphic-design', false);
+    }
+
+    public function test_uninstalling_takes_the_catalog_away(): void
+    {
+        Currency::firstOrCreate(['currency' => 'USD', 'symbol' => '$'], ['exchange_rate' => 1.0]);
+        HandsOnServices::install(User::factory()->create()->id);
+
+        HandsOnServices::uninstall();
+
+        $this->assertSame(0, Service::count());
+        $this->assertSame(10, Service::onlyTrashed()->count());
+    }
+}
