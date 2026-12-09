@@ -1,10 +1,12 @@
 @extends('shop::layout')
 
 @section('content')
-    <ol class="crumbs">
-        <li><a href="{{ route('shop.home') }}">الرئيسية</a></li>
-        <li aria-current="page">{{ $category->name }}</li>
-    </ol>
+    <nav aria-label="مسار التنقل">
+        <ol class="crumbs">
+            <li><a href="{{ \Modules\Shop\Support\ShopUrls::to('home') }}">الرئيسية</a></li>
+            <li aria-current="page">{{ $category->name }}</li>
+        </ol>
+    </nav>
     <h1 class="title">{{ $category->name }}</h1>
     @if ($category->description)
         <p class="lead">{{ $category->description }}</p>

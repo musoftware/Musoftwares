@@ -54,6 +54,10 @@
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
+    # Serve Dokkana's own dynamic robots.txt instead of the main site's static file
+    RewriteCond %{HTTP_HOST} ^dokkana\. [NC]
+    RewriteRule ^robots\.txt$ index.php [L]
+
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f

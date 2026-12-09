@@ -5,6 +5,7 @@ namespace Modules\Shop\Services;
 use Carbon\Carbon;
 use Modules\Shop\Models\ShopCategory;
 use Modules\Shop\Models\ShopProduct;
+use Modules\Shop\Support\ShopUrls;
 
 /** Every store page worth indexing: the home page, categories that have products, and visible products. */
 class ShopSitemap
@@ -15,7 +16,7 @@ class ShopSitemap
         $products = ShopProduct::visible()->get(['id', 'slug', 'images', 'updated_at']);
 
         return [
-            ['loc' => route('shop.home'), 'lastmod' => $products->max('updated_at') ?? now(), 'images' => []],
+            ['loc' => ShopUrls::to('home'), 'lastmod' => $products->max('updated_at') ?? now(), 'images' => []],
             ...$this->categoryEntries(),
             ...$products->map(fn (ShopProduct $product) => [
                 'loc' => $product->url(),

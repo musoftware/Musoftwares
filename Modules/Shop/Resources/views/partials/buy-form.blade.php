@@ -1,4 +1,4 @@
-<form method="post" action="{{ route('shop.cart.add', $product->id) }}">
+<form method="post" action="{{ \Modules\Shop\Support\ShopUrls::to('cart.add', $product->id) }}">
     @csrf
     @include('shop::partials.option-group', ['field' => 'size', 'legend' => 'المقاس', 'options' => $product->sizes ?? []])
     @include('shop::partials.option-group', ['field' => 'color', 'legend' => 'اللون', 'options' => $product->colors ?? []])

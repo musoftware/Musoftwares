@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Shop\Http\Controllers\CartController;
 use Modules\Shop\Http\Controllers\CheckoutController;
+use Modules\Shop\Http\Controllers\ShopRobotsController;
 use Modules\Shop\Http\Controllers\ShopSitemapController;
 use Modules\Shop\Http\Controllers\StorefrontController;
 
@@ -18,7 +19,11 @@ Route::domain(config('shop.domain', 'dokkana.musoftwares.com'))
     ->name('dokkana.')
     ->group(function () {
         Route::get('/', [StorefrontController::class, 'home'])->name('home');
+        Route::get('/robots.txt', [ShopRobotsController::class, 'robots'])->name('robots');
         Route::get('/sitemap.xml', [ShopSitemapController::class, 'show'])->name('sitemap');
+        Route::get('/{key}.txt', [ShopRobotsController::class, 'indexNowKey'])
+            ->where('key', '[a-f0-9]{32}')
+            ->name('indexnow.key');
         Route::get('/search', [StorefrontController::class, 'search'])->middleware('throttle:60,1')->name('search');
         Route::get('/collections', [StorefrontController::class, 'collections'])->name('collections');
         Route::get('/collections/{category:slug}', [StorefrontController::class, 'collection'])->name('collection');

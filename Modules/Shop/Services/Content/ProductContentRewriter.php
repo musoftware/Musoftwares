@@ -52,7 +52,7 @@ class ProductContentRewriter
     {
         try {
             $copy = $this->writer->product($this->facts($product));
-            $this->assertSafe($copy['name'].' '.$copy['description']);
+            $this->assertSafe($copy['name'].' '.$copy['description'].' '.($copy['seo_title'] ?? '').' '.($copy['seo_description'] ?? ''));
             $this->assertProductShape($copy);
         } catch (ProductCopyUnavailable $exception) {
             Log::warning('Product copy was not saved', ['product_id' => $product->id, 'error' => $exception->getMessage()]);
@@ -61,11 +61,23 @@ class ProductContentRewriter
             return $report;
         }
 
-        $product->update($copy + [
+        $updates = [
+            'name' => $copy['name'],
+            'description' => $copy['description'],
             'original_name' => $product->original_name ?? $product->name,
             'original_description' => $product->original_description ?? $product->description,
             'content_rewritten_at' => now(),
-        ]);
+        ];
+
+        $seoTitle = trim((string) ($copy['seo_title'] ?? ''));
+        $seoDescription = trim((string) ($copy['seo_description'] ?? ''));
+        if ($seoTitle !== '' && $seoDescription !== '' && mb_strlen($seoTitle) <= 70 && mb_strlen($seoDescription) <= 165) {
+            $updates['seo_title'] = $product->seo_title ?: $seoTitle;
+            $updates['seo_description'] = $product->seo_description ?: $seoDescription;
+            $updates['seo_generated_at'] = $product->seo_generated_at ?? now();
+        }
+
+        $product->update($updates);
         $report['products']++;
 
         return $report;

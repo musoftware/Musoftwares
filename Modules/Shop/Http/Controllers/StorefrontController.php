@@ -12,6 +12,7 @@ use Modules\Shop\Models\ShopCategory;
 use Modules\Shop\Models\ShopProduct;
 use Modules\Shop\Services\ProductFilters;
 use Modules\Shop\Services\ShopSeo;
+use Modules\Shop\Support\ShopUrls;
 
 class StorefrontController extends Controller
 {
@@ -44,8 +45,8 @@ class StorefrontController extends Controller
         return view('shop::collections', [
             'seo' => $this->seo->page('الأقسام', $this->seo->shareImage($categories->first()?->image_path, config('shop.name')) + [
                 'description' => $this->seo->homeDescription($categories),
-                'canonical' => route('shop.collections'),
-                'schemas' => [$this->seo->breadcrumbs([config('shop.name') => route('shop.home'), 'الأقسام' => route('shop.collections')])],
+                'canonical' => ShopUrls::to('collections'),
+                'schemas' => [$this->seo->breadcrumbs([config('shop.name') => ShopUrls::to('home'), 'الأقسام' => ShopUrls::to('collections')])],
             ]),
             'categories' => $categories,
         ]);
@@ -121,7 +122,7 @@ class StorefrontController extends Controller
         return $this->seo->page(config('shop.tagline'), $this->seo->shareImage($first?->images[0] ?? null, config('shop.name')) + [
             'title' => config('shop.name').' | '.config('shop.tagline'),
             'description' => $this->seo->homeDescription($categories),
-            'canonical' => route('shop.home'),
+            'canonical' => ShopUrls::to('home'),
             'schemas' => [$this->seo->onlineStore(), $this->seo->website(), $this->seo->itemList($products)],
         ]);
     }
@@ -134,21 +135,29 @@ class StorefrontController extends Controller
         $suffix = $page > 1 ? ' - صفحة '.$page : '';
         $robots = $plainList && $products->isNotEmpty() ? ShopSeo::INDEXABLE : 'noindex,follow';
         $imagePath = $category->image_path ?? $products->first()?->images[0] ?? null;
+        $baseTitle = $category->seo_title ?: $category->name;
+        $description = $category->seo_description
+            ?: $this->seo->excerpt($category->description)
+            ?: $category->name.' من '.config('shop.name').'. '.config('shop.announcement').'.';
+        $prev = $plainList && $page > 1 ? ($page === 2 ? $category->url() : $category->url().'?page='.($page - 1)) : null;
+        $next = $plainList && $products->hasMorePages() ? $category->url().'?page='.($page + 1) : null;
 
-        return $this->seo->page($category->name.$suffix, $this->seo->shareImage($imagePath, $category->name) + [
-            'description' => $this->seo->excerpt($category->description) ?: $category->name.' من '.config('shop.name').'. '.config('shop.announcement').'.',
+        return $this->seo->page($baseTitle.$suffix, $this->seo->shareImage($imagePath, $category->name) + [
+            'description' => $description,
             'canonical' => $canonical,
+            'prev' => $prev,
+            'next' => $next,
             'robots' => $robots,
             'schemas' => [
                 $this->seo->collection($category, $products->getCollection()),
-                $this->seo->breadcrumbs([config('shop.name') => route('shop.home'), $category->name => $category->url()]),
+                $this->seo->breadcrumbs([config('shop.name') => ShopUrls::to('home'), $category->name => $category->url()]),
             ],
         ]);
     }
 
     private function productSeo(ShopProduct $product): array
     {
-        $trail = [config('shop.name') => route('shop.home')];
+        $trail = [config('shop.name') => ShopUrls::to('home')];
         if ($product->category?->is_active) {
             $trail[$product->category->name] = $product->category->url();
         }

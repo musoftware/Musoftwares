@@ -6,14 +6,15 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\Shop\Support\ShopUrls;
 
 class ShopCategory extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['name', 'slug', 'description', 'image_path', 'sort_order', 'is_active'];
+    protected $fillable = ['name', 'slug', 'description', 'seo_title', 'seo_description', 'seo_generated_at', 'image_path', 'sort_order', 'is_active'];
 
-    protected $casts = ['is_active' => 'boolean', 'sort_order' => 'integer'];
+    protected $casts = ['is_active' => 'boolean', 'sort_order' => 'integer', 'seo_generated_at' => 'datetime'];
 
     public function products(): HasMany
     {
@@ -32,7 +33,12 @@ class ShopCategory extends Model
 
     public function url(): string
     {
-        return route('shop.collection', $this->slug);
+        return ShopUrls::to('collection', $this->slug);
+    }
+
+    public function dokkanaUrl(): string
+    {
+        return ShopUrls::dokkana('collection', $this->slug);
     }
 
     public function imageUrl(): ?string

@@ -2,7 +2,7 @@
 
 @section('content')
     <h1 class="title">البحث</h1>
-    <form class="search-form" role="search" action="{{ route('shop.search') }}">
+    <form class="search-form" role="search" action="{{ \Modules\Shop\Support\ShopUrls::to('search') }}">
         <input type="search" name="q" value="{{ $term }}" placeholder="اكتب اسم المنتج" aria-label="اسم المنتج" required>
         <button class="btn" type="submit">بحث</button>
     </form>

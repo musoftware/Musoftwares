@@ -12,6 +12,7 @@ use Modules\Shop\Services\CheckoutCaptcha;
 use Modules\Shop\Services\OrderFlood;
 use Modules\Shop\Services\PlaceOrder;
 use Modules\Shop\Services\ShopSeo;
+use Modules\Shop\Support\ShopUrls;
 
 class CheckoutController extends Controller
 {
@@ -21,7 +22,7 @@ class CheckoutController extends Controller
     {
         $lines = $this->cart->lines();
         if ($lines->isEmpty()) {
-            return redirect()->route('shop.cart');
+            return redirect()->to(ShopUrls::to('cart'));
         }
 
         $subtotal = $this->cart->subtotal($lines);
@@ -43,7 +44,7 @@ class CheckoutController extends Controller
     {
         $lines = $this->cart->lines();
         if ($lines->isEmpty()) {
-            return redirect()->route('shop.cart')->with('status', 'السلة فاضية، أو المنتجات اللي فيها خلصت');
+            return redirect()->to(ShopUrls::to('cart'))->with('status', 'السلة فاضية، أو المنتجات اللي فيها خلصت');
         }
         if (! $flood->allows((string) $request->validated('phone'))) {
             return back()->withInput()->withErrors(['phone' => 'وصلتنا طلباتك من الرقم ده وهنتواصل معاك لتأكيدها. لو محتاج طلب تاني جرّب بعد شوية.']);
@@ -51,7 +52,7 @@ class CheckoutController extends Controller
 
         $order = $placeOrder->handle($request->customer(), $lines);
 
-        return redirect()->route('shop.thanks', $order->uuid);
+        return redirect()->to(ShopUrls::to('thanks', $order->uuid));
     }
 
     public function thanks(ShopSeo $seo, string $uuid): View

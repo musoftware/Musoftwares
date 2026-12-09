@@ -3,13 +3,15 @@
 @php use Modules\Shop\Support\Money; @endphp
 
 @section('content')
-    <ol class="crumbs">
-        <li><a href="{{ route('shop.home') }}">الرئيسية</a></li>
-        @if ($product->category?->is_active)
-            <li><a href="{{ $product->category->url() }}">{{ $product->category->name }}</a></li>
-        @endif
-        <li aria-current="page">{{ $product->name }}</li>
-    </ol>
+    <nav aria-label="مسار التنقل">
+        <ol class="crumbs">
+            <li><a href="{{ \Modules\Shop\Support\ShopUrls::to('home') }}">الرئيسية</a></li>
+            @if ($product->category?->is_active)
+                <li><a href="{{ $product->category->url() }}">{{ $product->category->name }}</a></li>
+            @endif
+            <li aria-current="page">{{ $product->name }}</li>
+        </ol>
+    </nav>
 
     <div class="pdp">
         <div>
@@ -18,7 +20,7 @@
                 <div class="thumbs">
                     @foreach ($product->imageUrls() as $imageUrl)
                         <a href="{{ $imageUrl }}" data-thumb @if ($loop->first) aria-current="true" @endif aria-label="صورة {{ $loop->iteration }} من {{ $product->name }}">
-                            <img src="{{ $imageUrl }}" alt="" width="64" height="64" loading="lazy" decoding="async">
+                            <img src="{{ $imageUrl }}" alt="{{ $product->name }} - صورة {{ $loop->iteration }}" width="64" height="64" loading="lazy" decoding="async">
                         </a>
                     @endforeach
                 </div>

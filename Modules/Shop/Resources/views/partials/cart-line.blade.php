@@ -11,7 +11,7 @@
         <p class="line-price">{{ Money::format($line['line_total']) }}</p>
 
         @if (($product->sizes ?? []) !== [] || ($product->colors ?? []) !== [])
-            <form class="line-opts" method="post" action="{{ route('shop.cart.options', $line['key']) }}" data-auto-submit>
+            <form class="line-opts" method="post" action="{{ \Modules\Shop\Support\ShopUrls::to('cart.options', $line['key']) }}" data-auto-submit>
                 @csrf @method('patch')
                 @if ($panel) <input type="hidden" name="panel" value="1"> @endif
                 @foreach ($choices as $field => [$label, $options])
@@ -31,14 +31,14 @@
         @endif
 
         <div class="line-tools">
-            <form class="stepper" method="post" action="{{ route('shop.cart.update', $line['key']) }}">
+            <form class="stepper" method="post" action="{{ \Modules\Shop\Support\ShopUrls::to('cart.update', $line['key']) }}">
                 @csrf @method('patch')
                 @if ($panel) <input type="hidden" name="panel" value="1"> @endif
                 <button type="submit" name="quantity" value="{{ $line['quantity'] - 1 }}" aria-label="قلل كمية {{ $product->name }}" @disabled($line['quantity'] <= 1)>−</button>
                 <span aria-label="الكمية">{{ $line['quantity'] }}</span>
                 <button type="submit" name="quantity" value="{{ $line['quantity'] + 1 }}" aria-label="زود كمية {{ $product->name }}" @disabled($line['quantity'] >= config('shop.max_quantity'))>+</button>
             </form>
-            <form method="post" action="{{ route('shop.cart.remove', $line['key']) }}">
+            <form method="post" action="{{ \Modules\Shop\Support\ShopUrls::to('cart.remove', $line['key']) }}">
                 @csrf @method('delete')
                 @if ($panel) <input type="hidden" name="panel" value="1"> @endif
                 <button class="link-btn" type="submit" aria-label="احذف {{ $product->name }} من السلة">حذف</button>

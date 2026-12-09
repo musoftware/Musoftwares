@@ -7,7 +7,7 @@
 
     @if ($lines->isEmpty())
         <p class="empty">السلة فاضية.</p>
-        <a class="btn alt" href="{{ route('shop.home') }}">ارجع للمتجر</a>
+        <a class="btn alt" href="{{ \Modules\Shop\Support\ShopUrls::to('home') }}">ارجع للمتجر</a>
     @else
         @foreach ($lines as $line)
             @include('shop::partials.cart-line', ['line' => $line])
@@ -17,8 +17,8 @@
             <div class="grand"><span>المجموع</span><span>{{ Money::format($subtotal) }}</span></div>
         </div>
         <div class="actions">
-            <a class="btn" href="{{ route('shop.checkout') }}">إتمام الطلب</a>
-            <a class="btn alt" href="{{ route('shop.home') }}">كمل تسوق</a>
+            <a class="btn" href="{{ \Modules\Shop\Support\ShopUrls::to('checkout') }}">إتمام الطلب</a>
+            <a class="btn alt" href="{{ \Modules\Shop\Support\ShopUrls::to('home') }}">كمل تسوق</a>
         </div>
     @endif
 @endsection

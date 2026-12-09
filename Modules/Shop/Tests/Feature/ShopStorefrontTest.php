@@ -2,12 +2,16 @@
 
 namespace Modules\Shop\Tests\Feature;
 
+use App\Services\IndexNowService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Modules\Shop\Models\ShopCategory;
 use Modules\Shop\Models\ShopOrder;
 use Modules\Shop\Models\ShopProduct;
+use Modules\Shop\Services\Cart;
+use Modules\Shop\Services\ShopSeo;
 use Tests\TestCase;
 
 class ShopStorefrontTest extends TestCase
@@ -147,7 +151,7 @@ class ShopStorefrontTest extends TestCase
     public function test_the_checkout_asks_for_the_captcha_when_the_site_has_its_keys(): void
     {
         config(['shop.orders.captcha' => true, 'services.recaptcha.site_key' => 'site-key', 'services.recaptcha.secret_key' => 'secret']);
-        \Illuminate\Support\Facades\Http::fake(['www.google.com/recaptcha/*' => fn ($request) => \Illuminate\Support\Facades\Http::response(['success' => $request['response'] === 'solved'])]);
+        Http::fake(['www.google.com/recaptcha/*' => fn ($request) => Http::response(['success' => $request['response'] === 'solved'])]);
         $product = $this->product();
         $this->post(route('shop.cart.add', $product->id), ['quantity' => 1, 'size' => '40']);
 
@@ -188,8 +192,8 @@ class ShopStorefrontTest extends TestCase
         $product = $this->product();
         $this->post(route('shop.cart.add', $product->id), ['quantity' => 2, 'size' => '40']);
         $this->post(route('shop.cart.add', $product->id), ['quantity' => 1, 'size' => '41']);
-        $key = app(\Modules\Shop\Services\Cart::class)->lines()->firstWhere('size', '40')['key'];
-        $lines = fn () => app(\Modules\Shop\Services\Cart::class)->lines()->map(fn (array $line) => $line['size'].'x'.$line['quantity'])->all();
+        $key = app(Cart::class)->lines()->firstWhere('size', '40')['key'];
+        $lines = fn () => app(Cart::class)->lines()->map(fn (array $line) => $line['size'].'x'.$line['quantity'])->all();
 
         $this->patch(route('shop.cart.options', $key), ['size' => '99'])->assertSessionHasErrors('size');
         $this->assertSame(['40x2', '41x1'], $lines());
@@ -282,7 +286,7 @@ class ShopStorefrontTest extends TestCase
         $this->get('/sitemap.xml')->assertOk()->assertDontSee(route('shop.sitemap'), false);
         $this->get('/sitemaps/store.xml')->assertRedirect('/store/sitemap.xml')->assertStatus(301);
         $this->get('/store')->assertOk()->assertSee('content="noindex,follow"', false);
-        $this->get('http://dokkana.musoftwares.com/')->assertOk()->assertSee('content="'.\Modules\Shop\Services\ShopSeo::INDEXABLE.'"', false);
+        $this->get('http://dokkana.musoftwares.com/')->assertOk()->assertSee('content="'.ShopSeo::INDEXABLE.'"', false);
         $this->get('http://dokkana.musoftwares.com/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
     }
 
@@ -356,5 +360,49 @@ class ShopStorefrontTest extends TestCase
 
         $this->get($empty->url())->assertOk()->assertSee('content="noindex,follow"', false);
         $this->get('/store')->assertOk()->assertDontSee($empty->url(), false);
+    }
+
+    public function test_dokkana_subdomain_uses_clean_root_urls_canonicals_robots_sitemap_and_rich_schema(): void
+    {
+        $category = $this->category([
+            'seo_title' => 'أحذية رجالي مريحة في مصر',
+            'seo_description' => 'تسوق أفضل الأحذية الرجالي الجلدية في مصر مع الدفع عند الاستلام والتوصيل السريع.',
+        ]);
+        $product = $this->product(['category_id' => $category->id]);
+
+        $this->get('http://dokkana.musoftwares.com/')
+            ->assertOk()
+            ->assertSee('<link rel="canonical" href="http://dokkana.musoftwares.com">', false)
+            ->assertSee('http://dokkana.musoftwares.com/collections/shoes', false)
+            ->assertDontSee('http://dokkana.musoftwares.com/store', false);
+
+        $this->get('http://dokkana.musoftwares.com/collections/shoes')
+            ->assertOk()
+            ->assertSee('<title>أحذية رجالي مريحة في مصر | دكّانة</title>', false)
+            ->assertSee('<link rel="canonical" href="http://dokkana.musoftwares.com/collections/shoes">', false);
+
+        $this->get('http://dokkana.musoftwares.com/products/'.rawurlencode($product->slug))
+            ->assertOk()
+            ->assertSee('"hasMerchantReturnPolicy"', false)
+            ->assertSee('"priceValidUntil"', false)
+            ->assertSee('"deliveryTime"', false)
+            ->assertSee('<link rel="canonical" href="http://dokkana.musoftwares.com/products/'.rawurlencode($product->slug).'">', false);
+
+        $this->get('http://dokkana.musoftwares.com/sitemap.xml')
+            ->assertOk()
+            ->assertSee('<loc>http://dokkana.musoftwares.com</loc>', false)
+            ->assertSee('<loc>http://dokkana.musoftwares.com/collections/shoes</loc>', false)
+            ->assertDontSee('/store/', false);
+
+        $this->get('http://dokkana.musoftwares.com/robots.txt')
+            ->assertOk()
+            ->assertSee('Disallow: /cart', false)
+            ->assertSee('Disallow: /checkout', false)
+            ->assertSee('Sitemap: http://dokkana.musoftwares.com/sitemap.xml', false);
+
+        $key = app(IndexNowService::class)->key();
+        $this->get("http://dokkana.musoftwares.com/{$key}.txt")
+            ->assertOk()
+            ->assertSee($key, false);
     }
 }

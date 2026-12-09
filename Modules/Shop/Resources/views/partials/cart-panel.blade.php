@@ -18,8 +18,8 @@
     @if ($cartLines->isNotEmpty())
         <div class="panel-foot">
             <div class="grand"><span>المجموع</span><span>{{ Money::format($cartSubtotal) }}</span></div>
-            <a class="btn" href="{{ route('shop.checkout') }}">إتمام الطلب</a>
-            <a class="btn alt" href="{{ route('shop.cart') }}">عرض السلة</a>
+            <a class="btn" href="{{ \Modules\Shop\Support\ShopUrls::to('checkout') }}">إتمام الطلب</a>
+            <a class="btn alt" href="{{ \Modules\Shop\Support\ShopUrls::to('cart') }}">عرض السلة</a>
         </div>
     @endif
 </dialog>

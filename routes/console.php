@@ -191,6 +191,7 @@ Schedule::command('shop:angazny-send-orders')->everyMinute()->withoutOverlapping
 Schedule::command('shop:angazny-drive-images')->everyTenMinutes()->withoutOverlapping(9);
 Schedule::command('shop:rewrite-content')->everyTenMinutes()->withoutOverlapping(9);
 Schedule::command('shop:arrange-images')->everyTenMinutes()->withoutOverlapping(9);
+Schedule::command('shop:optimize-seo')->everyTenMinutes()->withoutOverlapping(9);
 
 // Poll IMAP every two minutes for guest ticket replies
 Schedule::command('imap:pull')->everyTwoMinutes()->withoutOverlapping(5);

@@ -8,6 +8,12 @@
     <meta name="description" content="{{ $seo['description'] }}">
     <meta name="robots" content="{{ $seo['robots'] }}">
     <link rel="canonical" href="{{ $seo['canonical'] }}">
+    @if (! empty($seo['prev']))
+        <link rel="prev" href="{{ $seo['prev'] }}">
+    @endif
+    @if (! empty($seo['next']))
+        <link rel="next" href="{{ $seo['next'] }}">
+    @endif
     <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
     <meta property="og:site_name" content="{{ config('shop.name') }}">
     <meta property="og:locale" content="ar_EG">
@@ -55,7 +61,7 @@
     </main>
     @include('shop::partials.footer')
     {{-- the cart and checkout pages already show the cart --}}
-    @unless (request()->routeIs('shop.cart', 'shop.checkout'))
+    @unless (request()->routeIs('shop.cart', 'shop.checkout', 'dokkana.cart', 'dokkana.checkout'))
         @include('shop::partials.cart-panel')
     @endunless
     @stack('scripts')

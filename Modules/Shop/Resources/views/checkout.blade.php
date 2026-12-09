@@ -7,7 +7,7 @@
     <p class="lead">الدفع عند الاستلام. مش محتاج تعمل حساب.</p>
 
     <div class="checkout">
-        <form method="post" action="{{ route('shop.checkout.store') }}">
+        <form method="post" action="{{ \Modules\Shop\Support\ShopUrls::to('checkout.store') }}">
             @csrf
             <input type="text" name="website" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0">
             @include('shop::partials.input', ['name' => 'customer_name', 'label' => 'الاسم بالكامل', 'autocomplete' => 'name'])

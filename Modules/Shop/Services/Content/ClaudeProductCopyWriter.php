@@ -19,7 +19,7 @@ TEXT;
 
     private const PRODUCT_RULES = <<<'TEXT'
 
-Return a name and a description.
+Return a name, description, seo_title, and seo_description.
 
 name: what the item is plus its main feature, at most 8 words, with no codes or stray symbols.
 
@@ -28,6 +28,9 @@ description: plain text with line breaks, no HTML and no markdown.
 2. Short lines for material, colours, sizes (include measurements or weight ranges when given), and care, using only those the data gives.
 3. A last line: الدفع عند الاستلام.
 Match the tone to the category: men, women, children, home or health.
+
+seo_title: 30 to 60 characters in natural Egyptian Arabic for Google Egypt search, without the store name "دكّانة".
+seo_description: 115 to 155 characters in natural Egyptian Arabic summarizing the product benefit with الدفع عند الاستلام.
 TEXT;
 
     private const CATEGORY_RULES = <<<'TEXT'
@@ -42,9 +45,16 @@ TEXT;
         $data = $this->claude->ask(self::SHARED_RULES.self::PRODUCT_RULES, $this->wrap($facts), [
             'name' => ['type' => 'string'],
             'description' => ['type' => 'string'],
+            'seo_title' => ['type' => 'string'],
+            'seo_description' => ['type' => 'string'],
         ]);
 
-        return ['name' => trim($data['name']), 'description' => trim($data['description'])];
+        return [
+            'name' => trim($data['name']),
+            'description' => trim($data['description']),
+            'seo_title' => trim((string) ($data['seo_title'] ?? '')),
+            'seo_description' => trim((string) ($data['seo_description'] ?? '')),
+        ];
     }
 
     public function category(string $name, array $productNames): string

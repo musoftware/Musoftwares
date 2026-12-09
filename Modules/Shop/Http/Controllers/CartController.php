@@ -10,6 +10,7 @@ use Illuminate\Validation\Rule;
 use Modules\Shop\Models\ShopProduct;
 use Modules\Shop\Services\Cart;
 use Modules\Shop\Services\ShopSeo;
+use Modules\Shop\Support\ShopUrls;
 
 class CartController extends Controller
 {
@@ -41,7 +42,7 @@ class CartController extends Controller
 
         $this->cart->add($product, (int) $data['quantity'], $data['size'] ?? null, $data['color'] ?? null);
 
-        return $request->boolean('buy_now') ? redirect()->route('shop.checkout') : $this->backToCart($request, 'تمت إضافة المنتج للسلة');
+        return $request->boolean('buy_now') ? redirect()->to(ShopUrls::to('checkout')) : $this->backToCart($request, 'تمت إضافة المنتج للسلة');
     }
 
     public function update(Request $request, string $key): RedirectResponse
@@ -78,7 +79,7 @@ class CartController extends Controller
     /** From the cart panel the customer stays on their page with the panel open; otherwise they go to the cart page. */
     private function backToCart(Request $request, ?string $status = null): RedirectResponse
     {
-        $response = $request->boolean('panel') ? back()->with('cart_open', true) : redirect()->route('shop.cart');
+        $response = $request->boolean('panel') ? back()->with('cart_open', true) : redirect()->to(ShopUrls::to('cart'));
 
         return $status === null ? $response : $response->with('status', $status);
     }

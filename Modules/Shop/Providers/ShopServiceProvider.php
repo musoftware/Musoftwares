@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Modules\Shop\Console\ArrangeProductImages;
 use Modules\Shop\Console\ImportAngaznyDriveImages;
+use Modules\Shop\Console\OptimizeShopSeo;
 use Modules\Shop\Console\RewriteProductContent;
 use Modules\Shop\Console\SendOrdersToAngazny;
 use Modules\Shop\Console\SyncAngaznyCatalogue;
@@ -15,15 +16,18 @@ use Modules\Shop\Services\Content\ClaudeProductCopyWriter;
 use Modules\Shop\Services\Content\ClaudeProductImageMatcher;
 use Modules\Shop\Services\Content\ProductCopyWriter;
 use Modules\Shop\Services\Content\ProductImageMatcher;
+use Modules\Shop\Services\Seo\ClaudeShopSeoWriter;
+use Modules\Shop\Services\Seo\ShopSeoWriter;
 
 class ShopServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
         $this->mergeConfigFrom(module_path('Shop', 'config/shop.php'), 'shop');
-        $this->commands([SyncAngaznyCatalogue::class, SendOrdersToAngazny::class, ImportAngaznyDriveImages::class, RewriteProductContent::class, ArrangeProductImages::class]);
+        $this->commands([SyncAngaznyCatalogue::class, SendOrdersToAngazny::class, ImportAngaznyDriveImages::class, RewriteProductContent::class, ArrangeProductImages::class, OptimizeShopSeo::class]);
         $this->app->bind(ProductCopyWriter::class, ClaudeProductCopyWriter::class);
         $this->app->bind(ProductImageMatcher::class, ClaudeProductImageMatcher::class);
+        $this->app->bind(ShopSeoWriter::class, ClaudeShopSeoWriter::class);
     }
 
     public function boot(): void

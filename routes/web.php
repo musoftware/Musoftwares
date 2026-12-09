@@ -157,8 +157,8 @@ use Modules\Marketplace\Http\Controllers\Seller\ServiceLandingPagePublicControll
 use Modules\Marketplace\Http\Controllers\Seller\ServiceLandingPageSubmissionController;
 use Modules\Marketplace\Http\Controllers\ServiceCategoryController;
 
-if (file_exists(base_path('Modules/Shop/Routes/subdomain.php'))) {
-    require base_path('Modules/Shop/Routes/subdomain.php');
+if (file_exists(base_path('Modules/Shop/routes/subdomain.php'))) {
+    require base_path('Modules/Shop/routes/subdomain.php');
 }
 
 Route::get('/', [HomeController::class, 'index'])->name('home');

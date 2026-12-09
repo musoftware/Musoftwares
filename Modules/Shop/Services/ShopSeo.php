@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use Modules\Shop\Models\ShopCategory;
 use Modules\Shop\Models\ShopProduct;
 use Modules\Shop\Support\Money;
+use Modules\Shop\Support\ShopUrls;
 
 /** Builds the title, meta tags, social cards and structured data of every store page. */
 class ShopSeo
@@ -22,14 +23,17 @@ class ShopSeo
 
     public function page(string $title, array $overrides = []): array
     {
-        $shopDomain = (string) config('shop.domain', 'dokkana.musoftwares.com');
-        $isDedicatedSubdomain = request()->getHost() === $shopDomain;
+        $isDedicatedSubdomain = ShopUrls::isSubdomain();
         $defaultRobots = $isDedicatedSubdomain ? self::INDEXABLE : 'noindex,follow';
+        $shopName = (string) config('shop.name');
+        $fullTitle = str_contains($title, $shopName) ? $title : $title.' | '.$shopName;
 
         return $overrides + [
-            'title' => $title.' | '.config('shop.name'),
+            'title' => $fullTitle,
             'description' => config('shop.tagline'),
             'canonical' => url()->current(),
+            'prev' => null,
+            'next' => null,
             'robots' => $defaultRobots,
             'image' => null,
             'image_alt' => null,
@@ -107,7 +111,7 @@ class ShopSeo
             '@context' => 'https://schema.org',
             '@type' => 'OnlineStore',
             'name' => config('shop.name'),
-            'url' => route('shop.home'),
+            'url' => ShopUrls::to('home'),
             'logo' => asset('favicon.png'),
             'description' => config('shop.tagline'),
             'currenciesAccepted' => config('shop.currency'),
@@ -123,11 +127,11 @@ class ShopSeo
             '@context' => 'https://schema.org',
             '@type' => 'WebSite',
             'name' => config('shop.name'),
-            'url' => route('shop.home'),
+            'url' => ShopUrls::to('home'),
             'inLanguage' => 'ar-EG',
             'potentialAction' => [
                 '@type' => 'SearchAction',
-                'target' => route('shop.search').'?q={search_term_string}',
+                'target' => ShopUrls::to('search').'?q={search_term_string}',
                 'query-input' => 'required name=search_term_string',
             ],
         ];
@@ -189,13 +193,27 @@ class ShopSeo
             'url' => $product->url(),
             'price' => number_format((float) $product->price, 2, '.', ''),
             'priceCurrency' => config('shop.currency'),
+            'priceValidUntil' => now('Africa/Cairo')->addDays(30)->toDateString(),
             'itemCondition' => 'https://schema.org/NewCondition',
             'availability' => 'https://schema.org/'.($product->in_stock ? 'InStock' : 'OutOfStock'),
             'seller' => ['@type' => 'Organization', 'name' => config('shop.name')],
+            'hasMerchantReturnPolicy' => [
+                '@type' => 'MerchantReturnPolicy',
+                'applicableCountry' => 'EG',
+                'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+                'merchantReturnDays' => 14,
+                'returnMethod' => 'https://schema.org/ReturnByMail',
+                'returnFees' => 'https://schema.org/ReturnShippingFees',
+            ],
             'shippingDetails' => [
                 '@type' => 'OfferShippingDetails',
                 'shippingRate' => ['@type' => 'MonetaryAmount', 'value' => $product->shippingCost(), 'currency' => config('shop.currency')],
                 'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => 'EG'],
+                'deliveryTime' => [
+                    '@type' => 'ShippingDeliveryTime',
+                    'handlingTime' => ['@type' => 'QuantitativeValue', 'minValue' => 1, 'maxValue' => 2, 'unitCode' => 'DAY'],
+                    'transitTime' => ['@type' => 'QuantitativeValue', 'minValue' => 2, 'maxValue' => 5, 'unitCode' => 'DAY'],
+                ],
             ],
         ];
     }

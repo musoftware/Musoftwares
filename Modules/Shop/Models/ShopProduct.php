@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\Shop\Support\ShopUrls;
 
 class ShopProduct extends Model
 {
@@ -13,7 +14,7 @@ class ShopProduct extends Model
 
     protected $fillable = [
         'category_id', 'name', 'slug', 'description', 'price', 'compare_at_price', 'images',
-        'sizes', 'colors', 'in_stock', 'is_active', 'sort_order', 'seo_title', 'seo_description',
+        'sizes', 'colors', 'in_stock', 'is_active', 'sort_order', 'seo_title', 'seo_description', 'seo_generated_at',
         'angazny_id', 'angazny_price', 'angazny_commission', 'angazny_depot', 'angazny_variants', 'angazny_needs_price',
         'angazny_drive_checked_at', 'content_rewritten_at', 'original_name', 'original_description',
         'color_images', 'images_arranged_at',
@@ -36,6 +37,7 @@ class ShopProduct extends Model
         'content_rewritten_at' => 'datetime',
         'color_images' => 'array',
         'images_arranged_at' => 'datetime',
+        'seo_generated_at' => 'datetime',
     ];
 
     public function category(): BelongsTo
@@ -50,7 +52,12 @@ class ShopProduct extends Model
 
     public function url(): string
     {
-        return route('shop.product', $this->slug);
+        return ShopUrls::to('product', $this->slug);
+    }
+
+    public function dokkanaUrl(): string
+    {
+        return ShopUrls::dokkana('product', $this->slug);
     }
 
     /** @return list<string> */

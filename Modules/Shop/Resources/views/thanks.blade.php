@@ -6,6 +6,6 @@
         <p class="lead">رقم الطلب: {{ $order->number() }}</p>
         <p class="lead">الإجمالي عند الاستلام: {{ \Modules\Shop\Support\Money::format($order->total) }}</p>
         <p class="lead">هنتصل بيك على الموبايل لتأكيد الطلب.</p>
-        <div class="actions"><a class="btn alt" href="{{ route('shop.home') }}">ارجع للمتجر</a></div>
+        <div class="actions"><a class="btn alt" href="{{ \Modules\Shop\Support\ShopUrls::to('home') }}">ارجع للمتجر</a></div>
     </div>
 @endsection
