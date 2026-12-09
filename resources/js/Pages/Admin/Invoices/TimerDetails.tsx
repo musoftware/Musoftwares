@@ -12,7 +12,7 @@ import { formatMoney } from '@/lib/utils';
 import { toast } from 'sonner';
 import { __ } from '@/lib/i18n';
 import { useConfirm } from '@/hooks/useConfirm';
-import ServicePriceCard, { ServiceQuote } from '@/Components/Billing/ServicePriceCard';
+import ServicePriceCard from '@/Components/Billing/ServicePriceCard';
 
 interface Timer {
     id: number | string;
@@ -41,7 +41,8 @@ interface Props {
     client_rate: number;
     is_custom_rate_enabled?: boolean;
     hour_rate: number | null;
-    service_quote: ServiceQuote;
+    approved_adjustment: number | null;
+    ai_available: boolean;
     is_editable?: boolean;
 }
 
@@ -90,7 +91,7 @@ const isSameDateStr = (d1: string, d2: string) => {
 
 export default function TimerDetails({
     item, invoice_currency, timers: initialTimers, total_seconds, total_billable, span_seconds,
-    system_base_rate, client_rate, is_custom_rate_enabled, hour_rate, service_quote, is_editable = true,
+    system_base_rate, client_rate, is_custom_rate_enabled, hour_rate, approved_adjustment, ai_available, is_editable = true,
 }: Props) {
     const { confirm, confirmDialog } = useConfirm();
     const isCanEdit = item.invoice_status === 'unpaid' && is_editable !== false;
@@ -153,10 +154,6 @@ export default function TimerDetails({
     const [rateVisible, setRateVisible] = useState(false);
     const [reason, setReason] = useState(cache?.reason || item.item_title || '');
     const [isSaving, setIsSaving] = useState(false);
-    const initialMarketHours = item.market_minutes ? String(item.market_minutes / 60) : '';
-    const [requestedAt, setRequestedAt] = useState<string>(item.requested_at || '');
-    const [marketHours, setMarketHours] = useState<string>(initialMarketHours);
-    const priceDetailsChanged = requestedAt !== (item.requested_at || '') || marketHours !== initialMarketHours;
     const titleChanged = reason.trim() !== (item.item_title || '').trim();
 
     useEffect(() => {
@@ -284,7 +281,7 @@ export default function TimerDetails({
             return;
         }
         const newSessions = timers.filter((t) => t.isNew);
-        if (newSessions.length === 0 && !priceDetailsChanged && !titleChanged) {
+        if (newSessions.length === 0 && !titleChanged) {
             toast.error(__('general.no_new_sessions_to_save'));
             return;
         }
@@ -293,8 +290,6 @@ export default function TimerDetails({
         router.post(route('admin.invoices.timer-details.store', item.id), {
             sessions: newSessions as any,
             reason,
-            requested_at: requestedAt || null,
-            market_minutes: marketHours ? Math.round(parseFloat(marketHours) * 60) : null,
         }, {
             onSuccess: () => {
                 setIsSaving(false);
@@ -308,10 +303,8 @@ export default function TimerDetails({
 
     const currentTotalSeconds = timers.reduce((sum, t) => sum + t.duration_seconds, 0) + (isRunning ? liveSeconds : 0);
     const sessionsBillable = timers.reduce((sum, t) => sum + t.amount, 0) + (isRunning ? ((liveSeconds / 3600) * rate * (isPseudoMode ? 0.05 : 1)) : 0);
-    const hasSessions = timers.length > 0 || isRunning;
-    const priceFloor = service_quote.floor;
-    const isBelowFloor = priceFloor > 0 && (hasSessions || !!item.market_minutes) && sessionsBillable < priceFloor;
-    const currentTotalBillable = isBelowFloor ? priceFloor : sessionsBillable;
+    const currentTotalBillable = sessionsBillable + (approved_adjustment ?? 0);
+    const hasUnsavedSessions = isRunning || timers.some((t) => t.isNew);
     const currentFullRealValue = (currentTotalSeconds / 3600) * rate;
     const currentDiscountSavings = Math.max(0, currentFullRealValue - currentTotalBillable);
 
@@ -436,15 +429,11 @@ export default function TimerDetails({
                         </div>
 
                         <ServicePriceCard
-                            quote={service_quote}
-                            currency={invoice_currency}
-                            hourRate={hour_rate}
                             item={item}
-                            requestedAt={requestedAt}
-                            marketHours={marketHours}
-                            onRequestedAtChange={setRequestedAt}
-                            onMarketHoursChange={setMarketHours}
-                            isDirty={priceDetailsChanged}
+                            currency={invoice_currency}
+                            approvedAdjustment={approved_adjustment}
+                            hasUnsavedSessions={hasUnsavedSessions}
+                            aiAvailable={ai_available}
                             disabled={!isCanEdit}
                         />
 
@@ -567,11 +556,6 @@ export default function TimerDetails({
                                 <div className="flex-1 min-w-[130px]">
                                     <span className="block text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-1">{__('general.billed_amount')}</span>
                                     <div className="text-base font-black text-emerald-700">{formatMoney(currentTotalBillable, invoice_currency)}</div>
-                                    {isBelowFloor && (
-                                        <p className="text-xs text-amber-700 mt-1">
-                                            {__('service_pricing.below_floor', { amount: formatMoney(priceFloor, invoice_currency) })}
-                                        </p>
-                                    )}
                                 </div>
                                 {currentDiscountSavings > 0.01 && (
                                     <div className="flex-1 min-w-[120px]">

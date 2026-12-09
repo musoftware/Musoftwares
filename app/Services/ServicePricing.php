@@ -6,6 +6,7 @@ use App\Exceptions\MissingExchangeRateException;
 use App\Helpers\FinanceHelper;
 use App\Models\AdminSettings;
 use App\Models\CurrenciesExchange;
+use App\Models\Currency;
 use App\Models\InvoiceItem;
 use App\Models\InvoiceItemTimer;
 use Carbon\Carbon;
@@ -13,11 +14,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Prices a timed task as a service, not as minutes. The price is the time a normal freelancer
- * needs (market time) at this client's hourly rate, or, when that is lower, the real time plus
- * the setup minutes every task costs (reading the request, AnyDesk, checking). On top come a
- * bonus for starting soon after the client asked and a bonus for this client's earlier ratings. The real sessions are never
- * lowered; when the service price is higher, the gap is kept as one adjustment timer line.
+ * Prices a timed task as a service, not as minutes. Saving only stores the real sessions.
+ * The final price comes from an AI evaluation that the admin approves; the gap between that
+ * price and the real sessions is kept as one adjustment timer line, which can be negative.
  */
 final class ServicePricing
 {
@@ -40,57 +39,49 @@ final class ServicePricing
         return ['system' => $system, 'client' => $client, 'is_custom' => $isCustom, 'effective' => $effective];
     }
 
-    /** The full price breakdown for one task. */
-    public static function quote(InvoiceItem $item, ?float $hourRate): array
+    /** What the AI needs to judge a fair final price for the task. */
+    public static function facts(InvoiceItem $item): array
     {
-        $sessions = $item->timers()->where('is_service_adjustment', false)->get();
-        $sessionsTotal = (float) $sessions->sum('amount');
-        $responseMinutes = self::responseMinutes($item, $sessions->min('date_start'));
+        $sessions = self::sessions($item);
         $rating = self::clientRating($item);
-
-        $startBonus = self::bonus(config('service_pricing.start_bonus', []), $responseMinutes, fn ($value, $limit) => $value <= $limit);
-        $qualityBonus = self::bonus(config('service_pricing.quality_bonus', []), $rating['average'], fn ($value, $limit) => $value >= $limit);
-
-        $setupMinutes = $sessions->isNotEmpty() ? (int) array_sum(config('service_pricing.setup_minutes', [])) : 0;
-        $pricedMinutes = max((int) $item->market_minutes, self::workedMinutes($sessions) + $setupMinutes);
-        $marketValue = ($pricedMinutes / 60) * (float) $hourRate;
-        $serviceValue = $marketValue * (1 + ($startBonus + $qualityBonus) / 100);
-        $minimum = TimerMinimumCharge::inCurrency($item->invoice->currency_id, $item->id) ?? 0.0;
-        $hasWork = $sessions->isNotEmpty() || (int) $item->market_minutes > 0;
-        $floor = $hasWork ? max($serviceValue, $minimum) : 0.0;
+        $minimum = TimerMinimumCharge::inCurrency($item->invoice->currency_id, $item->id);
 
         return [
-            'market_minutes' => $item->market_minutes,
-            'setup_minutes' => $setupMinutes,
-            'priced_minutes' => $pricedMinutes,
-            'market_value' => round($marketValue, 2),
-            'response_minutes' => $responseMinutes,
-            'start_bonus_percent' => $startBonus,
+            'task_title' => (string) $item->item_title,
+            'currency' => Currency::find($item->invoice->currency_id)?->currency,
+            'hour_rate' => round((float) self::rates($item)['effective'], 2),
+            'sessions_count' => $sessions->count(),
+            'worked_minutes' => self::workedMinutes($sessions),
+            'setup_minutes' => (int) array_sum(config('service_pricing.setup_minutes', [])),
+            'sessions_total' => round((float) $sessions->sum('amount'), 2),
+            'minimum_price' => $minimum ? round($minimum, 2) : null,
             'client_average_rating' => $rating['average'],
             'client_ratings_count' => $rating['count'],
-            'quality_bonus_percent' => $qualityBonus,
-            'service_value' => round($serviceValue, 2),
-            'minimum' => $minimum > 0 ? round($minimum, 2) : null,
-            'floor' => round($floor, 2),
-            'sessions_total' => round($sessionsTotal, 2),
-            'price' => round(max($floor, $sessionsTotal), 2),
+            'client_rating_for_this_task' => $item->client_rating,
         ];
     }
 
-    /** Keeps the adjustment line equal to the gap between the service price and the real sessions. */
-    public static function sync(InvoiceItem $item): void
+    /** The approved price line, or null before the admin approved a price. */
+    public static function adjustment(InvoiceItem $item): ?InvoiceItemTimer
     {
-        $quote = self::quote($item, self::rates($item)['effective']);
-        $gap = round($quote['floor'] - $quote['sessions_total'], 3);
-        $adjustment = $item->timers()->where('is_service_adjustment', true)->first();
+        return $item->timers()->where('is_service_adjustment', true)->first();
+    }
 
-        if ($gap <= 0) {
+    /** Makes the task cost exactly the approved price; never below the admin's minimum. */
+    public static function approve(InvoiceItem $item, float $price): void
+    {
+        $minimum = TimerMinimumCharge::inCurrency($item->invoice->currency_id, $item->id) ?? 0.0;
+        $sessions = self::sessions($item);
+        $gap = round(max($price, $minimum) - (float) $sessions->sum('amount'), 3);
+        $adjustment = self::adjustment($item);
+
+        if ($gap == 0.0) {
             $adjustment?->delete();
 
             return;
         }
 
-        $at = $item->timers()->where('is_service_adjustment', false)->max('date_end') ?? now()->toDateTimeString();
+        $at = $sessions->max('date_end') ?? now()->toDateTimeString();
         $adjustment ??= new InvoiceItemTimer(['invoice_item_id' => $item->id, 'is_service_adjustment' => true]);
         $adjustment->fill([
             'date_start' => $at,
@@ -102,6 +93,11 @@ final class ServicePricing
         ])->save();
     }
 
+    private static function sessions(InvoiceItem $item): Collection
+    {
+        return $item->timers()->where('is_service_adjustment', false)->get();
+    }
+
     /** The real minutes of all sessions, rounded up. */
     private static function workedMinutes(Collection $sessions): int
     {
@@ -110,15 +106,6 @@ final class ServicePricing
             : 0);
 
         return (int) ceil($seconds / 60);
-    }
-
-    private static function responseMinutes(InvoiceItem $item, ?string $firstStart): ?int
-    {
-        if (! $item->requested_at || ! $firstStart) {
-            return null;
-        }
-
-        return (int) max(0, $item->requested_at->diffInMinutes(Carbon::parse($firstStart), false));
     }
 
     /** This client's average rating of their other tasks. */
@@ -132,22 +119,6 @@ final class ServicePricing
         $count = (clone $rated)->count();
 
         return ['average' => $count > 0 ? round((float) $rated->avg('client_rating'), 2) : null, 'count' => $count];
-    }
-
-    /** The bonus from the first table row whose limit matches the value; 0 when the value is unknown. */
-    private static function bonus(array $table, int|float|null $value, callable $matches): int
-    {
-        if ($value === null) {
-            return 0;
-        }
-
-        foreach ($table as [$limit, $percent]) {
-            if ($matches($value, $limit)) {
-                return (int) $percent;
-            }
-        }
-
-        return 0;
     }
 
     private static function convert(float|string $amount, mixed $from, mixed $to, int $itemId): ?float

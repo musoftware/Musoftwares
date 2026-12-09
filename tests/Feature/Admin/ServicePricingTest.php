@@ -7,6 +7,7 @@ use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\User;
 use App\Notifications\TaskRatingRequestNotification;
+use App\Services\ServicePricing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Spatie\Permission\Models\Role;
@@ -56,12 +57,19 @@ class ServicePricingTest extends TestCase
     }
 
     /** Saves one 6-minute session worth 10 USD of real time. */
-    private function saveSixMinutes(array $details): void
+    private function saveSixMinutes(): void
     {
         $this->actingAs($this->admin)->post(route('admin.invoices.timer-details.store', $this->item->id), [
             'reason' => 'Add backoffice',
             'sessions' => [['start_date' => '2026-11-21 13:29:00', 'end_date' => '2026-11-21 13:35:00', 'amount' => 10]],
-            ...$details,
+        ])->assertRedirect();
+    }
+
+    private function approve(float $price): void
+    {
+        $this->actingAs($this->admin)->post(route('admin.invoices.timer-details.approve-price', $this->item->id), [
+            'price' => $price,
+            'market_minutes' => 120,
         ])->assertRedirect();
     }
 
@@ -70,69 +78,91 @@ class ServicePricingTest extends TestCase
         return (float) $this->item->timers()->sum('amount');
     }
 
-    public function test_the_price_uses_market_time_not_real_time(): void
+    public function test_saving_stores_only_the_real_sessions(): void
     {
-        $this->saveSixMinutes(['market_minutes' => 120]);
+        $this->saveSixMinutes();
+
+        $this->assertEqualsWithDelta(10.0, $this->billed(), 0.001);
+        $this->assertSame(0, $this->item->timers()->where('is_service_adjustment', true)->count());
+    }
+
+    public function test_approving_a_higher_price_adds_one_price_line(): void
+    {
+        $this->saveSixMinutes();
+
+        $this->approve(200);
 
         $this->assertEqualsWithDelta(200.0, $this->billed(), 0.001);
+        $this->assertEqualsWithDelta(190.0, (float) $this->item->timers()->where('is_service_adjustment', true)->value('amount'), 0.001);
+        $this->assertSame(120, $this->item->refresh()->market_minutes);
     }
 
-    public function test_starting_soon_after_the_request_adds_a_bonus(): void
+    public function test_approving_a_lower_price_adds_a_discount_line(): void
     {
-        $this->saveSixMinutes(['market_minutes' => 120, 'requested_at' => '2026-11-21 13:19:00']);
+        $this->saveSixMinutes();
 
-        $this->assertEqualsWithDelta(240.0, $this->billed(), 0.001);
+        $this->approve(6);
+
+        $this->assertEqualsWithDelta(6.0, $this->billed(), 0.001);
     }
 
-    public function test_this_clients_good_ratings_add_a_bonus(): void
+    public function test_approving_again_replaces_the_price_line(): void
+    {
+        $this->saveSixMinutes();
+
+        $this->approve(200);
+        $this->approve(50);
+
+        $this->assertEqualsWithDelta(50.0, $this->billed(), 0.001);
+        $this->assertSame(1, $this->item->timers()->where('is_service_adjustment', true)->count());
+    }
+
+    public function test_the_ai_facts_describe_the_task(): void
     {
         $this->newTask()->forceFill(['client_rating' => 5])->save();
+        $this->saveSixMinutes();
 
-        $this->saveSixMinutes(['market_minutes' => 120]);
+        $facts = ServicePricing::facts($this->item->fresh());
 
-        $this->assertEqualsWithDelta(240.0, $this->billed(), 0.001);
+        $this->assertSame('Add backoffice', $facts['task_title']);
+        $this->assertSame(6, $facts['worked_minutes']);
+        $this->assertSame(15, $facts['setup_minutes']);
+        $this->assertEqualsWithDelta(10.0, $facts['sessions_total'], 0.001);
+        $this->assertEqualsWithDelta(100.0, $facts['hour_rate'], 0.001);
+        $this->assertEquals(5, $facts['client_average_rating']);
     }
 
-    public function test_another_clients_ratings_do_not_count(): void
+    public function test_the_page_shows_the_approved_price_line(): void
     {
-        $other = User::factory()->create(['currency_id' => $this->usd->id]);
-        $invoice = Invoice::create(['user_id' => $other->id, 'currency_id' => $this->usd->id, 'status' => 'unpaid']);
-        InvoiceItem::create(['invoice_id' => $invoice->id, 'item_title' => 'Other', 'amount' => 0])->forceFill(['client_rating' => 5])->save();
-
-        $this->saveSixMinutes(['market_minutes' => 120]);
-
-        $this->assertEqualsWithDelta(200.0, $this->billed(), 0.001);
-    }
-
-    public function test_a_short_task_adds_the_setup_minutes(): void
-    {
-        $this->saveSixMinutes([]);
-
-        // (6 real minutes + 15 setup minutes) at 100 USD an hour.
-        $this->assertEqualsWithDelta(35.0, $this->billed(), 0.001);
-    }
-
-    public function test_real_time_above_market_time_is_kept(): void
-    {
-        $this->actingAs($this->admin)->post(route('admin.invoices.timer-details.store', $this->item->id), [
-            'market_minutes' => 3,
-            'sessions' => [['start_date' => '2026-11-21 13:29:00', 'end_date' => '2026-11-21 13:35:00', 'amount' => 90]],
-        ])->assertRedirect();
-
-        $this->assertEqualsWithDelta(90.0, $this->billed(), 0.001);
-    }
-
-    public function test_the_page_shows_the_breakdown(): void
-    {
-        $this->saveSixMinutes(['market_minutes' => 120, 'requested_at' => '2026-11-21 13:19:00']);
+        $this->saveSixMinutes();
+        $this->approve(200);
 
         $this->actingAs($this->admin)->get(route('admin.invoices.timer-details', $this->item->id))
             ->assertInertia(fn ($page) => $page
                 ->has('timers', 1)
-                ->where('service_quote.market_value', 200)
-                ->where('service_quote.response_minutes', 10)
-                ->where('service_quote.start_bonus_percent', 20)
-                ->where('service_quote.floor', 240));
+                ->where('approved_adjustment', 190));
+    }
+
+    public function test_the_ai_price_says_so_when_no_key_is_set(): void
+    {
+        config(['services.anthropic.key' => null]);
+
+        $this->actingAs($this->admin)->postJson(route('admin.invoices.timer-details.ai-price', $this->item->id))
+            ->assertStatus(503);
+    }
+
+    public function test_the_page_sends_session_times_in_utc_so_saved_drafts_are_recognised(): void
+    {
+        // The browser sends UTC ISO times; a Cairo browser would show 15:29 for this one.
+        $this->actingAs($this->admin)->post(route('admin.invoices.timer-details.store', $this->item->id), [
+            'reason' => 'Add backoffice',
+            'sessions' => [['start_date' => '2026-11-21T13:29:00.000Z', 'end_date' => '2026-11-21T13:35:00.000Z', 'amount' => 10]],
+        ])->assertRedirect();
+
+        $this->actingAs($this->admin)->get(route('admin.invoices.timer-details', $this->item->id))
+            ->assertInertia(fn ($page) => $page
+                ->where('timers.0.start_date', '2026-11-21T13:29:00Z')
+                ->where('timers.0.end_date', '2026-11-21T13:35:00Z'));
     }
 
     public function test_the_admin_emails_the_client_a_rating_link(): void

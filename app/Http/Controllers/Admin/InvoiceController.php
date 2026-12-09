@@ -22,6 +22,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Notifications\InvoiceCreatedNotification;
 use App\Services\InvoiceService;
+use App\Services\AI\TaskPriceAdvisor;
 use App\Services\ServicePricing;
 use App\Services\WhatsAppNotificationService;
 use Carbon\Carbon;
@@ -1152,8 +1153,8 @@ class InvoiceController extends Controller
 
         $timers = $sessions->map(fn ($timer) => [
             'id' => $timer->id,
-            'start_date' => $timer->date_start,
-            'end_date' => $timer->date_end,
+            'start_date' => $this->utcIso($timer->date_start),
+            'end_date' => $this->utcIso($timer->date_end),
             'amount' => (float) $timer->amount,
             'duration_seconds' => $timer->date_start && $timer->date_end
                 ? abs(Carbon::parse($timer->date_end)->diffInSeconds(Carbon::parse($timer->date_start)))
@@ -1179,8 +1180,6 @@ class InvoiceController extends Controller
                 'project_id' => $item->invoice->project_id,
                 'project_name' => $item->invoice->project ? $item->invoice->project->name : null,
                 'date' => $item->invoice->date() ?? null,
-                'requested_at' => $item->requested_at?->format('Y-m-d\TH:i'),
-                'market_minutes' => $item->market_minutes,
                 'client_rating' => $item->client_rating,
                 'client_rating_note' => $item->client_rating_note,
                 'rating_requested_at' => $item->rating_requested_at?->toDateTimeString(),
@@ -1199,9 +1198,19 @@ class InvoiceController extends Controller
             'client_rate' => round($rates['client'], 2),
             'is_custom_rate_enabled' => $rates['is_custom'],
             'hour_rate' => $round($rates['effective']),
-            'service_quote' => ServicePricing::quote($item, $rates['effective']),
+            'approved_adjustment' => ($adjustment = ServicePricing::adjustment($item)) ? round((float) $adjustment->amount, 2) : null,
+            'ai_available' => TaskPriceAdvisor::available(),
             'is_editable' => $item->invoice ? $item->invoice->canBeEdited() : false,
         ]);
+    }
+
+    /**
+     * Timer times are stored as UTC wall-clock strings. Sending them with the zone marked
+     * lets the browser show local time and match its saved drafts, so drafts are not saved twice.
+     */
+    private function utcIso(?string $value): ?string
+    {
+        return $value ? Carbon::parse($value, 'UTC')->toIso8601ZuluString() : null;
     }
 
     public function storeTimerDetails(Request $request, $item_id)
@@ -1214,8 +1223,6 @@ class InvoiceController extends Controller
 
         $request->validate([
             'reason' => 'nullable|string|max:255',
-            'requested_at' => 'nullable|date',
-            'market_minutes' => 'nullable|integer|min:0|max:100000',
             'sessions' => 'present|array',
             'sessions.*.start_date' => 'required|date',
             'sessions.*.end_date' => 'required|date',
@@ -1225,8 +1232,6 @@ class InvoiceController extends Controller
         $newSessionsCount = DB::transaction(function () use ($request, $item) {
             $item->fill([
                 'item_title' => $request->filled('reason') ? $request->reason : $item->item_title,
-                'requested_at' => $request->filled('requested_at') ? Carbon::parse($request->requested_at) : null,
-                'market_minutes' => $request->filled('market_minutes') ? (int) $request->market_minutes : null,
             ])->save();
 
             foreach ($request->sessions as $session) {
@@ -1240,7 +1245,6 @@ class InvoiceController extends Controller
                     'currency_id' => $item->invoice->currency_id,
                 ]);
             }
-            ServicePricing::sync($item);
 
             return count($request->sessions);
         });
@@ -1275,10 +1279,7 @@ class InvoiceController extends Controller
         }
 
         $timer = InvoiceItemTimer::where('invoice_item_id', $item->id)->where('is_service_adjustment', false)->findOrFail($timer_id);
-        DB::transaction(function () use ($timer, $item) {
-            $timer->delete();
-            ServicePricing::sync($item);
-        });
+        $timer->delete();
 
         return redirect()->back()->with('success', __('admin.timer_session_deleted'));
     }

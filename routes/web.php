@@ -67,6 +67,7 @@ use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SerialDeviceController;
 use App\Http\Controllers\Admin\SerialSoftwareController;
 use App\Http\Controllers\Admin\SerialUserDeviceController;
+use App\Http\Controllers\Admin\TaskPriceController;
 use App\Http\Controllers\Admin\TaskRatingRequestController;
 use App\Http\Controllers\Admin\UserEmailController;
 use App\Http\Controllers\Admin\UserFileController;
@@ -1327,6 +1328,8 @@ Route::middleware(['auth', 'verified', 'onboarding', 'accountant'])->prefix('adm
     Route::post('/invoices/timer-details/{item_id}/store', [App\Http\Controllers\Admin\InvoiceController::class, 'storeTimerDetails'])->name('invoices.timer-details.store');
     Route::delete('/invoices/timer-details/{item_id}/{timer_id}', [App\Http\Controllers\Admin\InvoiceController::class, 'destroyTimerDetails'])->name('invoices.timer-details.destroy');
     Route::post('/invoices/timer-details/{item}/ask-rating', TaskRatingRequestController::class)->name('invoices.timer-details.ask-rating');
+    Route::post('/invoices/timer-details/{item}/ai-price', [TaskPriceController::class, 'suggest'])->middleware('throttle:20,1')->name('invoices.timer-details.ai-price');
+    Route::post('/invoices/timer-details/{item}/approve-price', [TaskPriceController::class, 'approve'])->name('invoices.timer-details.approve-price');
     Route::post('/invoices/{invoice}/create-timer', [App\Http\Controllers\Admin\InvoiceController::class, 'createTimerItem'])->name('invoices.create-timer');
     Route::post('/invoices/bulk-action', [App\Http\Controllers\Admin\InvoiceController::class, 'bulkAction'])->name('invoices.bulk-action');
     Route::get('/invoices/{invoice}', [App\Http\Controllers\Admin\InvoiceController::class, 'show'])->name('invoices.show');

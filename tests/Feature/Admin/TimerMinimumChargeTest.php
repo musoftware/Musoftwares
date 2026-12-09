@@ -7,6 +7,7 @@ use App\Models\Currency;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\User;
+use App\Services\ServicePricing;
 use App\Services\TimerMinimumCharge;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
@@ -49,60 +50,44 @@ class TimerMinimumChargeTest extends TestCase
         ])->assertRedirect();
     }
 
-    public function test_a_small_task_is_raised_to_the_minimum(): void
+    private function approve(float $price): void
     {
-        AdminSettings::SetValue(TimerMinimumCharge::AMOUNT_KEY, '5');
-
-        $this->saveSession(0.9);
-
-        $this->assertEqualsWithDelta(5.0, (float) $this->item->timers()->sum('amount'), 0.001);
+        $this->actingAs($this->admin)->post(route('admin.invoices.timer-details.approve-price', $this->item->id), ['price' => $price])->assertRedirect();
     }
 
-    public function test_a_task_above_the_minimum_is_not_changed(): void
+    public function test_saving_does_not_add_the_minimum_by_itself(): void
     {
         AdminSettings::SetValue(TimerMinimumCharge::AMOUNT_KEY, '5');
-
-        $this->saveSession(12);
-
-        $this->assertEqualsWithDelta(12.0, (float) $this->item->timers()->sum('amount'), 0.001);
-    }
-
-    public function test_earlier_sessions_count_toward_the_minimum(): void
-    {
-        AdminSettings::SetValue(TimerMinimumCharge::AMOUNT_KEY, '5');
-
-        $this->saveSession(3);
-        $this->saveSession(4);
-
-        $this->assertEqualsWithDelta(7.0, (float) $this->item->timers()->sum('amount'), 0.001);
-    }
-
-    public function test_zero_turns_the_minimum_off(): void
-    {
-        AdminSettings::SetValue(TimerMinimumCharge::AMOUNT_KEY, '0');
 
         $this->saveSession(0.9);
 
         $this->assertEqualsWithDelta(0.9, (float) $this->item->timers()->sum('amount'), 0.001);
     }
 
-    public function test_deleting_a_session_recalculates_the_minimum(): void
+    public function test_an_approved_price_never_goes_below_the_minimum(): void
     {
         AdminSettings::SetValue(TimerMinimumCharge::AMOUNT_KEY, '5');
-        $this->saveSession(3);
-        $this->saveSession(4);
-        $first = $this->item->timers()->where('is_service_adjustment', false)->orderBy('id')->first();
+        $this->saveSession(0.9);
 
-        $this->actingAs($this->admin)->delete(route('admin.invoices.timer-details.destroy', [$this->item->id, $first->id]))->assertRedirect();
+        $this->approve(2);
 
         $this->assertEqualsWithDelta(5.0, (float) $this->item->timers()->sum('amount'), 0.001);
     }
 
-    public function test_the_page_shows_the_minimum(): void
+    public function test_zero_turns_the_minimum_off(): void
+    {
+        AdminSettings::SetValue(TimerMinimumCharge::AMOUNT_KEY, '0');
+        $this->saveSession(0.9);
+
+        $this->approve(2);
+
+        $this->assertEqualsWithDelta(2.0, (float) $this->item->timers()->sum('amount'), 0.001);
+    }
+
+    public function test_the_ai_is_told_the_minimum(): void
     {
         AdminSettings::SetValue(TimerMinimumCharge::AMOUNT_KEY, '5');
 
-        $this->actingAs($this->admin)->get(route('admin.invoices.timer-details', $this->item->id))
-            ->assertInertia(fn ($page) => $page->where('service_quote.minimum', 5)->where('service_quote.floor', 0));
+        $this->assertEquals(5, ServicePricing::facts($this->item->fresh())['minimum_price']);
     }
 }

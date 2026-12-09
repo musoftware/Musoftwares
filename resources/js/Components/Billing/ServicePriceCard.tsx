@@ -1,27 +1,11 @@
+import { useState } from 'react';
+import axios from 'axios';
 import { router } from '@inertiajs/react';
-import { Mail, Star } from 'lucide-react';
+import { Check, Mail, RefreshCw, Sparkles, Star } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
 import { formatMoney } from '@/lib/utils';
 import { __ } from '@/lib/i18n';
 import { toast } from 'sonner';
-
-export interface ServiceQuote {
-    market_minutes: number | null;
-    setup_minutes: number;
-    priced_minutes: number;
-    market_value: number;
-    response_minutes: number | null;
-    start_bonus_percent: number;
-    client_average_rating: number | null;
-    client_ratings_count: number;
-    quality_bonus_percent: number;
-    service_value: number;
-    minimum: number | null;
-    floor: number;
-    sessions_total: number;
-    price: number;
-}
 
 interface Currency {
     id: number;
@@ -37,60 +21,107 @@ interface RatingInfo {
     client_has_email?: boolean;
 }
 
+interface Suggestion {
+    market_minutes: number;
+    price: number;
+    reason: string;
+    sessions_total: number;
+}
+
 interface Props {
-    quote: ServiceQuote;
-    currency: Currency | null;
-    hourRate: number | null;
     item: RatingInfo;
-    requestedAt: string;
-    marketHours: string;
-    onRequestedAtChange: (value: string) => void;
-    onMarketHoursChange: (value: string) => void;
-    isDirty: boolean;
+    currency: Currency | null;
+    approvedAdjustment: number | null;
+    hasUnsavedSessions: boolean;
+    aiAvailable: boolean;
     disabled: boolean;
 }
 
-/** Prices a timed task as a service: market time, fast start, and this client's ratings. The server does the math. */
-export default function ServicePriceCard(props: Props) {
-    const { quote, currency, disabled } = props;
+/** The final price of a timed task: Claude suggests it, the admin approves it, and it becomes one invoice line. */
+export default function ServicePriceCard({ item, currency, approvedAdjustment, hasUnsavedSessions, aiAvailable, disabled }: Props) {
+    const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
+    const [isEvaluating, setIsEvaluating] = useState(false);
+    const [isApproving, setIsApproving] = useState(false);
+
+    const evaluate = async () => {
+        setIsEvaluating(true);
+        try {
+            const { data } = await axios.post<Suggestion>(route('admin.invoices.timer-details.ai-price', item.id));
+            setSuggestion(data);
+        } catch (error) {
+            const message = axios.isAxiosError(error) ? error.response?.data?.message : null;
+            toast.error(message || __('service_pricing.ai_failed'));
+        } finally {
+            setIsEvaluating(false);
+        }
+    };
+
+    const approve = () => {
+        if (!suggestion) return;
+        setIsApproving(true);
+        router.post(route('admin.invoices.timer-details.approve-price', item.id), {
+            price: suggestion.price,
+            market_minutes: suggestion.market_minutes,
+        }, {
+            preserveScroll: true,
+            onSuccess: (page) => {
+                setSuggestion(null);
+                showFlash(page.props.flash as Flash | undefined);
+            },
+            onError: () => toast.error(__('general.error_occurred')),
+            onFinish: () => setIsApproving(false),
+        });
+    };
+
+    const blockedReason = !aiAvailable ? __('service_pricing.ai_not_configured') : (hasUnsavedSessions ? __('service_pricing.save_sessions_first') : null);
 
     return (
         <section className="border border-gray-200 rounded-xl p-4 mb-6" aria-labelledby="service-price-title">
-            <h2 id="service-price-title" className="text-sm font-bold text-gray-900 mb-3">{__('service_pricing.section_title')}</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                <div>
-                    <label htmlFor="requested_at" className="text-xs font-semibold text-gray-600 mb-1 block">{__('service_pricing.requested_at')}</label>
-                    <Input id="requested_at" type="datetime-local" value={props.requestedAt} onChange={(e) => props.onRequestedAtChange(e.target.value)} disabled={disabled} />
-                </div>
-                <div>
-                    <label htmlFor="market_hours" className="text-xs font-semibold text-gray-600 mb-1 block">{__('service_pricing.market_time')}</label>
-                    <Input id="market_hours" type="number" min="0" step="0.25" placeholder="0" value={props.marketHours} onChange={(e) => props.onMarketHoursChange(e.target.value)} disabled={disabled} />
-                    <p className="text-xs text-gray-500 mt-1">{__('service_pricing.market_time_help')}</p>
-                </div>
+            <h2 id="service-price-title" className="text-sm font-bold text-gray-900 mb-1">{__('service_pricing.section_title')}</h2>
+            <p className="text-xs text-gray-500 mb-4">{__('service_pricing.ai_intro')}</p>
+
+            {approvedAdjustment !== null && (
+                <p className="text-sm text-gray-700 mb-4">
+                    {__('service_pricing.approved_line', { amount: formatMoney(approvedAdjustment, currency) })}
+                </p>
+            )}
+
+            {suggestion && <SuggestionView suggestion={suggestion} currency={currency} />}
+
+            <div className="flex flex-wrap items-center gap-3">
+                {suggestion && (
+                    <Button type="button" onClick={approve} disabled={disabled || isApproving || hasUnsavedSessions} className="bg-slate-900 hover:bg-slate-800 text-white">
+                        <Check className="w-4 h-4 me-2" /> {__('service_pricing.approve')}
+                    </Button>
+                )}
+                <Button type="button" variant={suggestion ? 'outline' : 'default'} onClick={evaluate} disabled={disabled || isEvaluating || blockedReason !== null}>
+                    {suggestion ? <RefreshCw className="w-4 h-4 me-2" /> : <Sparkles className="w-4 h-4 me-2" />}
+                    {isEvaluating ? __('service_pricing.evaluating') : (suggestion ? __('service_pricing.evaluate_again') : __('service_pricing.evaluate'))}
+                </Button>
+                {blockedReason && <span className="text-xs text-amber-700">{blockedReason}</span>}
             </div>
 
-            <dl className="divide-y divide-gray-100 text-sm">
-                <BreakdownRow label={__('service_pricing.market_value')} detail={marketDetail(quote, props.hourRate, currency)} value={formatMoney(quote.market_value, currency)} />
-                <BreakdownRow label={__('service_pricing.start_bonus')} detail={startDetail(quote)} value={`+${quote.start_bonus_percent}%`} />
-                <BreakdownRow label={__('service_pricing.quality_bonus')} detail={qualityDetail(quote)} value={`+${quote.quality_bonus_percent}%`} />
-                {quote.minimum !== null && <BreakdownRow label={__('service_pricing.minimum')} value={formatMoney(quote.minimum, currency)} />}
-                <BreakdownRow label={__('service_pricing.service_price')} value={formatMoney(quote.floor, currency)} strong />
-            </dl>
-            {props.isDirty && <p className="text-xs text-amber-700 mt-2">{__('service_pricing.save_to_update')}</p>}
-
-            <RatingRow item={props.item} />
+            <RatingRow item={item} />
         </section>
     );
 }
 
-function BreakdownRow({ label, detail, value, strong = false }: { label: string; detail?: string; value: string; strong?: boolean }) {
+function SuggestionView({ suggestion, currency }: { suggestion: Suggestion; currency: Currency | null }) {
+    const difference = Math.round((suggestion.price - suggestion.sessions_total) * 100) / 100;
+    const differenceText = difference === 0
+        ? __('service_pricing.difference_none')
+        : __(difference > 0 ? 'service_pricing.difference_up' : 'service_pricing.difference_down', { amount: formatMoney(Math.abs(difference), currency) });
+
     return (
-        <div className="flex items-start justify-between gap-3 py-2">
-            <dt className="min-w-0">
-                <span className={strong ? 'font-bold text-gray-900' : 'font-medium text-gray-700'}>{label}</span>
-                {detail && <span className="block text-xs text-gray-500">{detail}</span>}
-            </dt>
-            <dd className={`shrink-0 font-mono ${strong ? 'font-bold text-gray-900' : 'text-gray-700'}`} dir="ltr">{value}</dd>
+        <div className="rounded-lg bg-gray-50 border border-gray-100 p-4 mb-4" aria-live="polite">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <span className="text-xs font-semibold text-gray-600">{__('service_pricing.suggested_price')}</span>
+                <span className="text-2xl font-black text-gray-900 font-mono" dir="ltr">{formatMoney(suggestion.price, currency)}</span>
+            </div>
+            <p className="text-xs text-gray-500 mt-1">
+                {__('service_pricing.market_time_value', { hours: +(suggestion.market_minutes / 60).toFixed(2) })} · {differenceText}
+            </p>
+            <p className="text-sm text-gray-700 mt-3 whitespace-pre-line">{suggestion.reason}</p>
         </div>
     );
 }
@@ -130,22 +161,4 @@ function showFlash(flash: Flash | undefined): void {
         return;
     }
     if (flash?.success) toast.success(flash.success);
-}
-
-function marketDetail(quote: ServiceQuote, hourRate: number | null, currency: Currency | null): string {
-    if (!quote.priced_minutes) return __('service_pricing.market_value_empty');
-    const hours = +(quote.priced_minutes / 60).toFixed(2);
-    const detail = __('service_pricing.market_value_detail', { hours, rate: formatMoney(hourRate ?? 0, currency) });
-    const usesSetup = quote.setup_minutes > 0 && quote.priced_minutes > (quote.market_minutes ?? 0);
-    return usesSetup ? `${detail} · ${__('service_pricing.setup_detail', { minutes: quote.setup_minutes })}` : detail;
-}
-
-function startDetail(quote: ServiceQuote): string {
-    if (quote.response_minutes === null) return __('service_pricing.start_bonus_empty');
-    return __('service_pricing.start_bonus_detail', { minutes: quote.response_minutes });
-}
-
-function qualityDetail(quote: ServiceQuote): string {
-    if (quote.client_average_rating === null) return __('service_pricing.quality_bonus_empty');
-    return __('service_pricing.quality_bonus_detail', { rating: quote.client_average_rating, count: quote.client_ratings_count });
 }
