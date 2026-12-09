@@ -396,11 +396,11 @@ class PhoneAppsCopyGames
     private static function makhzanAr(): array
     {
         return [
-            'tagline' => 'لعبة ألغاز أمين المخزن (Sokoban+) فيها 62 مرحلة في 4 مستويات: رتّب الصناديق الخشب والملوّنة في أماكنها مع عم حسن، بأرضيات زيت وبوابات وزراير. مجانية، من غير حساب ومن غير إعلانات.',
+            'tagline' => 'لعبة ألغاز أمين المخزن فيها 62 مرحلة في 4 مستويات: رتّب الصناديق الخشب والملوّنة في أماكنها مع عم حسن، بأرضيات زيت وبوابات وزراير. مجانية، من غير حساب ومن غير إعلانات.',
             'kicker' => 'لعبة ألغاز أمين المخزن مجانية ومن غير نت',
             'headline' => 'رتّب كل الصناديق في أماكنها، من غير ما تقفل على نفسك.',
             'subheadline' => '62 مرحلة متثبت حلها في 4 مستويات: سهل ومتوسط وصعب وعبقري. ازقّ الصناديق الخشب والملوّنة، وافتح بوابات المخزن بالزراير الأرضية، واحسب زحلقة أرضيات الزيت. العب كل المراحل ببلاش من معرض التطبيقات، من غير حساب ومن غير إعلانات.',
-            'who' => 'أي حد بيحب ألغاز التفكير والترتيب اللي بتتعمل بالهدوء من غير ضغط وقت: الأطفال من 5 سنين في السهل، ولحد الكبار ومحبي ألغاز المخازن في الصعب والعبقري. وكمان للمبرمج أو الشركة اللي عايزة لعبة Sokoban جاهزة تبني عليها مراحلها.',
+            'who' => 'أي حد بيحب ألغاز التفكير والترتيب اللي بتتعمل بالهدوء من غير ضغط وقت: الأطفال من 5 سنين في السهل، ولحد الكبار ومحبي ألغاز المخازن في الصعب والعبقري. وكمان للمبرمج أو الشركة اللي عايزة لعبة زقّ صناديق جاهزة تبني عليها مراحلها.',
             'problems_kicker' => 'مشاكل ألعاب الموبايل',
             'problems_title' => 'ليه ألعاب الألغاز على الموبايل بتزهّق؟',
             'problems' => [
@@ -459,7 +459,7 @@ class PhoneAppsCopyGames
                     ['title' => 'ابنيها وانشرها', 'body' => 'اعمل APK بمفتاحك أو انشرها على جوجل بلاي باسمك.'],
                 ]],
                 'metrics' => [['value' => '0', 'label' => 'إعلانات، ومن غير حساب ولا نت عشان تلعب']],
-                'details' => 'الملف فيه اللعبة والأجزاء المشتركة: محرك Sokoban+ (صناديق ملوّنة، زراير وبوابات، أرضية زيت، كشف زوايا مقفولة)، والرسم بالـ Canvas والحركة، والحلّال BFS، وأداة توليد الحلول، و62 مرحلة في 4 مستويات، والاختبارات. كل الرسومات مرسومة بالكود. اللعبة متجربة على أندرويد بس.',
+                'details' => 'الملف فيه اللعبة والأجزاء المشتركة: محرك قواعد اللعبة (صناديق ملوّنة، زراير وبوابات، أرضية زيت، كشف زوايا مقفولة)، والرسم والحركة، والحلّال BFS، وأداة توليد الحلول، و62 مرحلة في 4 مستويات، والاختبارات. كل الرسومات مرسومة بالكود. اللعبة متجربة على أندرويد بس.',
                 'list_title' => 'اللي في اللعبة',
                 'faq' => [
                     ['q' => 'اللعبة نفسها بفلوس؟', 'a' => 'لا، كل المراحل مجانية من معرض التطبيقات في تطبيق Musoftwares، ومن غير إعلانات. الحاجة الوحيدة اللي بفلوس هي باقات الحلول الزيادة لو حبيت تشتريها. الصفحة دي لبيع الكود المصدري.'],
@@ -476,11 +476,11 @@ class PhoneAppsCopyGames
     private static function makhzanEn(): array
     {
         return [
-            'tagline' => 'A Sokoban+ warehouse keeper puzzle game with 62 solver-verified levels across 4 tracks: push wooden and colored crates onto their docks, open shutter gates with floor switches, and slide across oiled floors. Free, offline, no ads.',
+            'tagline' => 'A warehouse keeper crate-pushing puzzle game with 62 solver-verified levels across 4 tracks: push wooden and colored crates onto their docks, open shutter gates with floor switches, and slide across oiled floors. Free, offline, no ads.',
             'kicker' => 'A free offline warehouse puzzle game',
             'headline' => 'Push every crate into place without trapping yourself.',
             'subheadline' => '62 mathematically verified levels in 4 tracks: Easy, Medium, Hard and Genius. Push wooden and colored crates, open warehouse gates with pressure switches, and calculate oiled-floor slides. Play free from the apps gallery with no account, no ads and no internet.',
-            'who' => 'Anyone who enjoys calm thinking puzzles with no timer pressure: kids from age 5 on Easy, up to puzzle fans on Hard and Genius. Also for developers or studios looking for a clean Flutter Sokoban+ codebase to build on.',
+            'who' => 'Anyone who enjoys calm thinking puzzles with no timer pressure: kids from age 5 on Easy, up to puzzle fans on Hard and Genius. Also for developers or studios looking for a clean Flutter crate-puzzle codebase to build on.',
             'problems_kicker' => 'Phone game problems',
             'problems_title' => 'Why mobile puzzle games get tiring',
             'problems' => [
@@ -490,7 +490,7 @@ class PhoneAppsCopyGames
             ],
             'showcase_title' => 'New warehouse mechanics as you progress',
             'showcase' => [
-                ['title' => '4 tracks open from the start', 'body' => 'Easy (20 classic Sokoban levels), Medium (15 levels with colored crates & gates), Hard (15 levels with oiled sliding floors), and Genius (12 levels combining every mechanic).'],
+                ['title' => '4 tracks open from the start', 'body' => 'Easy (20 classic crate-pushing levels), Medium (15 levels with colored crates & gates), Hard (15 levels with oiled sliding floors), and Genius (12 levels combining every mechanic).'],
                 ['title' => 'Colored crates & shutter gates', 'body' => 'Red crates lock on red docks and blue crates on blue docks; floor switches hold heavy shutter gates open while occupied.'],
                 ['title' => 'Oiled floors & instant deadlock rescue', 'body' => 'Crates slide across oiled tiles until stopped, and if a crate gets cornered the game offers a free rewind.'],
             ],
@@ -518,7 +518,7 @@ class PhoneAppsCopyGames
                 'Works completely offline with no account and no ads',
             ],
             'faq' => [
-                ['q' => 'Is it like classic Sokoban?', 'a' => 'Yes. The Easy track starts with classic warehouse pushing, then Medium, Hard and Genius add colored crates, switches & gates, and oiled sliding floors.'],
+                ['q' => 'Is it a classic crate-pushing puzzle?', 'a' => 'Yes. The Easy track starts with classic warehouse pushing, then Medium, Hard and Genius add colored crates, switches & gates, and oiled sliding floors.'],
                 ['q' => 'Do I need an account to play?', 'a' => 'No, the game opens straight to the tracks with no sign-in and works fully offline. Internet and an account are only needed if you buy extra hint packs.'],
                 ['q' => 'What if a crate gets stuck in a corner?', 'a' => 'The game detects dead corners immediately and offers a free rewind, or you can long-press anywhere to undo.'],
                 ['q' => 'Can I add levels in the code?', 'a' => 'Yes. Levels live in plain text files, and the included solver script proves solvability and writes optimal move counts and solutions automatically.'],
@@ -526,7 +526,7 @@ class PhoneAppsCopyGames
             'cta_title' => 'Ready to clear the first shipment?',
             'shared' => [
                 'overview' => [
-                    ['title' => 'What do you buy here?', 'body' => 'The full source code of the game (Flutter): the Sokoban+ rules engine, BFS solver, deadlock detector, 62 verified levels, shared core package and build guide. Add your own levels and publish under your name. The game itself is free from the apps gallery in the Musoftwares app.'],
+                    ['title' => 'What do you buy here?', 'body' => 'The full source code of the game (Flutter): the rules engine, BFS solver, deadlock detector, 62 verified levels, shared core package and build guide. Add your own levels and publish under your name. The game itself is free from the apps gallery in the Musoftwares app.'],
                     ['title' => 'What happens after payment?', 'body' => 'The download link for the source zip appears right away. Custom branding or Google Play publishing is priced on request.'],
                 ],
                 'pillars' => [
@@ -539,7 +539,7 @@ class PhoneAppsCopyGames
                     ['title' => 'Build and publish', 'body' => 'Sign your own APK or publish on Google Play under your name.'],
                 ]],
                 'metrics' => [['value' => '0', 'label' => 'Ads, and no account or internet needed to play']],
-                'details' => 'Includes the game and shared core: Sokoban+ rules (colored crates, switches & gates, oiled floors, corner deadlock detection), custom Canvas rendering and particle juice, BFS solver, solution generator tool, 62 levels across 4 tracks, and automated tests. All art is drawn in code. Tested on Android only.',
+                'details' => 'Includes the game and shared core: game rules (colored crates, switches & gates, oiled floors, corner deadlock detection), custom Canvas rendering and particle juice, BFS solver, solution generator tool, 62 levels across 4 tracks, and automated tests. All art is drawn in code. Tested on Android only.',
                 'list_title' => 'What is in the game',
                 'faq' => [
                     ['q' => 'Is the game itself paid?', 'a' => 'No, every level is free from the apps gallery in the Musoftwares app, with no ads. Only optional extra hint packs cost credits. This page sells the full source code.'],

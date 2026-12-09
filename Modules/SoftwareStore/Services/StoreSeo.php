@@ -35,7 +35,7 @@ class StoreSeo
         'rassa-app' => ['لعبة ترتيب المكعبات بدون إنترنت', 'Offline block board puzzle game'],
         'alli-app' => ['لعبة تكديس البرج بدون إنترنت', 'Offline tower stacking game'],
         'sikka-app' => ['لعبة جري ثلاثية الأبعاد بدون إنترنت', 'Offline 3D runner game'],
-        'makhzan-app' => ['لعبة ألغاز أمين المخزن بدون إنترنت', 'Offline Sokoban warehouse puzzle game'],
+        'makhzan-app' => ['لعبة ألغاز أمين المخزن بدون إنترنت', 'Offline warehouse crate puzzle game'],
     ];
 
     private const GAME_SLUGS = ['fanar-app', 'dawwar-app', 'rassa-app', 'alli-app', 'sikka-app', 'makhzan-app'];
