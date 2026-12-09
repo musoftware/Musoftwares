@@ -104,11 +104,22 @@ class ServicePricingTest extends TestCase
         $this->assertEqualsWithDelta(200.0, $this->billed(), 0.001);
     }
 
+    public function test_a_short_task_adds_the_setup_minutes(): void
+    {
+        $this->saveSixMinutes([]);
+
+        // (6 real minutes + 15 setup minutes) at 100 USD an hour.
+        $this->assertEqualsWithDelta(35.0, $this->billed(), 0.001);
+    }
+
     public function test_real_time_above_market_time_is_kept(): void
     {
-        $this->saveSixMinutes(['market_minutes' => 3]);
+        $this->actingAs($this->admin)->post(route('admin.invoices.timer-details.store', $this->item->id), [
+            'market_minutes' => 3,
+            'sessions' => [['start_date' => '2026-11-21 13:29:00', 'end_date' => '2026-11-21 13:35:00', 'amount' => 90]],
+        ])->assertRedirect();
 
-        $this->assertEqualsWithDelta(10.0, $this->billed(), 0.001);
+        $this->assertEqualsWithDelta(90.0, $this->billed(), 0.001);
     }
 
     public function test_the_page_shows_the_breakdown(): void

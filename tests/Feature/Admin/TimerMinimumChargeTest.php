@@ -38,6 +38,7 @@ class TimerMinimumChargeTest extends TestCase
         $this->item = InvoiceItem::create(['invoice_id' => $invoice->id, 'item_title' => 'Timer', 'item_type' => 'timer', 'amount' => 0]);
 
         AdminSettings::SetValue(TimerMinimumCharge::CURRENCY_KEY, 'USD');
+        config(['service_pricing.setup_minutes' => []]);
     }
 
     private function saveSession(float $amount): void

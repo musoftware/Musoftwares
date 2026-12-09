@@ -2532,7 +2532,11 @@
         "subscription_phones": "Number of phones",
         "subscription_save": "Save subscription",
         "subscription_given": "Saved the subscription of :name.",
-        "subscription_stopped": "Stopped the subscription of :name."
+        "subscription_stopped": "Stopped the subscription of :name.",
+        "pay_invoice_monthly": ":app subscription for one month",
+        "pay_invoice_annual": ":app subscription for one year",
+        "pay_invoice_lifetime": ":app subscription for life",
+        "pay_unavailable": "Payment is not available right now. Try again soon or message us on WhatsApp."
     },
     "app_push": {
         "daily_gift": {
@@ -2919,11 +2923,11 @@
         "follow_up": {
             "your_idea": "your idea",
             "remind_subject": "Your project is waiting: :title",
-            "remind_body": "Hello,\n\nYou told us about :title. Everything you said is saved, and we can pick up where you stopped and get it built.\n\nYour chat:\n:link\n\nThe Musoftware team",
+            "remind_body": "Hello,\r\n\r\nYou told us about :title. Everything you said is saved, and we can pick up where you stopped and get it built.\r\n\r\nYour chat:\r\n:link\r\n\r\nThe Musoftware team",
             "offer_subject": ":percent% off :title, for you",
-            "offer_body": "Hello,\n\nWe still have :title ready to build. We took :percent% off for you: it is now :price instead of :before.\n\nOpen your chat and start whenever you are ready:\n:link\n\nThe Musoftware team",
+            "offer_body": "Hello,\r\n\r\nWe still have :title ready to build. We took :percent% off for you: it is now :price instead of :before.\r\n\r\nOpen your chat and start whenever you are ready:\r\n:link\r\n\r\nThe Musoftware team",
             "again_subject": "Shall we build :title?",
-            "again_body": "Hello,\n\nYour chat about :title is still here. Write to us any time and the engineer will pick it up.\n\n:link\n\nThe Musoftware team"
+            "again_body": "Hello,\r\n\r\nYour chat about :title is still here. Write to us any time and the engineer will pick it up.\r\n\r\n:link\r\n\r\nThe Musoftware team"
         },
         "how_title": "How it works",
         "how_steps": [
@@ -2934,14 +2938,14 @@
         ],
         "close_page_note": "After payment you can close this page: the build runs on our computers, and the project link reaches your email.",
         "mail_paid_subject": "Your program is being built",
-        "mail_paid_body": "Hello,\n\nWe received your payment and the engineer started building your program on our computers. You can close the page; you will get an email when it is ready.\n\nYour project, any time:\n:link\n\nThe Musoftware team",
-        "mail_new_account": "We opened a Musoftware account with this email so your project is never lost. Set your password here:\n:link",
+        "mail_paid_body": "Hello,\r\n\r\nWe received your payment and the engineer started building your program on our computers. You can close the page; you will get an email when it is ready.\r\n\r\nYour project, any time:\r\n:link\r\n\r\nThe Musoftware team",
+        "mail_new_account": "We opened a Musoftware account with this email so your project is never lost. Set your password here:\r\n:link",
         "mail_ready_subject": "Your program is ready",
-        "mail_ready_body": "Hello,\n\nYour program is ready. Open it, try it and download it here:\n:link\n\nThe Musoftware team",
+        "mail_ready_body": "Hello,\r\n\r\nYour program is ready. Open it, try it and download it here:\r\n:link\r\n\r\nThe Musoftware team",
         "trial_price": {
             "subject": "The price of :title changes in :hours hours",
             "chat": "The price you saw (:old) was an opening offer, because our program builder was new and on trial. The trial is over, and prices now follow our normal price list for each page and each part of the program, so the new price of your project is :new. You can still pay the old price of :old within :hours hours from now; after that the new price applies.",
-            "body": "Hello,\n\nThe price you saw for :title (:old) was an opening offer, because our program builder was new and on trial.\n\nThe trial is over, and prices now follow our normal price list for each page and each part of the program. The new price of your project: :new.\n\nBecause you talked with us before the change, you can still pay the old price of :old within :hours hours from now, on your project page:\n:link\n\nAfter that the new price applies.\n\nThe Musoftware team"
+            "body": "Hello,\r\n\r\nThe price you saw for :title (:old) was an opening offer, because our program builder was new and on trial.\r\n\r\nThe trial is over, and prices now follow our normal price list for each page and each part of the program. The new price of your project: :new.\r\n\r\nBecause you talked with us before the change, you can still pay the old price of :old within :hours hours from now, on your project page:\r\n:link\r\n\r\nAfter that the new price applies.\r\n\r\nThe Musoftware team"
         },
         "price_settled": "Good news: the work cost less than its price, so :amount went back to your balance on the site. You can use it for your next program.",
         "fix_free": "This change is free",
@@ -3166,6 +3170,10 @@
             "address_reserved": "This address is reserved. Pick another one.",
             "address_taken": "This address is taken. Pick another one.",
             "start": "Subscribe and pay the first month",
+            "try": "Try :days days free",
+            "try_note": "No payment now. After :days days the invoice for the first month comes; if it is not paid the system stops and your data stays saved.",
+            "trial_used": "You already used the free week for this system. You can subscribe and pay the first month.",
+            "trial_until": "Free until :date. After that the subscription is :price a month, and the invoice comes on time.",
             "plan": "Plan",
             "month": "month",
             "plan_users": "Up to :count users",
@@ -4763,7 +4771,16 @@
         "banned": "You cannot write in the community.",
         "join_first": "Join the community first.",
         "push_title": ":name commented on your post",
-        "push_body": "Open the community to read it."
+        "push_body": "Open the community to read it.",
+        "share_title": ":name in the Musoftwares community",
+        "share_lead": "A post from the community inside the Musoftwares app.",
+        "share_replies": ":count replies",
+        "share_likes": ":count likes",
+        "share_cta": "Download the app",
+        "share_cta_note": "Read the replies and join the talk in the app.",
+        "badge_bot": "AI assistant",
+        "badge_verified": "Verified",
+        "badge_team": "Musoftwares team"
     },
     "crm": {
         "Active Campaigns": "Active Campaigns",
@@ -8517,6 +8534,32 @@
         "wizard_send_whatsapp": "Send to WhatsApp Now",
         "wizard_submitted_desc": "Your brief ID is :code. An architect will prepare the technical scope."
     },
+    "game_credits": {
+        "not_enough": "Your balance does not cover this pack. Top up your balance first, then buy.",
+        "request_used": "This request id was already used for another pack.",
+        "failed": "Something went wrong and nothing was charged. Try again in a little while.",
+        "reason": ":game: :credits hints"
+    },
+    "game_scores": {
+        "hidden_player": "Player",
+        "not_real": "This score does not fit the time played, so it was not counted.",
+        "title": "This week in :game",
+        "lead": "Each player's best score from Saturday to Friday. The table starts again every week.",
+        "empty": "Nobody has played this week yet. Be the first.",
+        "rank": "Rank",
+        "player": "Player",
+        "score": "Score",
+        "cta": "Get :game free",
+        "note": "No ads. Names show the way each player chose: full, first name only, or hidden.",
+        "hifz": {
+            "lead": "Points for memorizing and reviewing from Saturday to Friday. The table starts again every week.",
+            "empty": "Nobody has memorized this week yet.",
+            "player": "Name",
+            "score": "Points",
+            "cta": "Get :game free",
+            "note": "No ads. Names show the way each person chose: full, first name only, or hidden."
+        }
+    },
     "general": {
         "menu": "Menu",
         "explore_menu": "Explore Systems & Services",
@@ -9818,7 +9861,7 @@
         "client_mode": "Client",
         "client_name": "Customer name",
         "client_net_60": "Client Net (60%)]",
-        "client_pay": "Customer Pay",
+        "client_pay": "Client owes",
         "client_profile": "Client profile",
         "client_remaining": "Client Remaining",
         "client_reports": "Client reports",
@@ -12012,7 +12055,7 @@
         "invoice_drafted_sent_to_client": "Invoice drafted & sent to client",
         "invoice_generated": "Generated invoice",
         "invoice_generation": "Generation bill",
-        "invoice_history": "Register an invoice",
+        "invoice_history": "Unpaid invoices",
         "invoice_inv_302_paid_by_client": "Invoice INV-302 paid by customer",
         "invoice_items": "Invoice Items",
         "invoice_marked_paid": "Invoice marked as paid.",
@@ -13213,7 +13256,7 @@
         "no_transactions_yet_1": "No transactions yet.",
         "no_transfers_added_yet": "No Transfers Added Yet",
         "no_undone_work_found": "No incomplete work was found in past days.",
-        "no_unpaid_invoices": "No unpaid bills",
+        "no_unpaid_invoices": "No unpaid invoices",
         "no_upcoming_appointments": "No upcoming appointments",
         "no_upcoming_appointments_found": "No upcoming appointments found.",
         "no_users": "No users",
@@ -15260,7 +15303,7 @@
         "strong": "Strong",
         "structure": "Structure",
         "student_information_system": "Student system information",
-        "sub_remain": "Sub Remain",
+        "sub_remain": "Unpaid invoices total",
         "sub_todos": "Sub-TODOs",
         "sub_user": "Sub-User",
         "sub_user_re_activated": "Sub-user re-activated.",
@@ -18948,6 +18991,402 @@
         "dpo_email_label": "Official DPO Email",
         "dpo_phone_label": "Dedicated DPO Phone \/ WhatsApp"
     },
+    "pro_erp": {
+        "name": "ProERP",
+        "page_title": "ProERP: a full ERP for your company for EGP 300,000 | Musoftwares",
+        "meta_description": "ProERP is a full ERP for your company: accounts, stock, sales, purchasing, POS, HR and payroll, ready for the Egyptian e-invoice and e-receipt, with a template for each kind of business. One payment of EGP 300,000.",
+        "kicker": "The first PRO system from Musoftwares",
+        "headline": "Your whole company on one system you own",
+        "lead": "Accounts, stock, sales, purchasing, POS, HR and payroll in one place. Arabic first, ready for Egyptian tax rules, and shaped to the way you work.",
+        "price": "EGP 300,000",
+        "price_note": "One payment per company, no fee per user.",
+        "demo_action": "Book a live demo",
+        "whatsapp_action": "Ask on WhatsApp",
+        "whatsapp_text": "Hello, I would like to know more about ProERP",
+        "deposit_name": "ProERP deposit",
+        "deposit_title": "Book a live demo with a deposit of :amount",
+        "deposit_text": "The deposit books a live demo on work like yours, where we hear your needs in detail. If you go ahead, the deposit comes off the EGP 300,000. If you do not, the deposit is not refunded, because it pays for preparing and giving the demo.",
+        "deposit_action": "Pay the deposit and book",
+        "deposit_note": "Paid online by card. After payment we contact you on WhatsApp to set the demo time.",
+        "trial_title": "Try it for 24 hours",
+        "trial_text": "A trial copy with a ready company and sample data, where you try invoices, stock and reports yourself. We are preparing it now. Until it opens, book a live demo and we answer every question.",
+        "trial_soon": "The trial opens soon",
+        "first_companies": "We are taking requests from the first companies now.",
+        "modules_title": "Every part of your company",
+        "modules_text": "The system is built from modules. You turn on what your work needs; the rest stays hidden until you need it.",
+        "modules": [
+            {
+                "slug": "accounting",
+                "later": "fixed assets, cheques and cost centers",
+                "doc": "accounting-and-finance",
+                "icon": "ri-book-2-line",
+                "title": "Accounting",
+                "text": "Journal entries, a ready Egyptian chart of accounts, cost centers, banks, cash and cheques, fixed assets, period close, balance sheet and income statement."
+            },
+            {
+                "slug": "sales",
+                "later": "sales orders, price lists and debt aging",
+                "doc": "sales-and-customers",
+                "icon": "ri-store-2-line",
+                "title": "Sales",
+                "text": "Quotations, sales orders, invoices and returns, price lists and discounts, customer balances and aging."
+            },
+            {
+                "slug": "purchasing",
+                "later": "purchase requests and orders, landed costs",
+                "doc": "purchasing-and-suppliers",
+                "icon": "ri-shopping-cart-2-line",
+                "title": "Purchasing",
+                "text": "Purchase requests, orders and supplier invoices, landed costs on items, supplier balances."
+            },
+            {
+                "slug": "stock",
+                "later": "transfers, counts, batches, expiry dates and serial numbers",
+                "doc": "stock-and-warehouses",
+                "icon": "ri-archive-stack-line",
+                "title": "Stock",
+                "text": "Many warehouses and branches, transfers and counts, batches, expiry dates and serial numbers, weighted average cost."
+            },
+            {
+                "slug": "pos",
+                "later": true,
+                "doc": "pos",
+                "icon": "ri-computer-line",
+                "title": "POS",
+                "text": "A point of sale that keeps working when the internet drops, and sends receipts to the tax authority when it is back."
+            },
+            {
+                "slug": "hr",
+                "later": "leave, attendance and fingerprint devices",
+                "doc": "hr-attendance-payroll",
+                "icon": "ri-team-line",
+                "title": "HR and payroll",
+                "text": "Employee files, contracts, leave, attendance from fingerprint devices, and payroll with social insurance and salary tax."
+            },
+            {
+                "slug": "manufacturing",
+                "later": true,
+                "doc": "manufacturing",
+                "icon": "ri-tools-line",
+                "title": "Manufacturing",
+                "text": "Bills of materials, work orders, production cost and material issue."
+            }
+        ],
+        "templates_title": "A ready template for your kind of business",
+        "templates_text": "Instead of setting dozens of options, you pick your kind of business and the system sets itself up: screens, accounts, reports and invoice layouts. The templates come from years of experience with the systems we sell.",
+        "templates": [
+            "Shops and supermarkets",
+            "Wholesale and distribution",
+            "Restaurants and cafes",
+            "Pharmacies",
+            "Clinics and medical centers",
+            "Contracting",
+            "Factories",
+            "Real estate",
+            "Service centers",
+            "Schools and nurseries"
+        ],
+        "custom_title": "Shaped to your work",
+        "custom_text": "Add fields, screens, approval steps, print layouts and reports without code. When you need more, the system has its own simple scripting language, Qayd, which you can write in Arabic or English.",
+        "custom_points": [
+            "Your changes are stored on their own, so updates never wipe them.",
+            "Formulas and rules are tried on real records before they go live.",
+            "Every script runs with the user's permissions and cannot go past them."
+        ],
+        "code_caption": "A Qayd formula: line total with tax",
+        "code": "round(qty * price * 1.14, 2)",
+        "tax_title": "Ready for Egyptian tax rules",
+        "tax_points": [
+            {
+                "title": "E-invoice",
+                "text": "Invoices are sent to the tax authority and signed with your token, and you see the state of each one."
+            },
+            {
+                "title": "E-receipt",
+                "text": "POS receipts with a QR code, sent on time even when the internet drops for a while."
+            },
+            {
+                "title": "VAT and withholding",
+                "text": "Tax rates are stored with their dates, so when the law changes we update the rate without touching the code."
+            },
+            {
+                "title": "Payroll by the law",
+                "text": "The new labour law, social insurance, salary tax and the minimum wage."
+            }
+        ],
+        "api_title": "API and full documentation",
+        "api_text": "Everything in the system has an API, so you can connect it to your online store, payment gateways or any program you use. It comes with full documentation in Arabic and English for every screen, every API and the Qayd language.",
+        "api_points": [
+            "An API for every screen, made by itself for the fields you add",
+            "Instant notices to your programs when an invoice is made or paid",
+            "Links to Egyptian payment gateways, WhatsApp and fingerprint devices"
+        ],
+        "includes_title": "What EGP 300,000 includes",
+        "includes": [
+            "The system is yours for your company, with no fee per user",
+            "Every module your business needs, with its template",
+            "Company setup, chart of accounts, taxes and invoice layouts with your logo",
+            "Moving your data from Excel or your old system",
+            "Training for your team by role",
+            "Close support for the first two weeks after go-live",
+            "On your own server, or with us on a server in Egypt",
+            "You can export all your data at any time"
+        ],
+        "steps_title": "How we work",
+        "steps": [
+            {
+                "title": "Deposit and live demo",
+                "text": "You pay a deposit of EGP 10,000 that comes off the price, and we set a time to show you the system on work like yours and hear what you need."
+            },
+            {
+                "title": "Plan",
+                "text": "We write down the scope, the template, the changes and the dates."
+            },
+            {
+                "title": "Setup and data",
+                "text": "We set up the company and move customers, items and balances."
+            },
+            {
+                "title": "Training and go-live",
+                "text": "We train the team and run it with you until work flows."
+            }
+        ],
+        "faq_title": "Common questions",
+        "faq": [
+            {
+                "q": "What is the difference between a Simple system and PRO?",
+                "a": "A Simple system does one job, like a cashier or a debt book. It has a fair price and you try it on your own. PRO is for the whole company with all its departments and branches, and we set it up, move your data and train your team."
+            },
+            {
+                "q": "Why is there a deposit before the demo?",
+                "a": "A live demo is prepared on work like yours and takes our team's time, so the deposit makes sure that time goes to a serious company. If you buy, the EGP 10,000 comes off the price."
+            },
+            {
+                "q": "Do I pay every month?",
+                "a": "No. It is one payment and the system keeps working. If you want updates and support after the support period, there is an optional yearly plan."
+            },
+            {
+                "q": "Does it work without internet?",
+                "a": "The POS keeps working when the internet drops and sends when it is back. If the system is on a server in your company, it works on your local network."
+            },
+            {
+                "q": "Can I move my data from my old system?",
+                "a": "Yes. We move customers, suppliers, items, the chart of accounts and opening balances from Excel or your old system."
+            },
+            {
+                "q": "I have a Simple system from Musoftwares. Can I move up to PRO?",
+                "a": "Yes. We move your data from it into the template for the same kind of business."
+            },
+            {
+                "q": "Who can change the system?",
+                "a": "Anyone with the right permission can add fields and reports without code. Bigger changes in Qayd are made by us or by your own developer, with full documentation."
+            }
+        ]
+    },
+    "pro_market": {
+        "name": "ProMarket",
+        "page_title": "ProMarket: your own delivery marketplace for EGP 300,000 | Musoftwares",
+        "meta_description": "ProMarket is a full delivery marketplace under your own brand: a customer app, a store app, a courier app, an admin panel and a website, for restaurants, groceries, pharmacies and parcels. One payment of EGP 300,000.",
+        "kicker": "A PRO system from Musoftwares",
+        "headline": "Your own delivery marketplace, under your name",
+        "lead": "Restaurants, groceries, pharmacies and parcels in one marketplace you run. Customers order from the app or the website, stores take the orders, couriers deliver, and you see every order and every pound.",
+        "price": "EGP 300,000",
+        "price_note": "One payment for your company, under your own brand and name.",
+        "demo_action": "Book a live demo",
+        "whatsapp_action": "Ask on WhatsApp",
+        "whatsapp_text": "Hello, I would like to know more about ProMarket",
+        "deposit_name": "ProMarket deposit",
+        "deposit_title": "Book a live demo with a deposit of :amount",
+        "deposit_text": "The deposit books a live demo where we place an order and follow it from the customer app to the store, the courier and the door, and we hear your plan in detail. If you go ahead, the deposit comes off the EGP 300,000. If you do not, the deposit is not refunded, because it pays for preparing and giving the demo.",
+        "deposit_action": "Pay the deposit and book",
+        "deposit_note": "Paid online by card. After payment we contact you on WhatsApp to set the demo time.",
+        "trial_title": "Try it for 24 hours",
+        "trial_text": "A trial copy with sample stores, a courier and a customer, where you place an order and follow it to the door yourself. We are preparing it now. Until it opens, book a live demo and we answer every question.",
+        "trial_soon": "The trial opens soon",
+        "first_companies": "We are taking requests from the first companies now.",
+        "modules_title": "Every side of the marketplace",
+        "modules_text": "Each side has its own app or panel, and all of them work on the same data, so an order moves from the customer to the store and the courier the moment it is placed.",
+        "modules": [
+            {
+                "slug": "customer-app",
+                "doc": "customer-app",
+                "icon": "ri-smartphone-line",
+                "title": "Customer app",
+                "text": "Browse stores, order with sizes and add-ons, pay cash or online, follow the courier on a map, chat, rate and ask for a refund."
+            },
+            {
+                "slug": "store-app",
+                "doc": "store-app",
+                "icon": "ri-store-2-line",
+                "title": "Store app and panel",
+                "text": "A new order rings until someone accepts it. Products, stock, offers, opening hours, staff, balance and withdrawals."
+            },
+            {
+                "slug": "courier-app",
+                "doc": "courier-app",
+                "icon": "ri-e-bike-2-line",
+                "title": "Courier app",
+                "text": "Offers with a countdown, the road route, a photo and a code from the customer at the door, cash in hand and earnings."
+            },
+            {
+                "slug": "admin-panel",
+                "doc": "admin-panel",
+                "icon": "ri-dashboard-line",
+                "title": "Admin panel",
+                "text": "Every order live, dispatch, stores and couriers, the catalogue, marketing, finance, reports and settings, in Arabic and English."
+            },
+            {
+                "slug": "zones",
+                "doc": "zones-and-delivery-fees",
+                "icon": "ri-map-pin-line",
+                "title": "Zones and delivery fees",
+                "text": "Zones drawn on a map, a fee per zone and business type by distance, timed surge fees and free delivery over an amount."
+            },
+            {
+                "slug": "payments",
+                "doc": "payments-and-wallet",
+                "icon": "ri-wallet-3-line",
+                "title": "Payments and wallet",
+                "text": "Cash on delivery, card, mobile wallet, Fawry and an in-app wallet. Online payment through Paymob or Kashier."
+            },
+            {
+                "slug": "commissions",
+                "doc": "commissions-and-payouts",
+                "icon": "ri-percent-line",
+                "title": "Commissions and payouts",
+                "text": "A commission per business type or per store, a ledger that can never be edited, settlements and withdrawals with statements."
+            },
+            {
+                "slug": "promotions",
+                "doc": "promotions-and-loyalty",
+                "icon": "ri-notification-3-line",
+                "title": "Offers and notifications",
+                "text": "Coupons, flash sales, buy X get Y, banners and push messages, with points, cashback and referrals when you turn them on."
+            }
+        ],
+        "templates_title": "Four kinds of business in one marketplace",
+        "templates_text": "Each kind of business has its own section with its own commission, service fee and delivery fee, and its own steps where the work needs them, like a prescription check before a pharmacy order is paid.",
+        "templates": [
+            "Restaurants and cafes",
+            "Supermarkets and groceries",
+            "Bakeries and butchers",
+            "Pharmacies with prescriptions",
+            "Parcels: standard, express or same day"
+        ],
+        "custom_title": "Your brand, your apps",
+        "custom_text": "Your name, logo, colours, contacts and app ids sit in one brand file. One step copies them into the website, the panels and every app, so customers only ever see your brand.",
+        "custom_points": [
+            "The customer, store and courier apps carry your name and are published on Google Play and the App Store under your own developer accounts.",
+            "The admin sets the city, the home page texts and the search engine titles from the panel, with no code.",
+            "Most features are switches in the settings: you turn on what your market needs and leave the rest off."
+        ],
+        "code_caption": "The brand file: your name in English",
+        "code": "\"en\": \"Your Market\"",
+        "tax_title": "Money that always adds up",
+        "tax_points": [
+            {
+                "title": "A ledger that cannot be edited",
+                "text": "Every pound is a double-entry journal. Nobody can edit or delete an entry; a mistake is fixed with a new entry, and an integrity check is in the panel."
+            },
+            {
+                "title": "Commission your way",
+                "text": "Taken from the store's money or added to its prices, per business type with a minimum and a maximum, and a different rate for any store."
+            },
+            {
+                "title": "Cash under control",
+                "text": "Each courier has a cash limit, deposits are recorded, and stores are paid in daily, weekly or monthly settlements with a statement."
+            },
+            {
+                "title": "VAT and e-receipts",
+                "text": "VAT per store, with VAT reports. The e-receipt queue is built; sending receipts to the tax authority needs a paid integrator and comes in a later release."
+            }
+        ],
+        "link": {
+            "system": "erp",
+            "kicker": "Optional",
+            "title": "Precise accounts? Add ProERP",
+            "text": "ProMarket keeps its own ledger and finance reports. If your accountant wants full books, you can link it to ProERP. The link is off by default and you turn it on when you are ready.",
+            "points": [
+                "Each delivered order makes a sales invoice to the customer and a receipt for the money paid.",
+                "The store's purchase invoice, net of your commission.",
+                "The courier's invoice for the delivery pay and the tip.",
+                "A refund after delivery makes a credit note linked to the order invoice.",
+                "Store and courier payouts make payment vouchers, and wallet top-ups make receipts.",
+                "Customers, stores and couriers are added to ProERP the first time they appear."
+            ],
+            "note": "ProERP is a separate system with its own price. ProMarket works fully without it.",
+            "action": "See ProERP"
+        },
+        "api_title": "One API for every app",
+        "api_text": "The apps, the panels and the website all talk to one GraphQL API with a typed schema, so a developer can add a screen or connect another program on the same contract. It comes with full documentation in Arabic and English for every app, every panel and every setting.",
+        "api_points": [
+            "Each app signs in on its own, and a token from one app never works in another",
+            "Excel export of orders, products, statements and the ledger, and Excel import of products",
+            "Ready links to Paymob, Kashier, SMS gateways, Firebase push and email servers"
+        ],
+        "includes_title": "What EGP 300,000 includes",
+        "includes": [
+            "The system is yours for your company, under your own brand and name",
+            "The customer, store and courier apps with your name and logo, on the stores under your own accounts",
+            "The website and the admin and store panels on your domain",
+            "Setup of zones, delivery fees, commissions and the business types you start with",
+            "Training for your team: admin, operations, finance and store onboarding",
+            "Close support for the first two weeks after go-live",
+            "The full source code of the server, panels, website and every app",
+            "Installed on your own servers; we do not host it",
+            "You can export your data at any time"
+        ],
+        "steps_title": "How we work",
+        "steps": [
+            {
+                "title": "Deposit and live demo",
+                "text": "You pay a deposit of EGP 10,000 that comes off the price, and we show you a full order from the customer to the door and hear your plan."
+            },
+            {
+                "title": "Plan",
+                "text": "We write down your brand, your zones, the business types, the payment methods and the dates."
+            },
+            {
+                "title": "Brand and setup",
+                "text": "We put your brand on every app, set up the server, the zones and the fees, and prepare the apps for the stores."
+            },
+            {
+                "title": "Training and go-live",
+                "text": "We train the team, help you add the first stores and couriers, and run it with you until orders flow."
+            }
+        ],
+        "faq_title": "Common questions",
+        "faq": [
+            {
+                "q": "What is ProMarket exactly?",
+                "a": "A delivery marketplace that you own and run under your brand: customers order from many stores in one app, the stores prepare, your couriers or the store's own couriers deliver, and you take a commission and the delivery fees."
+            },
+            {
+                "q": "Why is there a deposit before the demo?",
+                "a": "A live demo is prepared for your plan and takes our team's time, so the deposit makes sure that time goes to a serious company. If you buy, the EGP 10,000 comes off the price."
+            },
+            {
+                "q": "Do the apps carry my name?",
+                "a": "Yes. The customer, store and courier apps carry your name, logo and colours, and they are published under your own Google Play and Apple developer accounts."
+            },
+            {
+                "q": "Is there a monthly fee?",
+                "a": "No. ProMarket is yours after one payment, with no licence fee and no lock. If you want updates and support after the support period, there is an optional yearly plan."
+            },
+            {
+                "q": "What do I need besides the system?",
+                "a": "A Linux server, a domain, an SMS provider for sign-in codes, and developer accounts on Google Play and the App Store. A payment gateway and Firebase push are optional; without a gateway you take cash and wallet only."
+            },
+            {
+                "q": "Do I need ProERP?",
+                "a": "No. ProMarket has its own ledger and finance reports. ProERP is for companies that want full accounting; the link is optional and ProERP is sold on its own."
+            },
+            {
+                "q": "Can I start in one area and grow later?",
+                "a": "Yes. You draw your first zone on the map and open it to customers when you are ready. New zones, business types and features can be turned on from the settings later."
+            }
+        ]
+    },
     "quotations": {
         "title": "Quotations",
         "admin_title": "Quotations - Admin",
@@ -19469,6 +19908,7 @@
         "market_time_help": "How long a normal freelancer needs for this task. The price uses this time, not your real time, so finishing fast earns you more.",
         "market_value": "Market value",
         "market_value_detail": ":hours h at :rate \/ hr",
+        "setup_detail": "your real time + :minutes setup minutes (reading the request, AnyDesk, checking)",
         "market_value_empty": "Add the market time",
         "start_bonus": "Fast start bonus",
         "start_bonus_detail": "Started :minutes min after the client asked",
@@ -20160,8 +20600,34 @@
         "meta_description": ":systems ready business systems, such as pharmacies, supermarkets, restaurants, clinics and schools, :apps free Android apps with their source code, and programs and marketing services. Buy online and start today.",
         "app_share_note": "The app is free, and its source code costs :price EGP.",
         "share_title": "Musoftwares store: ready systems, apps and programs for your business",
+        "choose": {
+            "simple_title": "Simple systems",
+            "simple_text": "A ready system at a fair price with the basic needs of your work. Try it and see it yourself before you buy, and pick the one that fits you.",
+            "simple_tag": "Fair price, try it first",
+            "tabs_label": "Choose the kind of system",
+            "pro_title": "PRO systems",
+            "pro_price": "EGP 300,000",
+            "pro_page_title": "PRO systems for companies: large ready systems for EGP 300,000 | Musoftwares",
+            "pro_meta_description": "PRO systems for companies and large organisations, each for one payment of EGP 300,000. We set it up, move your data and train your team. ProERP runs accounts, stock, sales, purchasing, POS, HR and payroll. ProMarket is your own delivery marketplace with customer, store and courier apps."
+        },
+        "pro_later": "In a later release",
+        "pro_later_items": "In a later release: :items",
+        "docs": {
+            "title": "Full documentation",
+            "page_title": ":name: full documentation and specifications | Musoftwares",
+            "meta_description": "The full documentation of :name: every module and feature, step-by-step workflows, permissions, reports, integrations and setup.",
+            "lead": "Every module, every feature and every workflow step by step, so you know exactly what you are buying before you pay.",
+            "read_action": "Read the full documentation",
+            "contents": "Contents",
+            "in_chapter": "On this page",
+            "previous": "Previous",
+            "next": "Next",
+            "print": "Print or save as PDF",
+            "back": "Back to the system page"
+        },
         "subtitle": "Desktop programs, business systems and done-for-you services. Clear prices, no login to order.",
         "subscribe_system": "Subscribe · from :price a month",
+        "subscribe_system_trial": "Subscribe · first :days days free",
         "try_system": "Try it free for 24 hours",
         "section_link": "Copy the link to this section",
         "section_link_copied": "Link copied",
@@ -20221,12 +20687,14 @@
         "md_page": "Page",
         "md_price": "Price",
         "groups": {
+            "pro": "PRO systems",
             "apps": "Ready phone apps",
             "programs": "Desktop programs",
             "systems": "Business systems",
             "services": "Services"
         },
         "group_hint": {
+            "pro": "Large ready systems for companies, at EGP 300,000 per system. We set it up and train your team.",
             "apps": "Source code of ready Android apps. The apps themselves are free in the apps gallery of the Musoftwares app; here you buy the code and build it under your name.",
             "programs": "Windows programs with a yearly license and automatic updates.",
             "systems": "Full management systems for your business. Buy the source code as it is, or with any programming changes you need. One payment.",
@@ -20251,7 +20719,20 @@
         "coupon_note_for_guests": "Have an account or a coupon?",
         "login_here": "Sign in here",
         "download_starting_automatically": "Download starting automatically...",
-        "apply_coupon_and_proceed": "Apply Coupon & Complete Order"
+        "apply_coupon_and_proceed": "Apply Coupon & Complete Order",
+        "pro_gallery": {
+            "title": "Inside the system",
+            "subtitle": "Browse each part of the system. Tap the info icon for a short explanation and jump straight to its documentation.",
+            "categories_label": "System parts",
+            "previous": "Previous image",
+            "next": "Next image",
+            "scroll_left": "Scroll left",
+            "scroll_right": "Scroll right",
+            "info_label": "View summary and open documentation: :title",
+            "open_docs": "Read full documentation",
+            "zoom_label": "Zoom image: :title",
+            "close_lightbox": "Close image preview"
+        }
     },
     "start_project": {
         "badge": "Start your project",

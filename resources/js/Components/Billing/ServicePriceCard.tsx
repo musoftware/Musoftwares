@@ -8,6 +8,8 @@ import { toast } from 'sonner';
 
 export interface ServiceQuote {
     market_minutes: number | null;
+    setup_minutes: number;
+    priced_minutes: number;
     market_value: number;
     response_minutes: number | null;
     start_bonus_percent: number;
@@ -131,9 +133,11 @@ function showFlash(flash: Flash | undefined): void {
 }
 
 function marketDetail(quote: ServiceQuote, hourRate: number | null, currency: Currency | null): string {
-    if (!quote.market_minutes) return __('service_pricing.market_value_empty');
-    const hours = +(quote.market_minutes / 60).toFixed(2);
-    return __('service_pricing.market_value_detail', { hours, rate: formatMoney(hourRate ?? 0, currency) });
+    if (!quote.priced_minutes) return __('service_pricing.market_value_empty');
+    const hours = +(quote.priced_minutes / 60).toFixed(2);
+    const detail = __('service_pricing.market_value_detail', { hours, rate: formatMoney(hourRate ?? 0, currency) });
+    const usesSetup = quote.setup_minutes > 0 && quote.priced_minutes > (quote.market_minutes ?? 0);
+    return usesSetup ? `${detail} · ${__('service_pricing.setup_detail', { minutes: quote.setup_minutes })}` : detail;
 }
 
 function startDetail(quote: ServiceQuote): string {

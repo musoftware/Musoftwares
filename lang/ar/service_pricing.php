@@ -7,6 +7,7 @@ return [
     'market_time_help' => 'الوقت اللي فريلانسر عادي بياخده في المهمة دي. السعر بيتحسب بالوقت ده مش بوقتك الحقيقي، فكل ما تخلص أسرع تكسب أكتر.',
     'market_value' => 'قيمة السوق',
     'market_value_detail' => ':hours ساعة × :rate للساعة',
+    'setup_detail' => 'وقتك الحقيقي + :minutes دقيقة تجهيز (قراية الطلب، الدخول بـ AnyDesk، المراجعة)',
     'market_value_empty' => 'اكتب وقت السوق',
     'start_bonus' => 'زيادة سرعة البدء',
     'start_bonus_detail' => 'بدأت بعد :minutes دقيقة من طلب العميل',

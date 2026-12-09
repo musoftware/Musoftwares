@@ -9,12 +9,14 @@ use App\Models\CurrenciesExchange;
 use App\Models\InvoiceItem;
 use App\Models\InvoiceItemTimer;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 
 /**
  * Prices a timed task as a service, not as minutes. The price is the time a normal freelancer
- * needs (market time) at this client's hourly rate, plus a bonus for starting soon after the
- * client asked and a bonus for this client's earlier ratings. The real sessions are never
+ * needs (market time) at this client's hourly rate, or, when that is lower, the real time plus
+ * the setup minutes every task costs (reading the request, AnyDesk, checking). On top come a
+ * bonus for starting soon after the client asked and a bonus for this client's earlier ratings. The real sessions are never
  * lowered; when the service price is higher, the gap is kept as one adjustment timer line.
  */
 final class ServicePricing
@@ -49,7 +51,9 @@ final class ServicePricing
         $startBonus = self::bonus(config('service_pricing.start_bonus', []), $responseMinutes, fn ($value, $limit) => $value <= $limit);
         $qualityBonus = self::bonus(config('service_pricing.quality_bonus', []), $rating['average'], fn ($value, $limit) => $value >= $limit);
 
-        $marketValue = ((int) $item->market_minutes / 60) * (float) $hourRate;
+        $setupMinutes = $sessions->isNotEmpty() ? (int) array_sum(config('service_pricing.setup_minutes', [])) : 0;
+        $pricedMinutes = max((int) $item->market_minutes, self::workedMinutes($sessions) + $setupMinutes);
+        $marketValue = ($pricedMinutes / 60) * (float) $hourRate;
         $serviceValue = $marketValue * (1 + ($startBonus + $qualityBonus) / 100);
         $minimum = TimerMinimumCharge::inCurrency($item->invoice->currency_id, $item->id) ?? 0.0;
         $hasWork = $sessions->isNotEmpty() || (int) $item->market_minutes > 0;
@@ -57,6 +61,8 @@ final class ServicePricing
 
         return [
             'market_minutes' => $item->market_minutes,
+            'setup_minutes' => $setupMinutes,
+            'priced_minutes' => $pricedMinutes,
             'market_value' => round($marketValue, 2),
             'response_minutes' => $responseMinutes,
             'start_bonus_percent' => $startBonus,
@@ -94,6 +100,16 @@ final class ServicePricing
             'user_id' => $item->invoice->user_id,
             'currency_id' => $item->invoice->currency_id,
         ])->save();
+    }
+
+    /** The real minutes of all sessions, rounded up. */
+    private static function workedMinutes(Collection $sessions): int
+    {
+        $seconds = $sessions->sum(fn (InvoiceItemTimer $timer) => $timer->date_start && $timer->date_end
+            ? abs(Carbon::parse($timer->date_end)->diffInSeconds(Carbon::parse($timer->date_start)))
+            : 0);
+
+        return (int) ceil($seconds / 60);
     }
 
     private static function responseMinutes(InvoiceItem $item, ?string $firstStart): ?int

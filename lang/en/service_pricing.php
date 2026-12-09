@@ -7,6 +7,7 @@ return [
     'market_time_help' => 'How long a normal freelancer needs for this task. The price uses this time, not your real time, so finishing fast earns you more.',
     'market_value' => 'Market value',
     'market_value_detail' => ':hours h at :rate / hr',
+    'setup_detail' => 'your real time + :minutes setup minutes (reading the request, AnyDesk, checking)',
     'market_value_empty' => 'Add the market time',
     'start_bonus' => 'Fast start bonus',
     'start_bonus_detail' => 'Started :minutes min after the client asked',
