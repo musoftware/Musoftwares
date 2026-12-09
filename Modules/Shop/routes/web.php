@@ -9,11 +9,12 @@ use Modules\Shop\Http\Controllers\CartController;
 use Modules\Shop\Http\Controllers\CheckoutController;
 use Modules\Shop\Http\Controllers\ShopSitemapController;
 use Modules\Shop\Http\Controllers\StorefrontController;
+use Modules\Shop\Http\Middleware\RedirectStoreToSubdomain;
 
 Route::middleware('web')->group(function () {
     Route::permanentRedirect('/sitemaps/store.xml', '/store/sitemap.xml');
 
-    Route::prefix('store')->name('shop.')->group(function () {
+    Route::prefix('store')->name('shop.')->middleware(RedirectStoreToSubdomain::class)->group(function () {
         Route::get('/', [StorefrontController::class, 'home'])->name('home');
         Route::get('/sitemap.xml', [ShopSitemapController::class, 'show'])->name('sitemap');
         Route::get('/search', [StorefrontController::class, 'search'])->middleware('throttle:60,1')->name('search');

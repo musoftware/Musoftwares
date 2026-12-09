@@ -63,7 +63,7 @@ class SiteStores
             'key' => $key,
             'name' => self::name($key, $lang),
             'line' => self::STORES[$key]['line_'.$lang],
-            'url' => self::STORES[$key]['url'],
+            'url' => $key === 'shop' ? 'https://'.config('shop.domain') : self::STORES[$key]['url'],
             'image' => self::STORES[$key]['image'],
             'active' => request()->is(...self::STORES[$key]['match']),
         ], array_keys(self::STORES));

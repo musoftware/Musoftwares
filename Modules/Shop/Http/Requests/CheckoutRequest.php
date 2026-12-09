@@ -2,6 +2,7 @@
 
 namespace Modules\Shop\Http\Requests;
 
+use App\Rules\Recaptcha;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Modules\Shop\Services\Cart;
@@ -33,7 +34,7 @@ class CheckoutRequest extends FormRequest
 
     private function captchaRules(): array
     {
-        return app(CheckoutCaptcha::class)->siteKey() === null ? [] : [CheckoutCaptcha::FIELD => ['required', new \App\Rules\Recaptcha]];
+        return app(CheckoutCaptcha::class)->siteKey() === null ? [] : [CheckoutCaptcha::FIELD => ['required', new Recaptcha]];
     }
 
     public function messages(): array

@@ -2,6 +2,8 @@
 
 return [
     'domain' => env('SHOP_DOMAIN', 'dokkana.musoftwares.com'),
+    // old /store pages send visitors to the same page on the domain above
+    'redirect_store' => (bool) env('SHOP_REDIRECT_STORE', true),
     'name' => env('SHOP_NAME', 'دكّانة'),
     'name_en' => env('SHOP_NAME_EN', 'Dokkana'),
     'tagline' => env('SHOP_TAGLINE', 'تسوق أونلاين وادفع عند الاستلام'),

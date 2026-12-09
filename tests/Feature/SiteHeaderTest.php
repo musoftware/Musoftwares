@@ -76,7 +76,7 @@ class SiteHeaderTest extends TestCase
                 ->where('siteNav.intro.url', '/ai')
                 ->has('siteNav.stores', 4)
                 ->where('siteNav.stores.0.name', 'شغلانة')
-                ->where('siteNav.stores.1.url', '/store')
+                ->where('siteNav.stores.1.url', 'https://dokkana.musoftwares.com')
         );
     }
 

@@ -405,4 +405,20 @@ class ShopStorefrontTest extends TestCase
             ->assertOk()
             ->assertSee($key, false);
     }
+
+    public function test_old_store_pages_move_to_the_subdomain_and_open_orders_still_work(): void
+    {
+        config(['shop.redirect_store' => true]);
+        $product = $this->product();
+        $slug = rawurlencode($product->slug);
+
+        $this->get('/store')->assertStatus(301)->assertRedirect('https://dokkana.musoftwares.com/');
+        $this->get('/store/products/'.$slug.'?color=red')
+            ->assertStatus(301)
+            ->assertRedirect('https://dokkana.musoftwares.com/products/'.$slug.'?color=red');
+        $this->get('/store/sitemap.xml')->assertRedirect('https://dokkana.musoftwares.com/sitemap.xml');
+
+        $this->post('/store/cart/'.$product->id, ['quantity' => 1, 'size' => '40'])->assertRedirect();
+        $this->get('http://dokkana.musoftwares.com/products/'.$slug)->assertOk();
+    }
 }
