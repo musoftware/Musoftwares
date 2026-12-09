@@ -4,7 +4,9 @@ namespace Modules\SoftwareStore\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\HomeController;
+use App\Helpers\FinanceHelper;
 use Illuminate\Http\Request;
+use Modules\SoftwareStore\Services\ExtraServices;
 use Modules\SoftwareStore\Models\SoftwareProduct;
 use Modules\SoftwareStore\Services\ProDeposit;
 use Modules\SoftwareStore\Services\ProDocs;
@@ -39,6 +41,14 @@ class SoftwareProductController extends Controller
         }
 
         return $this->tierPage('pro');
+    }
+
+    /** Extra services: the marketplace services, grouped by category; each one is ordered on its own marketplace page. */
+    public function extras(Request $request, ExtraServices $extras)
+    {
+        return view('softwarestore::extras', [
+            'groups' => $extras->grouped(FinanceHelper::instance()->getViewerCurrency($request)),
+        ]);
     }
 
     /** The full page of one PRO system from config/pro_systems.php. */

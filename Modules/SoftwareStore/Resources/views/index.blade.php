@@ -20,21 +20,7 @@
         <p class="mt-4 text-base text-[#1d1d1f]/60">{{ __('software.subtitle') }}</p>
     </div>
 
-    {{-- Two ways in, each its own page: a cheap ready system you can try, or a PRO system for companies --}}
-    <nav class="px-4 sm:px-6 mb-10 flex justify-center" aria-label="{{ __('software.choose.tabs_label') }}">
-        <div class="grid grid-cols-2 w-full max-w-xl rounded-full bg-black/5 p-1.5">
-            <a href="{{ route('services.index') }}" @if (! $isPro) aria-current="page" @endif
-               class="flex min-h-12 py-2 flex-col items-center justify-center rounded-full px-3 text-center {{ $isPro ? 'text-[#1d1d1f]/70 hover:text-[#1d1d1f]' : 'bg-white text-[#1d1d1f] shadow-sm' }}">
-                <span class="text-base sm:text-lg font-bold">{{ __('software.choose.simple_title') }}</span>
-                <span class="text-xs sm:text-sm">{{ __('software.choose.simple_tag') }}</span>
-            </a>
-            <a href="{{ route('services.pro') }}" @if ($isPro) aria-current="page" @endif
-               class="flex min-h-12 py-2 flex-col items-center justify-center rounded-full px-3 text-center {{ $isPro ? 'bg-[#1d1d1f] text-white shadow-sm' : 'text-[#1d1d1f]/70 hover:text-[#1d1d1f]' }}">
-                <span class="text-base sm:text-lg font-bold">{{ __('software.choose.pro_title') }}</span>
-                <span class="text-xs sm:text-sm">{{ __('software.choose.pro_price') }}</span>
-            </a>
-        </div>
-    </nav>
+    @include('softwarestore::landing.tabs', ['current' => $tier])
 
     @unless ($isPro)
         <p class="max-w-2xl mx-auto px-4 sm:px-6 -mt-4 mb-10 text-center text-base text-[#1d1d1f]/70 leading-relaxed">{{ __('software.choose.simple_text') }}</p>

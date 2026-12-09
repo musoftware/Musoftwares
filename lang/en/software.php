@@ -86,6 +86,17 @@ return [
     'home' => 'Home',
     'md_page' => 'Page',
     'md_price' => 'Price',
+    'extras' => [
+        'tab_title' => 'Extra services',
+        'tab_tag' => 'Design, marketing and more',
+        'page_title' => 'Extra services: design, marketing, development and more | Musoftwares',
+        'meta_description' => 'Extra services you can order alone or with a system: design, marketing, development, writing and more, with clear packages, prices and delivery times.',
+        'lead' => 'Services you can order alone or with a system. Each one has packages with a clear price and delivery time, and you follow your order and talk to the seller on the order page.',
+        'rating' => ':rating (:count reviews)',
+        'other' => 'Other services',
+        'empty' => 'No services are available right now. Check back soon.',
+        'all' => 'All services in the marketplace',
+    ],
     'groups' => [
         'pro' => 'PRO systems',
         'apps' => 'Ready phone apps',

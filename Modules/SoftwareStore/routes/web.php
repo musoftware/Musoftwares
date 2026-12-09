@@ -16,6 +16,7 @@ Route::middleware('web')->group(function () {
     // ── Public landing pages ────────────────────────────────────────
     Route::get('/services', [SoftwareProductController::class, 'index'])->name('services.index');
     Route::get('/services/pro', [SoftwareProductController::class, 'pro'])->name('services.pro');
+    Route::get('/services/extras', [SoftwareProductController::class, 'extras'])->name('services.extras');
     Route::get('/services/pro/{system}', [SoftwareProductController::class, 'proSystem'])->where('system', '[a-z0-9-]+')->name('services.pro.show');
     Route::get('/services/pro/{system}/docs', [ProDocsController::class, 'index'])->where('system', '[a-z0-9-]+')->name('services.pro.docs');
     Route::get('/services/pro/{system}/docs/{chapter}', [ProDocsController::class, 'show'])->where(['system' => '[a-z0-9-]+', 'chapter' => '[a-z0-9-]+'])->name('services.pro.docs.show');
