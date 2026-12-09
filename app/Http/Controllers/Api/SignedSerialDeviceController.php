@@ -35,7 +35,9 @@ class SignedSerialDeviceController extends Controller
             ? SerialSoftware::where('name', $programName)->first()
             : null;
 
-        $secret = (string) ($existingSoftware?->api_secret ?: config('services.signed_serial.secret', ''));
+        // Only the secret set on the software's settings page: there is no global fallback,
+        // so a program without its own secret cannot check in, and no secret is shared between programs.
+        $secret = trim((string) ($existingSoftware?->api_secret ?? ''));
         if ($secret === '') {
             return response()->json(['error' => 'Signed serial secret is not configured for this software.'], 503);
         }
