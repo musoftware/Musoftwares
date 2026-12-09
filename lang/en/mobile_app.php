@@ -29,6 +29,18 @@ return [
         'step_install' => 'Press Install, then open the app and sign in.',
         'button' => 'Download for Android',
         'file' => 'Version :version, APK file, :size MB, updated :date',
+        'protect' => [
+            'title' => 'The phone will not install the app?',
+            'first' => 'If Play Protect shows a warning, press "More details", then "Install anyway". If that choice is not there, turn the protection off for a moment:',
+            'steps' => [
+                'Open the Google Play Store and press your picture at the top.',
+                'Choose Play Protect, then the gear icon at the top.',
+                'Turn off "Scan apps with Play Protect".',
+                'Go back to the file you downloaded and install it.',
+                'After installing, come back to the same place and turn the protection on again.',
+            ],
+            'note' => 'The warning shows because the app comes from our website, not from the store. The app itself is signed by us.',
+        ],
     ],
     'inside' => [
         'title' => 'What is inside',

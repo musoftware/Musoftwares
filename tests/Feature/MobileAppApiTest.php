@@ -629,6 +629,14 @@ class MobileAppApiTest extends TestCase
         $this->assertSame(['/download-app#ios', '/download-app#android'], array_column(SiteNav::footer()['app']['links'], 'url'));
     }
 
+    public function test_the_android_section_explains_play_protect_in_simple_steps(): void
+    {
+        $this->get('/download-app?lang=ar')->assertOk()
+            ->assertSee('الموبايل رفض يثبّت التطبيق؟')
+            ->assertSee('اقفل "فحص التطبيقات باستخدام Play Protect".')
+            ->assertSee('شغّل الحماية تاني');
+    }
+
     public function test_the_download_page_offers_only_what_exists(): void
     {
         config(['mobile_app.testflight_url' => null, 'mobile_app.android_apk' => 'uploads/app/missing.apk', 'mobile_app.web_app' => 'no-web-app']);

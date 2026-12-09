@@ -47,6 +47,16 @@
                     <li>{{ __('mobile_app.android.step_allow') }}</li>
                     <li>{{ __('mobile_app.android.step_install') }}</li>
                 </ol>
+                <details class="mt-5 rounded-xl bg-[#f5f5f7] px-4 py-3 text-sm leading-relaxed">
+                    <summary class="cursor-pointer font-semibold min-h-6">{{ __('mobile_app.android.protect.title') }}</summary>
+                    <p class="mt-3 text-[#1d1d1f]/80">{{ __('mobile_app.android.protect.first') }}</p>
+                    <ol class="mt-3 space-y-2 list-decimal ps-5">
+                        @foreach (__('mobile_app.android.protect.steps') as $step)
+                            <li>{{ $step }}</li>
+                        @endforeach
+                    </ol>
+                    <p class="mt-3 text-xs text-[#1d1d1f]/60">{{ __('mobile_app.android.protect.note') }}</p>
+                </details>
                 @if ($apkUrl)
                     <a href="{{ $apkUrl }}" download class="mt-7 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#0071e3] hover:bg-[#0077ed] px-6 text-sm font-semibold text-white">{{ __('mobile_app.android.button') }}</a>
                     <p class="mt-3 text-center text-xs text-[#1d1d1f]/60">{{ __('mobile_app.android.file', ['version' => $apkVersion, 'size' => $apkSize, 'date' => $apkDate]) }}</p>
