@@ -101,7 +101,7 @@ class SerialDeviceController extends Controller
             'new_this_week' => SerialDevice::where('created_at', '>=', now()->startOfWeek())->count(),
             'new_this_month' => SerialDevice::where('created_at', '>=', now()->startOfMonth())->count(),
             'never_checked_in' => SerialDevice::whereNull('last_check_date')->count(),
-            'devices_per_software' => SerialSoftware::withCount('devices')->orderByDesc('devices_count')->get(['id', 'name', 'devices_count']),
+            'devices_per_software' => $this->devicesPerSoftware(),
         ];
 
         $osVersions = SerialDevice::whereNotNull('os_version')->distinct()->pluck('os_version');
@@ -335,6 +335,37 @@ class SerialDeviceController extends Controller
     /**
      * Build a filtered query from filter params (shared between index & export).
      */
+    /**
+     * Each software's devices split by state for the report bars. "Expired" is an active device
+     * whose license date has passed; the other states come straight from the device status.
+     */
+    private function devicesPerSoftware(): array
+    {
+        $expired = 'EXISTS (SELECT 1 FROM serial_user_devices u WHERE u.device_id = serial_devices.device_id'
+            .' AND u.deleted_at IS NULL AND u.expires_at IS NOT NULL AND u.expires_at <= ?)';
+
+        $counts = SerialDevice::query()
+            ->selectRaw('serial_software_id')
+            ->selectRaw("SUM(CASE WHEN status = ? AND NOT {$expired} THEN 1 ELSE 0 END) AS active", [SerialDevice::STATUS_ACTIVE, now()])
+            ->selectRaw("SUM(CASE WHEN status = ? AND {$expired} THEN 1 ELSE 0 END) AS expired", [SerialDevice::STATUS_ACTIVE, now()])
+            ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS inactive', [SerialDevice::STATUS_INACTIVE])
+            ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS blocked', [SerialDevice::STATUS_BLOCKED])
+            ->groupBy('serial_software_id')
+            ->get()
+            ->keyBy('serial_software_id');
+
+        return SerialSoftware::orderBy('name')->get(['id', 'name'])
+            ->map(function (SerialSoftware $software) use ($counts) {
+                $row = $counts->get($software->id);
+                $parts = collect(['active', 'expired', 'inactive', 'blocked'])->mapWithKeys(fn ($key) => [$key => (int) ($row->{$key} ?? 0)]);
+
+                return ['id' => $software->id, 'name' => $software->name, 'devices_count' => $parts->sum(), ...$parts->all()];
+            })
+            ->sortByDesc('devices_count')
+            ->values()
+            ->all();
+    }
+
     private function buildFilteredQuery(array $filters): Builder
     {
         $query = SerialDevice::query()->with(['software.customKeys', 'deviceKeys', 'userDeviceAssignment.user']);

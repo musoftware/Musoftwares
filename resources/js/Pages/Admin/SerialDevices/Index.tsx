@@ -93,7 +93,15 @@ interface Device {
 }
 
 interface Software { id: number; name: string; }
-interface DevicePerSoftware { id: number; name: string; devices_count: number; }
+interface DevicePerSoftware { id: number; name: string; devices_count: number; active: number; expired: number; inactive: number; blocked: number; }
+
+/** The device states shown in the per-software bars, in bar order, with their colors. */
+const DEVICE_STATE_PARTS = [
+    { key: 'active', label: 'general.active', color: 'bg-emerald-500' },
+    { key: 'expired', label: 'general.expired', color: 'bg-amber-500' },
+    { key: 'inactive', label: 'general.inactive', color: 'bg-slate-400' },
+    { key: 'blocked', label: 'general.blocked', color: 'bg-red-500' },
+] as const;
 interface Stats {
     total: number;
     active: number;
@@ -852,18 +860,32 @@ export default function SerialDevicesIndex({ devices, filters, statuses, softwar
                             {stats.devices_per_software.length === 0 && (
                                 <p className="text-sm text-muted-foreground py-2">{__('general.no_data_available')}</p>
                             )}
-                            {stats.devices_per_software.map(sw => (
-                                <div key={sw.id} className="flex items-center gap-3">
-                                    <span className="text-sm min-w-32 truncate">{sw.name}</span>
-                                    <div className="flex-1 bg-muted rounded-full h-2.5 overflow-hidden">
-                                        <div
-                                            className="bg-foreground/70 h-full rounded-full transition-all"
-                                            style={{ width: `${(sw.devices_count / maxDeviceCount) * 100}%` }}
-                                        />
+                            {stats.devices_per_software.length > 0 && (
+                                <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground pb-1">
+                                    {DEVICE_STATE_PARTS.map(part => (
+                                        <li key={part.key} className="flex items-center gap-1.5">
+                                            <span className={`w-2.5 h-2.5 rounded-sm ${part.color}`} aria-hidden="true" />
+                                            {__(part.label)}
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                            {stats.devices_per_software.map(sw => {
+                                const summary = DEVICE_STATE_PARTS.map(part => `${__(part.label)}: ${sw[part.key]}`).join(' · ');
+                                return (
+                                    <div key={sw.id} className="flex items-center gap-3" title={summary}>
+                                        <span className="text-sm w-32 sm:w-48 shrink-0 truncate">{sw.name}</span>
+                                        <div className="flex-1 min-w-0 bg-muted rounded-full h-2.5 overflow-hidden" role="img" aria-label={`${sw.name}: ${summary}`}>
+                                            <div className="flex h-full rounded-full overflow-hidden transition-all" style={{ width: `${(sw.devices_count / maxDeviceCount) * 100}%` }}>
+                                                {DEVICE_STATE_PARTS.map(part => sw[part.key] > 0 && (
+                                                    <div key={part.key} className={`h-full ${part.color}`} style={{ width: `${(sw[part.key] / sw.devices_count) * 100}%` }} />
+                                                ))}
+                                            </div>
+                                        </div>
+                                        <span className="text-xs text-muted-foreground font-mono w-10 text-end">{sw.devices_count}</span>
                                     </div>
-                                    <span className="text-xs text-muted-foreground font-mono w-10 text-end">{sw.devices_count}</span>
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     )}
                 </div>

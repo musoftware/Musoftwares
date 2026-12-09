@@ -3,6 +3,8 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\SerialDevice;
+use App\Models\SerialSoftware;
+use App\Models\SerialUserDevice;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,6 +35,28 @@ class SerialDeviceControllerTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->get('/admin/serial-devices');
         $response->assertStatus(200);
+    }
+
+    public function test_devices_per_software_are_split_by_state()
+    {
+        $software = SerialSoftware::create(['name' => 'Four-Fetcher']);
+        $device = fn (string $id, string $status) => SerialDevice::factory()->create(['device_id' => $id, 'status' => $status, 'serial_software_id' => $software->id]);
+        $device('A1', 'active');
+        $device('A2', 'active');
+        $device('E1', 'active');
+        $device('I1', 'inactive');
+        $device('B1', 'blocked');
+        SerialUserDevice::create(['device_id' => 'A2', 'status' => 'active', 'expires_at' => now()->addDay()]);
+        SerialUserDevice::create(['device_id' => 'E1', 'status' => 'active', 'expires_at' => now()->subDay()]);
+
+        $this->actingAs($this->admin)->get('/admin/serial-devices')
+            ->assertInertia(fn ($page) => $page
+                ->where('stats.devices_per_software.0.name', 'Four-Fetcher')
+                ->where('stats.devices_per_software.0.devices_count', 5)
+                ->where('stats.devices_per_software.0.active', 2)
+                ->where('stats.devices_per_software.0.expired', 1)
+                ->where('stats.devices_per_software.0.inactive', 1)
+                ->where('stats.devices_per_software.0.blocked', 1));
     }
 
     public function test_non_admin_cannot_view_serial_devices_index()
