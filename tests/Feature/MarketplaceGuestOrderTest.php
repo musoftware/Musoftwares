@@ -147,15 +147,6 @@ class MarketplaceGuestOrderTest extends TestCase
         $this->assertSame($marketer->id, User::where('email', 'new@example.com')->value('ref_user_id'));
     }
 
-    public function test_the_service_page_gives_a_signed_in_marketer_a_link_for_this_service(): void
-    {
-        $marketer = User::factory()->create(['currency_id' => 1]);
-        $this->referral($marketer);
-
-        $this->actingAs($marketer)->get('/marketplace/services/'.$this->package->service_id.'/bulk-tool')->assertOk()
-            ->assertSee('/r/MARKET1?to=marketplace/services/'.$this->package->service_id, false);
-    }
-
     public function test_a_guest_sees_the_order_form_instead_of_a_sign_in_wall(): void
     {
         $this->get('/marketplace/services/'.$this->package->service_id.'/bulk-tool?lang=ar')->assertOk()

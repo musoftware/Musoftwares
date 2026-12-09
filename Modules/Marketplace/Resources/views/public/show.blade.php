@@ -249,15 +249,16 @@
                 @endif
             </div>
 
-            <!-- Trust FAQ Accordion -->
+            @php $sellerFaq = collect($service->faq ?? [])->filter(fn ($item) => is_array($item) && ! empty($item['question']))->values(); @endphp
+            @if ($sellerFaq->isNotEmpty())
             <div class="rounded-[18px] bg-white p-6 sm:p-8 border border-black/5 shadow-2xs">
                 <h2 class="text-lg font-semibold text-[#1d1d1f] mb-4 flex items-center gap-2">
                     <i class="ri-questionnaire-line text-[#0071e3]"></i>
-                    <span>{{ app()->getLocale() === 'ar' ? 'الأسئلة الشائعة حول الخدمة والضمان' : 'Frequently Asked Questions' }}</span>
+                    <span>{{ app()->getLocale() === 'ar' ? 'أسئلة شائعة' : 'Frequently Asked Questions' }}</span>
                 </h2>
 
                 <div class="space-y-3">
-                    @foreach(collect($service->faq ?? [])->filter(fn ($item) => is_array($item) && ! empty($item['question']))->values() as $faqIndex => $faqItem)
+                    @foreach($sellerFaq as $faqIndex => $faqItem)
                         <div class="rounded-2xl bg-[#f5f5f7] border border-black/5 p-4">
                             <button type="button" onclick="toggleFaq('s{{ $faqIndex }}')" class="w-full flex items-center justify-between text-start text-xs sm:text-sm font-semibold text-[#1d1d1f] focus:outline-none">
                                 <span>{{ $faqItem['question_'.app()->getLocale()] ?? $faqItem['question'] }}</span>
@@ -268,28 +269,9 @@
                             </div>
                         </div>
                     @endforeach
-
-                    <div class="rounded-2xl bg-[#f5f5f7] border border-black/5 p-4">
-                        <button type="button" onclick="toggleFaq(1)" class="w-full flex items-center justify-between text-start text-xs sm:text-sm font-semibold text-[#1d1d1f] focus:outline-none">
-                            <span>{{ app()->getLocale() === 'ar' ? 'كيف يحميني نظام الضمان المالي (Escrow)؟' : 'How does Escrow Buyer Protection work?' }}</span>
-                            <i id="faq-icon-1" class="ri-arrow-down-s-line text-[#86868b] text-lg transition-transform"></i>
-                        </button>
-                        <div id="faq-body-1" class="mt-2.5 text-xs text-[#86868b] leading-relaxed hidden">
-                            {{ app()->getLocale() === 'ar' ? 'عند طلبك لهذه الخدمة يتم حجز المبلغ في رصيد وسيط آمن. لا يتسلم المطور مستحقاته إلا بعد أن تستلم العمل بالكامل وتوافق على جودته.' : 'Your payment is held safely in escrow. The seller only receives funds after you inspect, test, and approve the delivered solution.' }}
-                        </div>
-                    </div>
-
-                    <div class="rounded-2xl bg-[#f5f5f7] border border-black/5 p-4">
-                        <button type="button" onclick="toggleFaq(2)" class="w-full flex items-center justify-between text-start text-xs sm:text-sm font-semibold text-[#1d1d1f] focus:outline-none">
-                            <span>{{ app()->getLocale() === 'ar' ? 'هل تشمل الخدمة جولات مراجعة وتعديل؟' : 'Are revision rounds included?' }}</span>
-                            <i id="faq-icon-2" class="ri-arrow-down-s-line text-[#86868b] text-lg transition-transform"></i>
-                        </button>
-                        <div id="faq-body-2" class="mt-2.5 text-xs text-[#86868b] leading-relaxed hidden">
-                            {{ app()->getLocale() === 'ar' ? 'نعم، تتضمن باقات الخدمة جولات تعديل ومراجعة يمكنك طلبها مباشرة من غرفة الطلب مع المطور.' : 'Yes, each service package includes defined revision rounds. You can request revisions directly through your dedicated order room.' }}
-                        </div>
-                    </div>
                 </div>
             </div>
+            @endif
 
         </div>
 
@@ -327,7 +309,6 @@
                                 data-name="{{ $pkg->name }}"
                                 data-desc="{{ $pkg->description }}"
                                 data-delivery="{{ $pkg->delivery_days ?? 3 }}"
-                                data-revisions="{{ $pkg->revisions ?? 1 }}"
                                 data-symbol="{{ $pkgSymbol }}"
                                 class="pkg-tab-btn flex-1 py-1.5 px-3 rounded-full text-xs font-semibold transition-all truncate text-center {{ $pIdx === 0 ? 'bg-[#1d1d1f] text-white shadow-xs' : 'text-[#86868b] hover:text-[#1d1d1f]' }}"
                                 id="pkg-tab-{{ $pkg->id }}"
@@ -362,20 +343,6 @@
                         </span>
                         <strong class="text-[#1d1d1f]" id="pkgDisplayDelivery">{{ $firstPkg->delivery_days ?? 3 }} {{ app()->getLocale() === 'ar' ? 'أيام' : 'Days' }}</strong>
                     </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-[#86868b] flex items-center gap-1.5">
-                            <i class="ri-loop-right-line text-emerald-600"></i>
-                            <span>{{ app()->getLocale() === 'ar' ? 'جولات التعديل' : 'Revisions' }}</span>
-                        </span>
-                        <strong class="text-[#1d1d1f]" id="pkgDisplayRevisions">{{ $firstPkg->revisions ?? 2 }} {{ app()->getLocale() === 'ar' ? 'تعديلات' : 'Rounds' }}</strong>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-[#86868b] flex items-center gap-1.5">
-                            <i class="ri-shield-check-line text-emerald-600"></i>
-                            <span>{{ app()->getLocale() === 'ar' ? 'الدفع بالضمان' : 'Escrow Protection' }}</span>
-                        </span>
-                        <strong class="text-emerald-700 font-semibold">100% Guaranteed</strong>
-                    </div>
                 </div>
 
                 <!-- Order Now Form Submission -->
@@ -385,23 +352,11 @@
                     <input type="hidden" name="service_id" value="{{ $service->id }}">
 
                     @auth
-                        @php
-                            $userAvail = (float) auth()->user()->available_balance();
-                        @endphp
-                        <div class="mb-4 p-3 rounded-xl bg-[#f5f5f7] border border-black/5 flex items-center justify-between text-xs">
-                            <span class="text-[#86868b] flex items-center gap-1.5 font-medium">
-                                <i class="ri-wallet-3-line text-emerald-600"></i>
-                                <span>{{ app()->getLocale() === 'ar' ? 'رصيد محفظتك المتاح:' : 'Available Balance:' }}</span>
-                            </span>
-                            <span class="font-bold text-[#1d1d1f] font-mono">{{ number_format($userAvail, 2) }} {{ \App\Models\Currency::find(auth()->user()->currency_id)?->currency }}</span>
-                        </div>
-
                         <button 
                             type="submit" 
                             class="w-full h-11 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white font-medium text-xs transition-all shadow-xs flex items-center justify-center gap-1.5"
                         >
-                            <i class="ri-flashlight-fill text-amber-300 text-sm"></i>
-                            <span>{{ app()->getLocale() === 'ar' ? 'شراء وتفعيل فوري بالرصيد' : 'Instant 1-Click Purchase' }}</span>
+                            <span>{{ app()->getLocale() === 'ar' ? 'اطلب دلوقتي' : 'Order now' }}</span>
                         </button>
                     @else
                         @php $guestIsAr = app()->getLocale() === 'ar'; @endphp
@@ -436,28 +391,9 @@
 
                 <p class="text-[11px] text-center text-[#86868b] mt-3 flex items-center justify-center gap-1">
                     <i class="ri-lock-line text-emerald-600"></i>
-                    <span>{{ app()->getLocale() === 'ar' ? 'دفع آمن بالضمان المالي الكامل (Escrow)' : '100% Escrow-Protected Transaction' }}</span>
+                    <span>{{ app()->getLocale() === 'ar' ? 'فلوسك محفوظة لحد ما تستلم الشغل' : 'Your money is held until you get the work' }}</span>
                 </p>
 
-                @auth
-                    @php
-                        $marketerIsAr = app()->getLocale() === 'ar';
-                        $marketerReferral = auth()->user()->referrals()->first();
-                        $marketerLink = $marketerReferral ? route('ref', $marketerReferral->key).'?to=marketplace/services/'.$service->id : null;
-                    @endphp
-                    <div class="mt-5 pt-4 border-t border-black/5" data-marketer-box>
-                        <p class="text-[14px] font-semibold text-[#1d1d1f]">{{ $marketerIsAr ? 'سوّق الخدمة دي واكسب' : 'Promote this service and earn' }}</p>
-                        @if ($marketerLink)
-                            <p class="mt-1 text-[13px] text-[#515154]">{{ $marketerIsAr ? 'ابعت اللينك ده، ولما حد يشتري عن طريقه وطلبه يكمل، عمولتك بتنزل في رصيدك.' : 'Share this link. When someone buys through it and the order is completed, your commission goes to your balance.' }}</p>
-                            <div class="mt-2 flex items-center gap-2">
-                                <input type="text" readonly value="{{ $marketerLink }}" dir="ltr" aria-label="{{ $marketerIsAr ? 'لينك التسويق' : 'Marketing link' }}" class="flex-1 min-w-0 h-11 rounded-xl border border-black/15 px-3 text-[13px] bg-[#f5f5f7] text-[#1d1d1f]">
-                                <button type="button" data-copied="{{ $marketerIsAr ? 'اتنسخ' : 'Copied' }}" onclick="navigator.clipboard.writeText(this.previousElementSibling.value); this.textContent = this.dataset.copied;" class="h-11 shrink-0 px-4 rounded-xl bg-[#1d1d1f] text-white text-[13px] font-semibold">{{ $marketerIsAr ? 'انسخ' : 'Copy' }}</button>
-                            </div>
-                        @else
-                            <a href="{{ route('referrals.index') }}" class="mt-1 inline-flex min-h-11 items-center text-[14px] font-semibold text-[#0071e3] underline">{{ $marketerIsAr ? 'فعّل حساب التسويق الأول' : 'Activate your marketing account first' }}</a>
-                        @endif
-                    </div>
-                @endauth
 
             </div>
             @endif
@@ -483,14 +419,13 @@
     const defaultCurrencySymbol = @json($currencySymbol);
 
     function selectPackage(btn) {
-        const { id, price, name, desc, delivery, revisions } = btn.dataset;
+        const { id, price, name, desc, delivery } = btn.dataset;
         const symbol = btn.dataset.symbol || defaultCurrencySymbol;
         document.getElementById('selectedPackageIdInput').value = id;
         document.getElementById('pkgDisplayTitle').innerText = name;
         document.getElementById('pkgDisplayPrice').textContent = symbol + Number(price).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
         document.getElementById('pkgDisplayDesc').innerText = desc || '';
         document.getElementById('pkgDisplayDelivery').innerText = delivery + ' ' + (document.documentElement.lang === 'ar' ? 'أيام' : 'Days');
-        document.getElementById('pkgDisplayRevisions').innerText = revisions + ' ' + (document.documentElement.lang === 'ar' ? 'تعديلات' : 'Rounds');
 
         document.querySelectorAll('.pkg-tab-btn').forEach(btn => {
             btn.classList.remove('bg-[#1d1d1f]', 'text-white', 'shadow-xs');

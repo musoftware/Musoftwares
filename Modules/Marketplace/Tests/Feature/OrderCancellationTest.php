@@ -183,7 +183,7 @@ class OrderCancellationTest extends TestCase
     public function test_the_order_page_shows_each_side_the_right_controls(): void
     {
         $page = route('marketplace.orders.show', $this->order);
-        $this->actingAs($this->seller)->get($page)->assertSee('name="reason"', false);
+        $this->actingAs($this->seller)->get($page)->assertDontSee('name="reason"', false);
 
         $this->ask($this->buyer);
 

@@ -86,14 +86,21 @@ class BuyerOrderActionsAndModerationTest extends TestCase
         return Message::where('conversation_id', $conversation->id)->pluck('body')->all();
     }
 
-    public function test_order_page_has_the_revision_note_and_cancel_fields(): void
+    public function test_a_delivered_order_shows_the_buyer_one_simple_action(): void
     {
         $order = $this->buyDelivered();
 
         $this->actingAs($this->buyer)->get(route('marketplace.orders.show', $order))
             ->assertOk()
-            ->assertSee('name="revision_note"', false)
-            ->assertSee('name="reason"', false);
+            ->assertSee(route('marketplace.orders.complete', $order), false)
+            ->assertSee('aria-current="step"', false)
+            ->assertDontSee('name="revision_note"', false)
+            ->assertDontSee('name="reason"', false)
+            ->assertDontSee(route('marketplace.orders.dispute', $order), false);
+        $this->actingAs($this->seller)->get(route('marketplace.orders.show', $order))
+            ->assertOk()
+            ->assertDontSee(route('marketplace.orders.complete', $order), false)
+            ->assertDontSee(route('marketplace.orders.deliver', $order), false);
     }
 
     public function test_both_sides_see_the_order_conversation_and_can_reply_safely(): void
