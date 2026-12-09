@@ -7,6 +7,6 @@
  * Add a line here and its language file to list a new PRO system.
  */
 return [
-    'erp' => ['lang' => 'pro_erp', 'icon' => 'ri-building-4-line', 'deposit' => 1000, 'price' => 30000, 'currency' => 'EGP'],
-    'market' => ['lang' => 'pro_market', 'icon' => 'ri-shopping-bag-3-line', 'deposit' => 1000, 'price' => 30000, 'currency' => 'EGP'],
+    'erp' => ['lang' => 'pro_erp', 'icon' => 'ri-building-4-line', 'deposit' => 10000, 'price' => 300000, 'currency' => 'EGP'],
+    'market' => ['lang' => 'pro_market', 'icon' => 'ri-shopping-bag-3-line', 'deposit' => 10000, 'price' => 300000, 'currency' => 'EGP'],
 ];

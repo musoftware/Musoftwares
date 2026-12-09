@@ -30,7 +30,7 @@ class ServicesSeoTest extends TestCase
             $html = $this->get("/services/pro/{$system}?lang=ar")->assertOk()->getContent();
 
             $this->assertStringContainsString('"@type":"SoftwareApplication"', $html);
-            $this->assertStringContainsString('"price":"30000.00"', $html);
+            $this->assertStringContainsString('"price":"300000.00"', $html);
             $this->assertStringContainsString('"priceCurrency":"EGP"', $html);
             $this->assertStringContainsString('"@type":"BreadcrumbList"', $html);
             $this->assertStringContainsString('"@type":"FAQPage"', $html);

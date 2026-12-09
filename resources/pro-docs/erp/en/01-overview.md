@@ -60,7 +60,7 @@ Musoftwares sells two kinds of systems.
 | Branches and users | Few | Many branches and users (the number is written in your contract) |
 | Customization | Fixed | Fields, screens, approval steps, Qayd language, API |
 | Setup | You set it up yourself | We set it up, move your data and train your team |
-| Price | 3,000 to 20,000 EGP | 30,000 EGP |
+| Price | 3,000 to 20,000 EGP | 300,000 EGP |
 
 A simple rule: if you only need invoices, choose a Simple system. If you have departments, branches or tax pressure, choose PRO.
 
@@ -68,7 +68,7 @@ If you already use a Simple system from Musoftwares, we can move your data into 
 
 ## Price
 
-ProERP costs **30,000 EGP one time per legal company** (about 550 USD).
+ProERP costs **300,000 EGP one time per legal company** (about 5,500 USD).
 
 What the price includes is listed in full in the chapter "Support, updates and buying steps". In short:
 
@@ -84,7 +84,7 @@ Some points are set in your contract and not fixed in this document: the number 
 
 ## How buying works
 
-1. **Deposit and live demo.** You pay a deposit of **1,000 EGP** online by card. It books a live demo on work like yours, where we listen to your needs in detail. If you buy, the 1,000 EGP comes off the 30,000 EGP price. If you do not buy, the deposit is not refunded, because it pays for preparing and giving the demo.
+1. **Deposit and live demo.** You pay a deposit of **10,000 EGP** online by card. It books a live demo on work like yours, where we listen to your needs in detail. If you buy, the 10,000 EGP comes off the 300,000 EGP price. If you do not buy, the deposit is not refunded, because it pays for preparing and giving the demo.
 2. **Written plan.** We write the scope: your template, the modules, the changes you need, the data to move and the dates.
 3. **Contract and payment.** The payment schedule is as agreed in your contract.
 4. **Setup and data.** We set up the company and move your customers, suppliers, items and balances.

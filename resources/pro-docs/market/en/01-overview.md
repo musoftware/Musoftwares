@@ -60,11 +60,11 @@ ProMarket has four business sections. Each one has its own commission, service f
 | Apps | One program or a small app | Customer, store and courier apps, a website and two web panels |
 | Brand | Musoftwares or the shop | Your own brand and your own store listings |
 | Setup | You set it up yourself | We brand it, set it up and train your team |
-| Price | 3,000 to 20,000 EGP | 30,000 EGP |
+| Price | 3,000 to 20,000 EGP | 300,000 EGP |
 
 ## Price
 
-ProMarket costs **30,000 EGP, one payment**. The full list of what the price includes is in the chapter "Buying, support and updates". In short:
+ProMarket costs **300,000 EGP, one payment**. The full list of what the price includes is in the chapter "Buying, support and updates". In short:
 
 - The system for your company, under your own brand and name, with no licence fee and no lock.
 - The customer, store and courier apps with your name and logo, published under your own developer accounts.
@@ -79,7 +79,7 @@ Some points are set in your contract and not fixed in this guide, for example th
 
 ## How buying works
 
-1. **Deposit and live demo.** You pay a deposit of **1,000 EGP** online by card. It books a live demo where we place an order and follow it from the customer app to the store, the courier and the door. If you buy, the 1,000 EGP comes off the 30,000 EGP price. If you do not buy, the deposit is not refunded, because it pays for preparing and giving the demo.
+1. **Deposit and live demo.** You pay a deposit of **10,000 EGP** online by card. It books a live demo where we place an order and follow it from the customer app to the store, the courier and the door. If you buy, the 10,000 EGP comes off the 300,000 EGP price. If you do not buy, the deposit is not refunded, because it pays for preparing and giving the demo.
 2. **Written plan.** We write your brand details, your first zones, the business types, payment methods and dates.
 3. **Contract and payment.** The payment schedule is as agreed in your contract.
 4. **Brand and setup.** We put your brand on every app, set up the server, zones and fees, and prepare the store listings.
