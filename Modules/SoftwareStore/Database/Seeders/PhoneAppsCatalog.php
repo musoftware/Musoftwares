@@ -44,6 +44,7 @@ class PhoneAppsCatalog
         'rassa-app' => 'Rassa',
         'alli-app' => 'Alli',
         'sikka-app' => 'Sikka',
+        'makhzan-app' => 'Makhzan',
     ];
 
     /**
@@ -119,6 +120,7 @@ class PhoneAppsCatalog
         'rassa-app' => 4000,
         'alli-app' => 4000,
         'sikka-app' => 6000,
+        'makhzan-app' => 4000,
     ];
 
     /** The code is bought once, so the price label must not fall back to "per year". */
@@ -304,6 +306,7 @@ class PhoneAppsCatalog
             'rassa-app' => PhoneAppsCopyScoreGames::rassa(),
             'alli-app' => PhoneAppsCopyScoreGames::alli(),
             'sikka-app' => PhoneAppsCopySikka::sikka(),
+            'makhzan-app' => PhoneAppsCopyGames::makhzan(),
         ];
     }
 }

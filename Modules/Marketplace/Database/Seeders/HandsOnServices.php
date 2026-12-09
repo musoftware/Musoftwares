@@ -20,6 +20,8 @@ final class HandsOnServices
         'payments-e-invoicing' => 'Payments & E-Invoicing',
         'servers-site-rescue' => 'Servers & Site Rescue',
         'app-publishing-data' => 'App Publishing & Data',
+        'apis-whatsapp-pos-hardware' => 'APIs, WhatsApp & POS Hardware',
+        'ai-code-rescue-security' => 'AI Code Rescue & Security',
     ];
 
     public const SERVICES = [
@@ -191,6 +193,142 @@ final class HandsOnServices
                 ['name' => 'لحد 1,000 سطر', 'price' => 10, 'days' => 1, 'description' => 'شيت واحد (عملاء أو أصناف) لحد 1,000 سطر.'],
                 ['name' => 'لحد 20,000 سطر', 'price' => 40, 'days' => 3, 'description' => 'لحد 3 شيتات مع تنظيف المكرر ومقارنة الأرقام.'],
                 ['name' => 'سيستم قديم كامل', 'price' => 100, 'days' => 6, 'description' => 'نقل من قاعدة بيانات برنامج قديم: الأرصدة والفواتير والحركات.'],
+            ],
+        ],
+        [
+            'slug' => 'connect-gulf-international-payment-gateway',
+            'category' => 'payments-e-invoicing',
+            'title' => ['ar' => 'ربط بوابات الدفع الخليجية والعالمية (Stripe - Tap - Moyasar - PayTabs)', 'en' => 'Connect Gulf & international payment gateways (Stripe, Tap, Moyasar, PayTabs)'],
+            'tagline' => ['ar' => 'اقبل مدى وApple Pay والفيزا من أي دولة، مع تأكيد فوري للطلب.', 'en' => 'Accept Mada, Apple Pay and cards worldwide, with instant order confirmation.'],
+            'description' => [
+                'ar' => "أربط متجرك أو موقعك بـ Stripe أو Tap أو Moyasar أو PayTabs، وأفعّل مدى وApple Pay، وأظبط الـ Webhooks عشان كل عملية دفع تتسجل وتتأكد لوحدها.\n\nالربط محتاج حسابك التجاري الحقيقي، والتحقق من الدومين لـ Apple Pay، وتجربة دفع حقيقية ومرتجعات، وده اللي الذكاء الاصطناعي ما يقدرش يعمله بدالك.",
+                'en' => "I connect your store or site to Stripe, Tap, Moyasar or PayTabs, enable Mada and Apple Pay, and configure webhooks so every payment confirms itself.\n\nThis needs your real merchant account, domain verification for Apple Pay, and live payment and refund tests, which AI cannot do for you.",
+            ],
+            'requirements' => ['اسم البوابة ومفاتيح الـ API (اختبار وحقيقي)', 'دخول على السيرفر أو لوحة تحكم الموقع'],
+            'tags' => ['stripe', 'tap', 'moyasar', 'paytabs', 'apple pay', 'mada'],
+            'packages' => [
+                ['name' => 'إصلاح Webhook أو خطأ دفع', 'price' => 15, 'days' => 1, 'description' => 'الدفع بيتم بس الطلب مش بيتأكد أو Apple Pay مش شغال: أصلح المشكلة.'],
+                ['name' => 'ربط بوابة واحدة بموقعك', 'price' => 45, 'days' => 2, 'description' => 'ربط كامل مع تأكيد الطلب تلقائي وتجربة حقيقية.'],
+                ['name' => 'ربط متعدد + اشتراكات ومرتجعات', 'price' => 110, 'days' => 4, 'description' => 'دفع متكرر (اشتراكات) ومرتجعات وApple Pay مع سجل كامل للمدفوعات.'],
+            ],
+        ],
+        [
+            'slug' => 'database-recovery-repair-backups',
+            'category' => 'servers-site-rescue',
+            'title' => ['ar' => 'إنقاذ وإصلاح قاعدة بيانات معطوبة + نسخ احتياطي تلقائي', 'en' => 'Repair a crashed database and set up automatic off-site backups'],
+            'tagline' => ['ar' => 'أرجّع بياناتك من قاعدة بيانات وقعت أو اتقفلت، وأضمنلك نسخة يومية بره السيرفر.', 'en' => 'Recover data from a crashed database and set up daily off-site backups.'],
+            'description' => [
+                'ar' => "قاعدة البيانات MySQL أو PostgreSQL وقعت أو بتطلع أخطاء جداول معطوبة أو السيرفر اتملّى ووقف؟ أدخل على السيرفر، أصلح الجداول، وأسترجع أكبر قدر ممكن من البيانات.\n\nكمان أظبطلك نسخ احتياطي تلقائي يومي على مكان خارجي (Google Drive أو S3) وأجرّب الاسترجاع قدامك عشان تتأكد إنه شغال وقت اللزوم.\n\nده شغل حساس على ملفات السيرفر الحقيقية ومحتاج إيد خبرة مش أوامر عشوائية.",
+                'en' => "Your MySQL or PostgreSQL database crashed, shows corrupted tables or filled the disk? I log in to the server, repair the tables and recover as much data as possible.\n\nI also set up daily automatic off-site backups (Google Drive or S3) and run a real restore test so you know it works when needed.\n\nThis is delicate work on live server files that needs a careful engineer, not random guesses.",
+            ],
+            'requirements' => ['دخول SSH أو cPanel على السيرفر', 'نوع قاعدة البيانات ووصف المشكلة أو آخر نسخة احتياطية'],
+            'tags' => ['mysql', 'postgresql', 'database recovery', 'backup', 'innodb'],
+            'packages' => [
+                ['name' => 'نسخ احتياطي تلقائي يومي', 'price' => 15, 'days' => 1, 'description' => 'جدولة نسخة يومية بره السيرفر مع اختبار استرجاع فعلي.'],
+                ['name' => 'إصلاح جداول معطوبة', 'price' => 45, 'days' => 1, 'description' => 'تشخيص وإصلاح أخطاء MySQL/PostgreSQL وتشغيل الموقع تاني.'],
+                ['name' => 'إنقاذ طارئ + حماية كاملة', 'price' => 95, 'days' => 2, 'description' => 'استرجاع بيانات من سيرفر واقع، وتنظيف المساحة، ونسخ احتياطي يومي وتنبيهات.'],
+            ],
+        ],
+        [
+            'slug' => 'whatsapp-business-api-meta-setup',
+            'category' => 'apis-whatsapp-pos-hardware',
+            'title' => ['ar' => 'ربط WhatsApp Business API الرسمي وتوثيق حساب Meta', 'en' => 'Set up the official WhatsApp Business API and Meta verification'],
+            'tagline' => ['ar' => 'إرسال رسايل الطلبات والأكواد من رقم شركتك الرسمي من غير حظر.', 'en' => 'Send order updates and OTP codes from your official company number without bans.'],
+            'description' => [
+                'ar' => "أظبطلك حساب WhatsApp Cloud API الرسمي على Meta، وأربط رقم شركتك، وأقدّم قوالب الرسايل للمراجعة، وأربط الـ Webhook بموقعك أو سيستمك.\n\nالشغل ده محتاج حسابك على Meta Business Manager، والتحقق من الرقم والدومين، ومراجعة القوالب مع ميتا، وده مش حاجة الذكاء الاصطناعي يقدر يدخل يعملها بدالك.",
+                'en' => "I set up the official WhatsApp Cloud API on Meta, register your company phone number, submit message templates for approval and connect the webhook to your site or system.\n\nThis needs your Meta Business Manager account, phone and domain verification, and real template approvals, which AI cannot log in and do for you.",
+            ],
+            'requirements' => ['حساب Meta Business Manager', 'رقم تليفون مش متسجل على واتساب عادي', 'دخول على الموقع أو السيستم لو عايز الربط البرمجي'],
+            'tags' => ['whatsapp api', 'meta', 'cloud api', 'otp', 'webhook'],
+            'packages' => [
+                ['name' => 'تجهيز الحساب وربط الرقم', 'price' => 15, 'days' => 1, 'description' => 'إنشاء التطبيق على Meta وربط رقمك وتجهيز التوكن الدائم.'],
+                ['name' => 'ربط الإرسال التلقائي + القوالب', 'price' => 45, 'days' => 2, 'description' => 'تقديم 3 قوالب للمراجعة وربط إرسال الإشعارات أو الـ OTP بموقعك.'],
+                ['name' => 'ربط كامل إرسال واستقبال', 'price' => 95, 'days' => 4, 'description' => 'إرسال واستقبال رسايل العملاء بالـ Webhook وحفظها داخل سيستمك.'],
+            ],
+        ],
+        [
+            'slug' => 'shipping-courier-api-integration',
+            'category' => 'apis-whatsapp-pos-hardware',
+            'title' => ['ar' => 'ربط متجرك بشركات الشحن (Bosta - Aramex - SMSA - Mylerz)', 'en' => 'Connect your store to shipping couriers (Bosta, Aramex, SMSA, Mylerz)'],
+            'tagline' => ['ar' => 'بوليصة الشحن تطلع بضغطة زر، وحالة الشحنة تتحدث لوحدها في متجرك.', 'en' => 'Shipping labels print in one click, and tracking status updates itself in your store.'],
+            'description' => [
+                'ar' => "أربط متجرك (WooCommerce أو Shopify أو Laravel أو سيستم خاص) بشركة الشحن بتاعتك، عشان كل طلب يطلعله بوليصة شحن تلقائي وحالة التوصيل تتحدث لوحدها.\n\nالربط محتاج حسابك التجاري مع شركة الشحن، ومطابقة أسماء المدن والمناطق، وتجربة بوليصة حقيقية وWebhooks، وده شغل عملي على حسابك الحقيقي.",
+                'en' => "I connect your store (WooCommerce, Shopify, Laravel or custom system) to your shipping company so every order generates a shipping label and updates its tracking status automatically.\n\nThis needs your real merchant courier account, city/zone mapping, real label generation and live webhooks.",
+            ],
+            'requirements' => ['بيانات API من شركة الشحن', 'دخول على لوحة تحكم المتجر أو الكود'],
+            'tags' => ['bosta', 'aramex', 'smsa', 'mylerz', 'shipping api', 'woocommerce'],
+            'packages' => [
+                ['name' => 'إصلاح مشكلة ربط شحن', 'price' => 15, 'days' => 1, 'description' => 'البوليصة مش بتطلع أو حالة الشحنة مش بتتحدث: أعرف السبب وأصلحه.'],
+                ['name' => 'ربط شركة شحن بمتجر جاهز', 'price' => 40, 'days' => 2, 'description' => 'ربط شركة واحدة مع إصدار البوليصة وتتبع الحالة تلقائي.'],
+                ['name' => 'ربط بموقع خاص + تحصيل COD', 'price' => 95, 'days' => 4, 'description' => 'ربط كامل بسيستمك مع مطابقة المدن وطباعة البوليصة وتقارير التحصيل.'],
+            ],
+        ],
+        [
+            'slug' => 'pos-hardware-zkteco-integration',
+            'category' => 'apis-whatsapp-pos-hardware',
+            'title' => ['ar' => 'ربط طابعات الفواتير والباركود وأجهزة البصمة (ZKTeco) بسيستمك', 'en' => 'Connect receipt printers, barcode scales & ZKTeco fingerprint devices to your system'],
+            'tagline' => ['ar' => 'الريسيت يطبع عربي مظبوط من المتصفح، وحضور الموظفين يتسحب تلقائي.', 'en' => 'Arabic receipts print cleanly from the browser, and staff attendance syncs automatically.'],
+            'description' => [
+                'ar' => "أربط طابعة الريسيت الحرارية (Thermal Printer) أو ميزان الباركود أو جهاز البصمة ZKTeco ببرنامج المبيعات أو موقعك، سواء USB أو شبكة LAN.\n\nالذكاء الاصطناعي ما يقدرش يفتح AnyDesk ويشوف الطابعة الحقيقية، ولا يعالج مشكلة الحروف العربي المقطعة في ESC/POS، ولا يجرب سحب البصمات من الجهاز على شبكتك.",
+                'en' => "I connect your thermal receipt printer, barcode scale or ZKTeco attendance device to your POS software or web system over USB or LAN.\n\nAI cannot open AnyDesk to test your real printer, fix broken Arabic ESC/POS encoding, or pull live attendance logs from the device on your network.",
+            ],
+            'requirements' => ['AnyDesk على الجهاز المتوصل بالطابعة أو الشبكة', 'موديل الطابعة أو جهاز البصمة', 'اسم السيستم اللي شغال عليه'],
+            'tags' => ['thermal printer', 'pos', 'zkteco', 'barcode', 'escpos', 'hardware'],
+            'packages' => [
+                ['name' => 'ظبط طابعة فواتير أو باركود', 'price' => 15, 'days' => 1, 'description' => 'تعريف الطابعة وظبط مقاس الورق والطباعة العربي بدون تقطيع.'],
+                ['name' => 'طباعة صامتة من المتصفح (POS)', 'price' => 40, 'days' => 2, 'description' => 'تجهيز طباعة مباشرة من موقعك أو الـ ERP من غير شاشة الطباعة في كل مرة.'],
+                ['name' => 'ربط جهاز بصمة ZKTeco بالسيستم', 'price' => 85, 'days' => 3, 'description' => 'سحب سجلات الحضور والانصراف تلقائياً من جهاز البصمة لقاعدة بياناتك.'],
+            ],
+        ],
+        [
+            'slug' => 'rescue-ai-built-project',
+            'category' => 'ai-code-rescue-security',
+            'title' => ['ar' => 'إنقاذ وتكملة مشروع متعمل بالذكاء الاصطناعي (Cursor - Lovable - Bolt)', 'en' => 'Fix and finish an AI-built project (Cursor, Lovable, Bolt, v0)'],
+            'tagline' => ['ar' => 'المشروع وقف في نص الطريق أو الأخطاء بتتكرر؟ أرتّبه وأقفّل ثغراته وأطلعه لايف.', 'en' => 'Your AI app got stuck in a bug loop? I clean it up, close security holes and ship it live.'],
+            'description' => [
+                'ar' => "بنيت مشروعك بـ Cursor أو Lovable أو Bolt أو v0، ووصلت لنقطة كل ما تصلح حاجة تبوظ حاجة تانية؟ أو مش عارف تربطه بدفع حقيقي وقاعدة بيانات وتطلعه لايف بأمان؟\n\nأراجع الكود كمهندس حقيقي، أفك التشابك، أقفل الثغرات اللي الـ AI بيسيبها (زي مفاتيح مكشوفة أو صلاحيات ناقصة)، وأوصله لنسخة شغالة جاهزة للعملاء.",
+                'en' => "Built your app with Cursor, Lovable, Bolt or v0 and hit the wall where every AI fix breaks something else, or you cannot ship it safely with real auth and payments?\n\nI review the codebase as a real engineer, untangle the bugs, close the security holes AI leaves behind (exposed keys, broken permissions) and get it live for real users.",
+            ],
+            'requirements' => ['رابط المشروع على GitHub أو ملف الكود', 'وصف المشاكل الحالية والهدف المطلوب عشان يطلع لايف'],
+            'tags' => ['cursor', 'lovable', 'bolt', 'vibe coding', 'bug fix', 'code rescue'],
+            'packages' => [
+                ['name' => 'فحص المشروع وتحديد المشاكل', 'price' => 15, 'days' => 1, 'description' => 'أراجع الكود وأديك تقرير واضح بالثغرات والأخطاء وخطوات الحل.'],
+                ['name' => 'إصلاح الأخطاء وتقفيل الأمان', 'price' => 55, 'days' => 3, 'description' => 'حل المشاكل اللي وقّفت الـ AI وتأمين تسجيل الدخول وقاعدة البيانات.'],
+                ['name' => 'تجهيز كامل وإطلاق لايف', 'price' => 120, 'days' => 5, 'description' => 'تنظيف الكود، ربط قاعدة البيانات والدفع، ورفع المشروع على سيرفر حقيقي.'],
+            ],
+        ],
+        [
+            'slug' => 'live-security-audit-pentest',
+            'category' => 'ai-code-rescue-security',
+            'title' => ['ar' => 'فحص أمان واختبار اختراق فعلي لموقعك أو الـ API قبل الإطلاق', 'en' => 'Live security audit & penetration test for your site or API before launch'],
+            'tagline' => ['ar' => 'أختبر موقعك فعلياً زي المخترقين، وأسلّمك تقرير بالثغرات وإزاي تتقفل.', 'en' => 'I test your real site like an attacker and deliver a clear report of every hole and how to close it.'],
+            'description' => [
+                'ar' => "قبل ما تفتح موقعك أو تطبيقك للناس، أختبره فعلياً بحثاً عن الثغرات الحقيقية: الوصول لبيانات مستخدمين تانيين (IDOR)، التلاعب بأسعار الدفع، تسريب ملفات حساسة، وحقن SQL وXSS.\n\nالذكاء الاصطناعي بيقرأ ملفات بس، لكن الاختبار الحقيقي بيحصل على الموقع شغال بحسابات وطلبات حقيقية عشان نكتشف اللي بيتسرّب فعلاً.",
+                'en' => "Before opening your site or app to users, I test it live for real flaws: accessing other users' data (IDOR), price or payment tampering, exposed secrets, and SQL/XSS injection.\n\nAI only reads static files, while real security testing runs against your live or staging app with real accounts and requests.",
+            ],
+            'requirements' => ['رابط الموقع أو بيئة الاختبار (Staging) مع إقرار ملكيتك ليه', 'حسابين تجريبيين بصلاحيات مختلفة للاختبار'],
+            'tags' => ['security', 'pentest', 'owasp', 'api security', 'audit'],
+            'packages' => [
+                ['name' => 'فحص سريع لأهم الثغرات', 'price' => 15, 'days' => 1, 'description' => 'فحص التسريبات وإعدادات السيرفر والملفات المكشوفة وتقرير مختصر.'],
+                ['name' => 'اختبار اختراق كامل + تقرير', 'price' => 60, 'days' => 3, 'description' => 'اختبار الصلاحيات والـ API والدفع والنماذج مع دليل لكل ثغرة وطريقة قفلها.'],
+                ['name' => 'اختبار + تقفيل الثغرات وإعادة فحص', 'price' => 130, 'days' => 5, 'description' => 'اكتشاف الثغرات وإصلاحها في الكود بنفسك أو بإيدي وإعادة الاختبار للتأكيد.'],
+            ],
+        ],
+        [
+            'slug' => 'oauth-push-notifications-setup',
+            'category' => 'ai-code-rescue-security',
+            'title' => ['ar' => 'ربط تسجيل الدخول بجوجل وأبل + إشعارات الموبايل (Firebase / APNs)', 'en' => 'Set up Google & Apple Sign-In and mobile push notifications (FCM / APNs)'],
+            'tagline' => ['ar' => 'دخول بضغطة واحدة وإشعارات توصل فعلياً على Android وiOS من غير أخطاء شهادات.', 'en' => 'One-tap login and push notifications that actually arrive on real Android and iOS phones.'],
+            'description' => [
+                'ar' => "أظبطلك تسجيل الدخول بحساب Google وApple في موقعك أو تطبيقك، وأفعّل إشعارات الموبايل على Firebase وApple APNs (شهادات p8 والـ Provisioning).\n\nالشغل ده محتاج دخول على Google Cloud Console وApple Developer وFirebase، وتجربة حقيقية على موبايلات Android وiPhone عشان تتأكد إن الإشعارات بتوصل.",
+                'en' => "I configure Google and Apple Sign-In for your site or app, and set up mobile push notifications with Firebase and Apple APNs (.p8 keys and certificates).\n\nThis requires working inside Google Cloud Console, Apple Developer and Firebase, plus real tests on Android and iPhone devices.",
+            ],
+            'requirements' => ['دخول على Firebase وGoogle Cloud (وApple Developer لو iOS)', 'كود التطبيق أو لوحة تحكم الموقع'],
+            'tags' => ['firebase', 'fcm', 'apns', 'google login', 'apple sign in', 'push notifications'],
+            'packages' => [
+                ['name' => 'تسجيل دخول Google أو Apple', 'price' => 15, 'days' => 1, 'description' => 'إعداد شاشة الموافقة والمفاتيح والربط بموقعك أو تطبيقك.'],
+                ['name' => 'إشعارات Android وiOS (FCM + APNs)', 'price' => 40, 'days' => 2, 'description' => 'تجهيز الشهادات والمفاتيح وتجربة وصول الإشعارات في الخلفية والواجهة.'],
+                ['name' => 'دخول Google وApple + إشعارات كاملة', 'price' => 80, 'days' => 3, 'description' => 'الربط الكامل مع إرسال الإشعارات تلقائياً من السيرفر عند الأحداث المهمة.'],
             ],
         ],
     ];

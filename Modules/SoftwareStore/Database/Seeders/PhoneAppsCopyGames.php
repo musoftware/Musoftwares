@@ -380,4 +380,176 @@ class PhoneAppsCopyGames
             ],
         ];
     }
+
+    public static function makhzan(): array
+    {
+        return [
+            'slug' => 'makhzan-app',
+            'name_ar' => 'مخزن: لعبة ألغاز أمين المخزن',
+            'name_en' => 'Makhzan: Warehouse Keeper Puzzle Game',
+            'colors' => ['accent' => '#d97724', 'ink' => '#261400'],
+            'ar' => self::makhzanAr(),
+            'en' => self::makhzanEn(),
+        ];
+    }
+
+    private static function makhzanAr(): array
+    {
+        return [
+            'tagline' => 'لعبة ألغاز أمين المخزن (Sokoban+) فيها 62 مرحلة في 4 مستويات: رتّب الصناديق الخشب والملوّنة في أماكنها مع عم حسن، بأرضيات زيت وبوابات وزراير. مجانية، من غير حساب ومن غير إعلانات.',
+            'kicker' => 'لعبة ألغاز أمين المخزن مجانية ومن غير نت',
+            'headline' => 'رتّب كل الصناديق في أماكنها، من غير ما تقفل على نفسك.',
+            'subheadline' => '62 مرحلة متثبت حلها في 4 مستويات: سهل ومتوسط وصعب وعبقري. ازقّ الصناديق الخشب والملوّنة، وافتح بوابات المخزن بالزراير الأرضية، واحسب زحلقة أرضيات الزيت. العب كل المراحل ببلاش من معرض التطبيقات، من غير حساب ومن غير إعلانات.',
+            'who' => 'أي حد بيحب ألغاز التفكير والترتيب اللي بتتعمل بالهدوء من غير ضغط وقت: الأطفال من 5 سنين في السهل، ولحد الكبار ومحبي ألغاز المخازن في الصعب والعبقري. وكمان للمبرمج أو الشركة اللي عايزة لعبة Sokoban جاهزة تبني عليها مراحلها.',
+            'problems_kicker' => 'مشاكل ألعاب الموبايل',
+            'problems_title' => 'ليه ألعاب الألغاز على الموبايل بتزهّق؟',
+            'problems' => [
+                ['icon' => 'zap', 'title' => 'إعلان بعد كل مرحلة', 'body' => 'تحل لغز فيطلعلك إعلان يقطع تركيزك، أو يطلب منك تتفرج على فيديو عشان ترجع خطوة.'],
+                ['icon' => 'lock', 'title' => 'نت وحساب عشان تلعب', 'body' => 'لعبة ألغاز بسيطة وعايزة تسجيل دخول وإنترنت شغال طول الوقت.'],
+                ['icon' => 'search', 'title' => 'مراحل مملة أو مقفولة', 'body' => 'مراحل متكررة من غير أفكار جديدة، أو مراحل تقفل منك ومحدش يقولك امتى غلطت.'],
+            ],
+            'showcase_title' => 'آليات جديدة في كل مستوى',
+            'showcase' => [
+                ['title' => '4 مستويات مفتوحة من الأول', 'body' => 'سهل (20 مرحلة كلاسيك)، متوسط (15 مرحلة بالصناديق الملوّنة والبوابات)، صعب (15 مرحلة بأرضيات الزيت)، وعبقري (12 لغز بيجمعوا كل الآليات).'],
+                ['title' => 'صناديق ملوّنة وبوابات وزراير', 'body' => 'الصندوق الأحمر على العلامة الحمرا والأزرق على الزرقا، والزرار الأرضي بيفتح بوابة المخزن طول ما عليه صندوق.'],
+                ['title' => 'أرضية زيت وكشف الزوايا المقفولة', 'body' => 'الصندوق بيتزحلق على أرضية الزيت لآخرها، ولو صندوق اتقفل في زاوية اللعبة بتنبّهك وترجّعك ببلاش.'],
+            ],
+            'pillars_title' => 'لعبة هادية تتلعب في أي وقت',
+            'pillars' => [
+                ['icon' => 'star', 'title' => 'نجوم على قلة الحركات', 'body' => 'كل مرحلة مكتوب قدامها أقل عدد حركات متثبت بالحلّال، وكل ما تقرب منه تاخد 3 نجوم وتكسب رصيد حلول ببلاش.'],
+                ['icon' => 'refresh', 'title' => 'تراجع سريع وإعادة آمنة', 'body' => 'ضغطة طويلة في أي مكان بترجّع خطوة، وحتى زرار الإعادة تقدر تتراجع عنه بضغطة واحدة.'],
+                ['icon' => 'phone', 'title' => 'شغالة من غير نت', 'body' => 'مفيش حساب ولا تسجيل دخول ولا إعلانات، والتقدم بيتحفظ على الموبايل. النت وحساب الموقع بيلزموا بس لو اخترت تشتري حلول زيادة.'],
+            ],
+            'metrics' => [
+                ['value' => '62', 'label' => 'مرحلة متثبت حلها في 4 مستويات، كلها مجانية'],
+                ['value' => '186', 'label' => 'نجمة تجمعها في اللعبة كلها'],
+            ],
+            'details' => ['أنت عم حسن أمين المخزن: بتحرّك الصناديق الخشب والملوّنة وتوصل كل صندوق للرصيف بتاعه. تقدر تسحب في 4 اتجاهات، أو تلمس أي خانة عشان يمشي لها تلقائياً، أو تلمس صندوق جنبه عشان تزقّه.'],
+            'list' => [
+                '4 مستويات: سهل (20 مرحلة)، متوسط (15)، صعب (15)، وعبقري (12)',
+                'كل مرحلة متثبت بالحلّال الآلي إنها بتتحل في عدد الحركات المكتوب بالظبط',
+                'المس أي خانة وعم حسن يمشي لها بأقصر طريق حوالين الصناديق، أو اسحب في 4 اتجاهات',
+                'صناديق خشب، وصناديق ملوّنة (أحمر وأزرق) لكل واحد علامته',
+                'زراير أرضية بتفتح بوابات المخزن الحديدية طول ما عليها صندوق أو أمين المخزن',
+                'أرضيات زيت بتزحلق الصناديق لحد ما تقف عند حيط أو صندوق تاني',
+                'كشف فوري للزوايا المقفولة مع زر رجوع مجاني لآخر نقطة صح',
+                'زرار "قولي الحل" يوريك الخطوة الجاية بسهم أو يشغّل الحل كله خطوة بخطوة',
+                'تراجع بضغطة طويلة، وإعادة آمنة قابلة للتراجع',
+                'شغالة كلها من غير نت، ومن غير حساب ولا إعلانات',
+            ],
+            'faq' => [
+                ['q' => 'اللعبة شبه أمين المخزن الكلاسيك؟', 'a' => 'أيوه، المستوى السهل بيبدأ بنفس قواعد أمين المخزن الكلاسيك، وبعدين بتزيد آليات جديدة: الصناديق الملوّنة، البوابات والزراير، وأرضيات الزيت.'],
+                ['q' => 'محتاج حساب عشان ألعب؟', 'a' => 'لا، اللعبة بتفتح على المستويات على طول من غير تسجيل دخول وبتشتغل من غير نت. النت وحساب الموقع بيلزموا بس لو حبيت تشتري باقة حلول زيادة.'],
+                ['q' => 'لو صندوق اتقفل مني في زاوية؟', 'a' => 'اللعبة بتكتشف ده فوراً وتطلعلك زر رجوع ببلاش، أو تدوس تراجع بضغطة طويلة في أي وقت.'],
+                ['q' => 'أقدر أضيف مراحل في الكود؟', 'a' => 'أيوه، كل مستوى في ملف نصي بسيط، وأداة الحلّال بتتأكد إن المرحلة بتتحل وتحسب أقل عدد حركات وتكتب الحل تلقائياً.'],
+            ],
+            'cta_title' => 'جاهز ترتّب أول شحنة؟',
+            'shared' => [
+                'overview' => [
+                    ['title' => 'إيه اللي بتشتريه هنا؟', 'body' => 'الكود المصدري الكامل للعبة (Flutter): محرك اللعبة بقواعدها (صناديق ملوّنة، بوابات، زيت)، والحلّال الآلي اللي بيثبت حل كل مرحلة، وملفات المراحل الـ 62، مع الأجزاء المشتركة ودليل البناء. اللعبة نفسها مجانية من معرض التطبيقات في تطبيق Musoftwares.'],
+                    ['title' => 'بعد الدفع إيه اللي بيحصل؟', 'body' => 'بيظهرلك رابط تنزيل ملف الكود على طول. ولو محتاج مساعدة في تغيير الاسم أو النشر على جوجل بلاي، بنسعّرها حسب الطلب.'],
+                ],
+                'pillars' => [
+                    ['icon' => 'check', 'title' => 'كود نضيف ومختبر', 'body' => 'Flutter، وقواعد اللعبة مكتوبة لوحدها بعيد عن الشاشة، واختبارات آلية بتثبت إن كل الـ 62 مرحلة بتتحل في عدد الحركات المكتوب بالظبط.'],
+                ],
+                'steps' => ['kicker' => 'خطوات البداية', 'title' => 'من اللعب للعبة باسمك', 'items' => [
+                    ['title' => 'جرّبها ببلاش', 'body' => 'نزّلها مجاناً من معرض التطبيقات والعب كل المراحل.'],
+                    ['title' => 'اشتري الكود', 'body' => 'دفعة واحدة، وملف الكود بينزل بعد الدفع على طول.'],
+                    ['title' => 'غيّر الاسم وضيف مراحل', 'body' => 'الاسم والألوان والأيقونة واسم الباكدج، والمراحل في ملف نصي بسيط مع أداة حل تلقائي.'],
+                    ['title' => 'ابنيها وانشرها', 'body' => 'اعمل APK بمفتاحك أو انشرها على جوجل بلاي باسمك.'],
+                ]],
+                'metrics' => [['value' => '0', 'label' => 'إعلانات، ومن غير حساب ولا نت عشان تلعب']],
+                'details' => 'الملف فيه اللعبة والأجزاء المشتركة: محرك Sokoban+ (صناديق ملوّنة، زراير وبوابات، أرضية زيت، كشف زوايا مقفولة)، والرسم بالـ Canvas والحركة، والحلّال BFS، وأداة توليد الحلول، و62 مرحلة في 4 مستويات، والاختبارات. كل الرسومات مرسومة بالكود. اللعبة متجربة على أندرويد بس.',
+                'list_title' => 'اللي في اللعبة',
+                'faq' => [
+                    ['q' => 'اللعبة نفسها بفلوس؟', 'a' => 'لا، كل المراحل مجانية من معرض التطبيقات في تطبيق Musoftwares، ومن غير إعلانات. الحاجة الوحيدة اللي بفلوس هي باقات الحلول الزيادة لو حبيت تشتريها. الصفحة دي لبيع الكود المصدري.'],
+                    ['q' => 'أقدر أنشرها باسمي؟', 'a' => 'أيوه، بعد ما تشتري الكود تغيّر الاسم واللوجو والألوان وتنشرها باسمك.'],
+                    ['q' => 'محتاج إيه عشان أبنيها؟', 'a' => 'Flutter وبرنامج أندرويد ستوديو على جهازك. دليل البناء جوه الملف خطوة بخطوة.'],
+                    ['q' => 'بتشتغل على آيفون؟', 'a' => 'الكود Flutter فممكن يتبني لآيفون، بس احنا جربناها واختبرناها على أندرويد بس.'],
+                    ['q' => 'عايز تعديل أو إضافة؟', 'a' => 'أي تعديل أو إضافة بنسعّرها حسب الطلب. كلمنا واتساب.'],
+                ],
+                'cta_body' => 'العب ببلاش، ولما تعجبك اشتري الكود وابني عليه لعبتك.',
+            ],
+        ];
+    }
+
+    private static function makhzanEn(): array
+    {
+        return [
+            'tagline' => 'A Sokoban+ warehouse keeper puzzle game with 62 solver-verified levels across 4 tracks: push wooden and colored crates onto their docks, open shutter gates with floor switches, and slide across oiled floors. Free, offline, no ads.',
+            'kicker' => 'A free offline warehouse puzzle game',
+            'headline' => 'Push every crate into place without trapping yourself.',
+            'subheadline' => '62 mathematically verified levels in 4 tracks: Easy, Medium, Hard and Genius. Push wooden and colored crates, open warehouse gates with pressure switches, and calculate oiled-floor slides. Play free from the apps gallery with no account, no ads and no internet.',
+            'who' => 'Anyone who enjoys calm thinking puzzles with no timer pressure: kids from age 5 on Easy, up to puzzle fans on Hard and Genius. Also for developers or studios looking for a clean Flutter Sokoban+ codebase to build on.',
+            'problems_kicker' => 'Phone game problems',
+            'problems_title' => 'Why mobile puzzle games get tiring',
+            'problems' => [
+                ['icon' => 'zap', 'title' => 'An ad after every level', 'body' => 'You finish a puzzle and an ad breaks your focus, or forces you to watch a video just to undo.'],
+                ['icon' => 'lock', 'title' => 'Online accounts for offline play', 'body' => 'A simple puzzle game that demands sign-in and stops working when the connection drops.'],
+                ['icon' => 'search', 'title' => 'Silent dead ends', 'body' => 'You trap a crate in a corner and waste minutes before realizing the level cannot be won.'],
+            ],
+            'showcase_title' => 'New warehouse mechanics as you progress',
+            'showcase' => [
+                ['title' => '4 tracks open from the start', 'body' => 'Easy (20 classic Sokoban levels), Medium (15 levels with colored crates & gates), Hard (15 levels with oiled sliding floors), and Genius (12 levels combining every mechanic).'],
+                ['title' => 'Colored crates & shutter gates', 'body' => 'Red crates lock on red docks and blue crates on blue docks; floor switches hold heavy shutter gates open while occupied.'],
+                ['title' => 'Oiled floors & instant deadlock rescue', 'body' => 'Crates slide across oiled tiles until stopped, and if a crate gets cornered the game offers a free rewind.'],
+            ],
+            'pillars_title' => 'A calm game you can play anywhere',
+            'pillars' => [
+                ['icon' => 'star', 'title' => 'Stars for fewer moves', 'body' => 'Every level shows its proven optimal move count; get close to earn 3 stars and a free hint credit.'],
+                ['icon' => 'refresh', 'title' => 'Fast undo & safe restart', 'body' => 'Long-press anywhere to step back, hold undo to rewind quickly, and even a restart can be undone in one tap.'],
+                ['icon' => 'phone', 'title' => 'Works with no internet', 'body' => 'No account, no sign-in and no ads; progress stays on your phone. Internet is only needed if you buy extra hint packs.'],
+            ],
+            'metrics' => [
+                ['value' => '62', 'label' => 'Verified levels across 4 tracks, all free'],
+                ['value' => '186', 'label' => 'Stars to collect across the warehouse'],
+            ],
+            'details' => ['You play as Amm Hassan, the warehouse keeper, pushing wooden and colored crates onto their marked dock spots. Swipe in 4 directions, tap any floor tile to walk around crates automatically, or tap an adjacent crate to push it.'],
+            'list' => [
+                '4 tracks: Easy (20 levels), Medium (15), Hard (15) and Genius (12)',
+                'Every single level is proven solvable by the built-in BFS solver in its exact written move count',
+                'Tap any floor tile to auto-walk around crates, tap an adjacent crate to push, or swipe in 4 directions',
+                'Wooden crates plus red and blue color-matched crates and docks',
+                'Floor switches that hold warehouse shutter gates open while occupied',
+                'Oiled floor tiles where pushed crates slide until hitting a wall or another crate',
+                'Automatic dead-corner detection with free rewind to the last winnable state',
+                '"Show me the answer" gives the next move arrow or plays the full solution step by step',
+                'Long-press undo and undoable restart',
+                'Works completely offline with no account and no ads',
+            ],
+            'faq' => [
+                ['q' => 'Is it like classic Sokoban?', 'a' => 'Yes. The Easy track starts with classic warehouse pushing, then Medium, Hard and Genius add colored crates, switches & gates, and oiled sliding floors.'],
+                ['q' => 'Do I need an account to play?', 'a' => 'No, the game opens straight to the tracks with no sign-in and works fully offline. Internet and an account are only needed if you buy extra hint packs.'],
+                ['q' => 'What if a crate gets stuck in a corner?', 'a' => 'The game detects dead corners immediately and offers a free rewind, or you can long-press anywhere to undo.'],
+                ['q' => 'Can I add levels in the code?', 'a' => 'Yes. Levels live in plain text files, and the included solver script proves solvability and writes optimal move counts and solutions automatically.'],
+            ],
+            'cta_title' => 'Ready to clear the first shipment?',
+            'shared' => [
+                'overview' => [
+                    ['title' => 'What do you buy here?', 'body' => 'The full source code of the game (Flutter): the Sokoban+ rules engine, BFS solver, deadlock detector, 62 verified levels, shared core package and build guide. Add your own levels and publish under your name. The game itself is free from the apps gallery in the Musoftwares app.'],
+                    ['title' => 'What happens after payment?', 'body' => 'The download link for the source zip appears right away. Custom branding or Google Play publishing is priced on request.'],
+                ],
+                'pillars' => [
+                    ['icon' => 'check', 'title' => 'Clean, tested code', 'body' => 'Flutter with pure Dart game rules separated from the UI, plus automated tests proving all 62 levels win in their exact written move counts.'],
+                ],
+                'steps' => ['kicker' => 'Getting started', 'title' => 'From playing to a game under your name', 'items' => [
+                    ['title' => 'Try it for free', 'body' => 'Download it free from the apps gallery and play every level.'],
+                    ['title' => 'Buy the code', 'body' => 'One payment, and the source zip downloads right after.'],
+                    ['title' => 'Customize and add levels', 'body' => 'Change the name, colors, icon and package, and add text-map levels verified by the solver tool.'],
+                    ['title' => 'Build and publish', 'body' => 'Sign your own APK or publish on Google Play under your name.'],
+                ]],
+                'metrics' => [['value' => '0', 'label' => 'Ads, and no account or internet needed to play']],
+                'details' => 'Includes the game and shared core: Sokoban+ rules (colored crates, switches & gates, oiled floors, corner deadlock detection), custom Canvas rendering and particle juice, BFS solver, solution generator tool, 62 levels across 4 tracks, and automated tests. All art is drawn in code. Tested on Android only.',
+                'list_title' => 'What is in the game',
+                'faq' => [
+                    ['q' => 'Is the game itself paid?', 'a' => 'No, every level is free from the apps gallery in the Musoftwares app, with no ads. Only optional extra hint packs cost credits. This page sells the full source code.'],
+                    ['q' => 'Can I publish it under my name?', 'a' => 'Yes, after buying the code you change the name, logo and colors and publish it under your name. The code copy runs with no sign-in and no license from us.'],
+                    ['q' => 'What do I need to build it?', 'a' => 'Flutter and Android Studio on your computer. The build guide inside walks through every step.'],
+                    ['q' => 'Does it work on iPhone?', 'a' => 'The code is Flutter, so it can be built for iPhone, but we tested it on Android only.'],
+                    ['q' => 'Do you want a change or an addition?', 'a' => 'Any custom work is priced on request. Message us on WhatsApp.'],
+                ],
+                'cta_body' => 'Play for free, and when you like it buy the code and build your own game on it.',
+            ],
+        ];
+    }
 }

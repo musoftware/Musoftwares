@@ -23,12 +23,12 @@ class HandsOnServicesCatalogTest extends TestCase
             'category_id' => ServiceCategory::create(['name' => 'Automation', 'slug' => 'automation'])->id,
         ]);
 
-        $this->assertSame(10, HandsOnServices::install($owner->id));
+        $this->assertSame(18, HandsOnServices::install($owner->id));
         $this->assertSame(0, HandsOnServices::install($owner->id));
 
         $this->assertSame('suspended', $old->fresh()->status);
         $services = Service::where('status', 'active')->with('packages')->get();
-        $this->assertCount(10, $services);
+        $this->assertCount(18, $services);
         foreach ($services as $service) {
             $this->assertSame($owner->id, (int) $service->seller_id);
             $this->assertCount(3, $service->packages);
@@ -47,8 +47,17 @@ class HandsOnServicesCatalogTest extends TestCase
 
         $this->get('/marketplace/catalog?lang=ar')->assertOk()
             ->assertSee('ربط بوابة دفع مصرية بموقعك')
+            ->assertSee('ربط WhatsApp Business API الرسمي وتوثيق حساب Meta')
             ->assertSee('السيرفرات وإنقاذ المواقع')
+            ->assertSee('الربط البرمجي والأجهزة')
+            ->assertSee('إنقاذ الكود والأمان البرمجي')
             ->assertDontSee('category=graphic-design', false);
+
+        $this->get('/services/extras?lang=ar')->assertOk()
+            ->assertSee('إنقاذ الكود والأمان البرمجي')
+            ->assertSee('الربط البرمجي والأجهزة')
+            ->assertSee('إنقاذ وتكملة مشروع متعمل بالذكاء الاصطناعي')
+            ->assertSee('ربط WhatsApp Business API الرسمي وتوثيق حساب Meta');
     }
 
     public function test_uninstalling_takes_the_catalog_away(): void
@@ -59,6 +68,6 @@ class HandsOnServicesCatalogTest extends TestCase
         HandsOnServices::uninstall();
 
         $this->assertSame(0, Service::count());
-        $this->assertSame(10, Service::onlyTrashed()->count());
+        $this->assertSame(18, Service::onlyTrashed()->count());
     }
 }

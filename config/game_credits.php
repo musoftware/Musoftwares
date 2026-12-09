@@ -40,5 +40,13 @@ return [
                 'big' => ['credits' => 60, 'price' => '25.00'],
             ],
         ],
+        'makhzan' => [
+            'name' => 'مخزن',
+            'currency' => 'EGP',
+            'packs' => [
+                'small' => ['credits' => 20, 'price' => '10.00'],
+                'big' => ['credits' => 60, 'price' => '25.00'],
+            ],
+        ],
     ],
 ];

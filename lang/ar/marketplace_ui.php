@@ -54,5 +54,7 @@ return [
         'payments-e-invoicing' => 'الدفع والفاتورة الإلكترونية',
         'servers-site-rescue' => 'السيرفرات وإنقاذ المواقع',
         'app-publishing-data' => 'نشر التطبيقات ونقل البيانات',
+        'apis-whatsapp-pos-hardware' => 'الربط البرمجي والأجهزة',
+        'ai-code-rescue-security' => 'إنقاذ الكود والأمان البرمجي',
     ],
 ];
