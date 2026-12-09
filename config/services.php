@@ -178,4 +178,8 @@ return [
         'key' => env('IPHUB_API_KEY'),
     ],
 
+    'signed_serial' => [
+        'secret' => env('SIGNED_SERIAL_SECRET'),
+    ],
+
 ];

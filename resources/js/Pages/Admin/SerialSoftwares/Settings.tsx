@@ -68,6 +68,7 @@ interface Software {
   logo_url?: string | null;
   is_active: boolean;
   default_status: string;
+  api_secret?: string;
   pricing_type: 'free' | 'single' | 'packages';
   requires_payment: boolean;
   show_price?: boolean;
@@ -102,6 +103,7 @@ export default function SerialSoftwareSettings({ software, commonCurrencies }: P
     name: software.name,
     is_active: Boolean(software.is_active),
     default_status: software.default_status || 'active',
+    api_secret: software.api_secret || '',
     pricing_type: software.pricing_type || (software.requires_payment ? 'single' : 'free'),
     price: software.price !== null ? String(software.price) : '',
     reseller_price: software.reseller_price !== null ? String(software.reseller_price) : '',
@@ -172,6 +174,7 @@ export default function SerialSoftwareSettings({ software, commonCurrencies }: P
       name: form.name,
       is_active: form.is_active ? 1 : 0,
       default_status: form.default_status,
+      api_secret: form.api_secret.trim() || null,
       pricing_type: form.pricing_type,
       price: form.pricing_type === 'single' && form.price !== '' ? parseFloat(form.price) : null,
       reseller_price: form.pricing_type === 'single' && form.reseller_price !== '' ? parseFloat(form.reseller_price) : null,
@@ -1193,6 +1196,51 @@ export default function SerialSoftwareSettings({ software, commonCurrencies }: P
                 />
                 <p className="text-[11px] text-muted-foreground">
                   {__('general.instructions_hint')}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* SECTION 5: Signed API v2 Security */}
+          <Card className="w-full">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <ShieldCheck className="w-4 h-4 text-primary" />
+                <span>Signed Serial API v2 Secret</span>
+              </CardTitle>
+              <CardDescription>
+                Per-software HMAC-SHA256 secret used by POST /api/v2/serial/device to sign requests and responses. Never exposed by the legacy endpoint.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="space-y-2">
+                <Label htmlFor="sw-api-secret" className="text-xs font-semibold">
+                  API Secret (HMAC-SHA256)
+                </Label>
+                <div className="flex flex-wrap items-center gap-2 max-w-xl">
+                  <Input
+                    id="sw-api-secret"
+                    placeholder="Leave empty to use global SIGNED_SERIAL_SECRET from .env"
+                    value={form.api_secret}
+                    onChange={(e) => setForm({ ...form, api_secret: e.target.value })}
+                    className="flex-1 font-mono text-xs"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      const bytes = new Uint8Array(32);
+                      window.crypto.getRandomValues(bytes);
+                      const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+                      setForm({ ...form, api_secret: hex });
+                    }}
+                  >
+                    Generate Secret
+                  </Button>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  Save settings after generating, then use this secret in your desktop client when calling /api/v2/serial/device.
                 </p>
               </div>
             </CardContent>

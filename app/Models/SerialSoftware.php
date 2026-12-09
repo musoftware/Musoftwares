@@ -36,6 +36,7 @@ class SerialSoftware extends Model
         'logo_path',
         'is_active',
         'default_status',
+        'api_secret',
         'pricing_type',
         'requires_payment',
         'free_until',
@@ -51,6 +52,8 @@ class SerialSoftware extends Model
         'trial_enabled',
         'trial_days',
     ];
+
+    protected $hidden = ['api_secret'];
 
     protected $appends = ['logo_url'];
 

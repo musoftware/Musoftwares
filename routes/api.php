@@ -295,3 +295,8 @@ Route::middleware(['web', 'auth:web,sanctum'])->prefix('portal')->group(function
 
 // The phone app (Musoftwares for iPhone and Android)
 require __DIR__.'/mobile.php';
+
+// --- General Signed Serial Device Check-In API v2 (HMAC-SHA256 Request + Response Signing) ---
+Route::post('v2/serial/device', [\App\Http\Controllers\Api\SignedSerialDeviceController::class, 'checkIn'])
+    ->middleware(['force.json', 'throttle:60,1'])
+    ->name('api.v2.serial.device');
