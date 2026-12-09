@@ -1220,7 +1220,7 @@ export default function SerialSoftwareSettings({ software, commonCurrencies }: P
                 <div className="flex flex-wrap items-center gap-2 max-w-xl">
                   <Input
                     id="sw-api-secret"
-                    placeholder="Leave empty to use global SIGNED_SERIAL_SECRET from .env"
+                    placeholder="Required: devices cannot check in on v2 without it"
                     value={form.api_secret}
                     onChange={(e) => setForm({ ...form, api_secret: e.target.value })}
                     className="flex-1 font-mono text-xs"
