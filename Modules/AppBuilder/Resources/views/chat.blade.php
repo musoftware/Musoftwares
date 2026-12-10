@@ -727,8 +727,8 @@
         button.disabled = true;
         try {
             if (await Notification.requestPermission() !== 'granted') { button.disabled = false; return; }
-            await loadScript('https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js');
-            await loadScript('https://www.gstatic.com/firebasejs/10.7.0/firebase-messaging-compat.js');
+            await loadScript('https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js');
+            await loadScript('https://www.gstatic.com/firebasejs/12.19.0/firebase-messaging-compat.js');
             if (!firebase.apps.length) firebase.initializeApp(PUSH.config);
             await navigator.serviceWorker.register('/firebase-messaging-sw.js');
             // the token needs an active worker; on a first visit register() resolves before it starts
