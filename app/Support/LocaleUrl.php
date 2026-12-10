@@ -21,7 +21,7 @@ class LocaleUrl
         return ['ar' => self::arabic($url), 'en' => $url, 'x-default' => $url];
     }
 
-    private static function arabic(string $url): string
+    public static function arabic(string $url): string
     {
         return $url.(str_contains($url, '?') ? '&' : '?').'lang=ar';
     }

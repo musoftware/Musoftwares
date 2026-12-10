@@ -110,4 +110,22 @@ class SitemapLinksTest extends TestCase
 
         $this->get('/blog/-14')->assertOk()->assertSee('<meta name="robots" content="noindex, nofollow">', false);
     }
+
+    public function test_arabic_pages_and_marketplace_have_their_own_sitemap_parts_with_reciprocal_alternates(): void
+    {
+        $index = $this->get('/sitemap.xml')->assertOk()->getContent();
+        $this->assertStringContainsString('<loc>'.url('/sitemaps/pages-ar.xml').'</loc>', $index);
+        $this->assertStringContainsString('<loc>'.url('/sitemaps/marketplace-ar.xml').'</loc>', $index);
+
+        $pagesAr = $this->get('/sitemaps/pages-ar.xml')->assertOk()->getContent();
+        $this->assertNotFalse(simplexml_load_string($pagesAr));
+        $this->assertStringContainsString('<loc>'.url('/services/extras').'?lang=ar</loc>', $pagesAr);
+        $this->assertStringContainsString('hreflang="ar" href="'.url('/services/extras').'?lang=ar"', $pagesAr);
+        $this->assertStringContainsString('hreflang="en" href="'.url('/services/extras').'"', $pagesAr);
+        $this->assertStringNotContainsString('lang=ar&amp;lang=ar', $pagesAr);
+        $this->assertStringNotContainsString('lang=ar&lang=ar', $pagesAr);
+
+        $marketplaceAr = $this->get('/sitemaps/marketplace-ar.xml')->assertOk()->getContent();
+        $this->assertNotFalse(simplexml_load_string($marketplaceAr));
+    }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\BlogArticle;
 use App\Models\WebsiteService;
 use App\Services\PortfolioData;
+use App\Support\LocaleUrl;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Response;
@@ -31,9 +32,13 @@ class SitemapController extends Controller
 
     public function index(): Response
     {
+        $today = now()->startOfDay();
+        $marketplaceUpdated = $this->latest(MarketplaceService::class);
         $parts = [
-            ['name' => 'pages', 'lastmod' => now()->startOfDay()],
-            ['name' => 'marketplace', 'lastmod' => $this->latest(MarketplaceService::class)],
+            ['name' => 'pages', 'lastmod' => $today],
+            ['name' => 'pages-ar', 'lastmod' => $today],
+            ['name' => 'marketplace', 'lastmod' => $marketplaceUpdated],
+            ['name' => 'marketplace-ar', 'lastmod' => $marketplaceUpdated],
         ];
 
         foreach (self::BLOG_LANGUAGES as $language) {
@@ -47,8 +52,12 @@ class SitemapController extends Controller
     {
         if ($name === 'pages') {
             $urls = $this->pageUrls();
+        } elseif ($name === 'pages-ar') {
+            $urls = $this->arabicEntries($this->pageUrls());
         } elseif ($name === 'marketplace') {
             $urls = $this->marketplaceUrls();
+        } elseif ($name === 'marketplace-ar') {
+            $urls = $this->arabicEntries($this->marketplaceUrls());
         } elseif (preg_match('/^blog-(ar|en)-([1-9]\d*)$/', $name, $m)) {
             $urls = $this->blogUrls($m[1], (int) $m[2]);
             abort_if($urls === [], 404);
@@ -57,6 +66,16 @@ class SitemapController extends Controller
         }
 
         return response()->view('sitemap', ['urls' => $urls])->header('Content-Type', 'application/xml');
+    }
+
+    /** Turns English page/marketplace entries into Arabic ?lang=ar <loc> entries with reciprocal hreflang alternates. */
+    private function arabicEntries(array $entries): array
+    {
+        return array_map(fn (array $entry) => [
+            ...$entry,
+            'loc' => LocaleUrl::arabic($entry['loc']),
+            'alternates' => $entry['alternates'] ?? LocaleUrl::alternates($entry['loc']),
+        ], $entries);
     }
 
     /** Fixed pages, website services, store products and free tools. */
@@ -70,6 +89,7 @@ class SitemapController extends Controller
             'marketplace.services.index' => '0.9',
             'services.index' => '0.9',
             'services.pro' => '0.8',
+            'services.extras' => '0.8',
             'micro-services.index' => '0.8',
             'portfolio' => '0.8',
             'how-we-work' => '0.9',
