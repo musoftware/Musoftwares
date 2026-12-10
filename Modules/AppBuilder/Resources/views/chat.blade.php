@@ -87,6 +87,8 @@
         .chats-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
         .chats-head .new{flex:1;justify-content:flex-start;padding:8px 12px}
         .chats h2{margin:8px 12px 4px;font-size:13px;font-weight:600;color:var(--muted)}
+        /* rows keep their height and the list scrolls; shrinking them to fit cut the chat names */
+        .chats>*{flex-shrink:0}
         .chats a.chat{display:grid;gap:0;min-height:44px;padding:8px 12px;border-radius:10px;color:var(--ink);text-decoration:none}
         .chats a.chat:hover{background:#ebebeb}
         .chats a.chat[aria-current]{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
@@ -728,10 +730,13 @@
             await loadScript('https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js');
             await loadScript('https://www.gstatic.com/firebasejs/10.7.0/firebase-messaging-compat.js');
             if (!firebase.apps.length) firebase.initializeApp(PUSH.config);
-            const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+            await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+            // the token needs an active worker; on a first visit register() resolves before it starts
+            const registration = await navigator.serviceWorker.ready;
             const token = await firebase.messaging().getToken({vapidKey: PUSH.vapidKey || undefined, serviceWorkerRegistration: registration});
             if (token) { await call(url, {token}); button.replaceWith(el('p', {class: 'hint'}, T.push_on)); }
         } catch (error) {
+            console.error('Notifications could not be turned on', error);
             showError(T.push_failed);
             button.disabled = false;
         }
