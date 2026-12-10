@@ -14,6 +14,8 @@ class BlogArticle extends Model
 {
     use HasFactory, SoftDeletes;
 
+    private const COVER_FOLDER = 'images/blog';
+
     protected $fillable = [
         'service_id',
         'language',
@@ -121,5 +123,36 @@ class BlogArticle extends Model
                 $q->whereNull('published_at')
                     ->orWhere('published_at', '<=', now());
             });
+    }
+
+    /**
+     * The picture shown with the article: its own picture, else the cover of its topic
+     * (public/images/blog/<topic>.webp), else its service's picture, else the general blog cover.
+     */
+    public function coverUrl(): string
+    {
+        if ($this->featured_image) {
+            return str_starts_with($this->featured_image, 'http') ? $this->featured_image : asset('storage/'.$this->featured_image);
+        }
+
+        $topicCover = self::COVER_FOLDER.'/'.$this->topicKey().'.webp';
+        if (is_file(public_path($topicCover))) {
+            return asset($topicCover);
+        }
+
+        return $this->service?->cover_image ?: asset(self::COVER_FOLDER.'/blog.webp');
+    }
+
+    /**
+     * The topic an article was written for: the angle key of an autopilot angle (auto-angle-<key>-<random>),
+     * otherwise the slug without its "-en" ending (autopilot topics and curated articles use the topic as slug).
+     */
+    private function topicKey(): string
+    {
+        if (preg_match('/^auto-angle-(.+)-[a-z0-9]{10}$/', (string) $this->group_id, $match)) {
+            return $match[1];
+        }
+
+        return preg_replace('/-en$/', '', (string) $this->slug);
     }
 }

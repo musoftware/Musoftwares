@@ -29,11 +29,14 @@
         @else
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach ($articles as $article)
-                    <a href="{{ route('blog.show', $article->slug) }}" class="rounded-2xl border border-black/10 p-6 hover:shadow-md transition-shadow flex flex-col">
-                        <p class="text-[13px] text-[#86868b]">{{ optional($article->published_at)->translatedFormat('j F Y') }}</p>
-                        <h2 class="mt-2 text-[20px] font-bold leading-snug">{{ $article->title }}</h2>
-                        <p class="mt-3 text-[15px] leading-[1.8] text-[#515154] flex-1 line-clamp-3">{{ $article->excerpt }}</p>
-                        <span class="mt-5 text-[14px] font-semibold text-[#0071e3]">{{ $t('اقرا المقال', 'Read the article') }}</span>
+                    <a href="{{ route('blog.show', $article->slug) }}" class="rounded-2xl border border-black/10 overflow-hidden hover:shadow-md transition-shadow flex flex-col">
+                        <img src="{{ $article->coverUrl() }}" alt="" width="1280" height="720" loading="lazy" class="w-full aspect-[16/9] object-cover bg-[#f5f5f7]">
+                        <div class="p-6 flex flex-1 flex-col">
+                            <p class="text-[13px] text-[#86868b]">{{ optional($article->published_at)->translatedFormat('j F Y') }}</p>
+                            <h2 class="mt-2 text-[20px] font-bold leading-snug">{{ $article->title }}</h2>
+                            <p class="mt-3 text-[15px] leading-[1.8] text-[#515154] flex-1 line-clamp-3">{{ $article->excerpt }}</p>
+                            <span class="mt-5 text-[14px] font-semibold text-[#0071e3]">{{ $t('اقرا المقال', 'Read the article') }}</span>
+                        </div>
                     </a>
                 @endforeach
             </div>

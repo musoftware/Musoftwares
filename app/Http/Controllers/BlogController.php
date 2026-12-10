@@ -105,9 +105,7 @@ class BlogController extends Controller
             });
         }
 
-        $imageUrl = $article->featured_image
-            ? (str_starts_with($article->featured_image, 'http') ? $article->featured_image : asset('storage/'.$article->featured_image))
-            : ($article->service?->cover_image ?: asset('images/default-meta.png'));
+        $imageUrl = $article->coverUrl();
 
         $seo = app(BlogSeo::class);
         $isIndexable = in_array($article->language, ['ar', 'en'], true)

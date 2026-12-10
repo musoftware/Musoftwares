@@ -34,9 +34,7 @@
             </p>
         </header>
 
-        @if ($article->featured_image)
-            <img src="{{ $article->featured_image }}" alt="{{ $article->title }}" class="mt-8 w-full rounded-2xl border border-black/10 object-cover aspect-[16/9]">
-        @endif
+        <img src="{{ $image }}" alt="" width="1280" height="720" class="mt-8 w-full rounded-2xl border border-black/10 object-cover aspect-[16/9]">
 
         <article class="mt-10 text-[17px] leading-[2] text-[#2d2d2f]
             [&_h2]:mt-12 [&_h2]:mb-4 [&_h2]:text-[26px] [&_h2]:font-bold [&_h2]:leading-snug [&_h2]:text-[#1d1d1f]
