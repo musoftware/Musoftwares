@@ -16,7 +16,7 @@ interface SeoHeadProps {
 export function SeoHead({
     title,
     description,
-    image = '/images/og-default.jpg',
+    image = '/images/default-meta.png',
     url,
     type = 'website',
     canonicalUrl,
