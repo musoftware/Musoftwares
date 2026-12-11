@@ -3274,7 +3274,11 @@
                 "ready": "نسختك من :name جاهزة وشغالة :hours ساعة. افتح الصفحة علشان تاخد الرابط والإيميل وكلمة السر.",
                 "open": "افتح التجربة"
             }
-        }
+        },
+        "owner_bar": "روابط الأدمن",
+        "owner_bar_text": "إنت الأدمن وده شات العميل. لمتابعة الشغل (الواتساب، التجربة، النشر):",
+        "owner_bar_page": "افتح صفحة المشروع",
+        "owner_bar_staging": "افتح نسخة التجربة"
     },
     "client": {
         "dashboard": {
@@ -7922,6 +7926,7 @@
         "estimator_timeline": "المدة التقديرية",
         "estimator_business_days": "~:days يوم عمل",
         "estimator_scope": "نطاق المشروع",
+        "estimator_minimum_applied": "رفع للحد الأدنى لهذا النوع من المشاريع",
         "estimator_multi_discount": "خصم تعدد المنصات (10%)",
         "estimator_discuss_whatsapp": "ناقش النطاق عبر واتساب",
         "estimator_mode_label": "ماذا تحتاج؟",

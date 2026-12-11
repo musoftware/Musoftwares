@@ -341,6 +341,7 @@ return [
   'estimator_timeline' => 'المدة التقديرية',
   'estimator_business_days' => '~:days يوم عمل',
   'estimator_scope' => 'نطاق المشروع',
+  'estimator_minimum_applied' => 'رفع للحد الأدنى لهذا النوع من المشاريع',
   'estimator_multi_discount' => 'خصم تعدد المنصات (10%)',
   'estimator_discuss_whatsapp' => 'ناقش النطاق عبر واتساب',
   'estimator_mode_label' => 'ماذا تحتاج؟',

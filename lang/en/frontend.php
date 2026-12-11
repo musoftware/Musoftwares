@@ -341,6 +341,7 @@ return [
   'estimator_timeline' => 'Estimated timeline',
   'estimator_business_days' => '~:days business days',
   'estimator_scope' => 'Architecture scope',
+  'estimator_minimum_applied' => 'Raised to the minimum for this kind of project',
   'estimator_multi_discount' => 'Multi-platform discount (10%)',
   'estimator_discuss_whatsapp' => 'Discuss scope on WhatsApp',
   'estimator_mode_label' => 'What do you need?',

@@ -90,6 +90,11 @@ function ModeSwitch({ mode, onChange }) {
     );
 }
 
+// The lowest price of a project of each kind: the same floor the AI chat's quote never goes below (config builder.project_types,
+// the smallest kind on each platform; EstimatorMinimumTest keeps the two equal). The estimator only floored everything at $50,
+// so a desktop program showed less here than the chat then quoted.
+const PLATFORM_MINIMUM_USD = { web: 40, landing: 1, mobile: 60, desktop: 80 };
+
 export default function ProjectEstimator({ exchangeRate = 50.0, showHeader = true, title = "Calculate Your Project Investment", subtitle = "Combine platforms and in-demand modules to calculate your transparent development estimate." }) {
     const [mode, setMode] = useState('new');
 
@@ -723,7 +728,11 @@ export default function ProjectEstimator({ exchangeRate = 50.0, showHeader = tru
         
         // Multi-Platform discount: 10% if 2 or more platforms selected
         const multiPlatformDiscount = selectedPlatforms.length >= 2 ? Math.round(subtotal * 0.10) : 0;
-        const finalTotalUsd = Math.max(50, subtotal - multiPlatformDiscount);
+        const priced = subtotal - multiPlatformDiscount;
+        const platformMinimum = Math.max(0, ...selectedPlatforms.map((p) => PLATFORM_MINIMUM_USD[p] || 0));
+        const finalTotalUsd = Math.max(50, platformMinimum, priced);
+        // what the minimum added on top of the items, shown as its own line so the total adds up
+        const minimumRaise = finalTotalUsd > priced ? finalTotalUsd - priced : 0;
 
         // Turnaround estimate: base 3 days + 1 day per 10 screens + 1 day per 3 addons
         const totalScreens = Object.values(platformScreens).reduce((a, b) => a + b, 0);
@@ -734,6 +743,7 @@ export default function ProjectEstimator({ exchangeRate = 50.0, showHeader = tru
             addonsCost,
             subtotal,
             multiPlatformDiscount,
+            minimumRaise,
             finalTotalUsd,
             finalTotalEgp: Math.round(finalTotalUsd * exchangeRate),
             estimatedDays,
@@ -1180,6 +1190,13 @@ Please let me know when we can review the technical specification!`;
                                     <div className="flex justify-between text-[#0071e3] font-semibold pt-2 border-t border-black/5">
                                         <span>{__('frontend.estimator_multi_discount')}</span>
                                         <span>-{formatPrice(costBreakdown.multiPlatformDiscount)}</span>
+                                    </div>
+                                )}
+
+                                {costBreakdown.minimumRaise > 0 && (
+                                    <div className="flex justify-between text-[#1d1d1f]/70 font-medium pt-2 border-t border-black/5">
+                                        <span>{__('frontend.estimator_minimum_applied')}</span>
+                                        <span>+{formatPrice(costBreakdown.minimumRaise)}</span>
                                     </div>
                                 )}
                             </div>
