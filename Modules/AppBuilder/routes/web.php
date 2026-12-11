@@ -139,6 +139,7 @@ Route::middleware(['web', 'auth', 'verified', 'admin'])->prefix('admin/builder')
     Route::post('/{project}/requests/{item}/reject', [AdminRequestController::class, 'reject'])->whereNumber('item')->name('requests.reject');
     Route::post('/{project}/requests/{item}/rollback', [AdminRequestController::class, 'rollback'])->whereNumber('item')->name('requests.rollback');
     Route::post('/{project}/release', [AdminImportController::class, 'release'])->name('release');
+    Route::post('/{project}/own-work', [AdminImportController::class, 'ownWork'])->name('own-work');
     Route::get('/{project}/release', [AdminImportController::class, 'showProject']);
     Route::get('/{project}', [AdminBuilderController::class, 'show'])->name('show');
     // a file the customer sent in the chat, so the owner can open it

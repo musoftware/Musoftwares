@@ -4,6 +4,7 @@ namespace Modules\AppBuilder\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Modules\AppBuilder\Http\Requests\ImportProjectRequest;
 use Modules\AppBuilder\Models\BuilderProject;
 use Modules\AppBuilder\Services\ProjectImports;
@@ -30,6 +31,15 @@ class AdminImportController extends Controller
 
         return redirect()->route('admin.builder.show', $project)
             ->with($started ? 'success' : 'error', __($started ? 'builder.admin.release_started' : 'builder.admin.release_not_started'));
+    }
+
+    /** Marks an imported project as the owner's own work (or not), which decides who pays for its next builds. */
+    public function ownWork(Request $request, BuilderProject $project): RedirectResponse
+    {
+        abort_unless($project->isOwnerImport(), 404);
+        $project->update($request->validate(['own_work' => ['required', 'boolean']]));
+
+        return redirect()->route('admin.builder.show', $project);
     }
 
     /** The release address opened in the browser (a refresh, a copied link) goes back to the project. */

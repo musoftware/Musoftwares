@@ -78,6 +78,7 @@ class BuilderProject extends Model
         'released_at' => 'datetime',
         'release_asked_at' => 'datetime',
         'deploy_enabled' => 'boolean',
+        'own_work' => 'boolean',
         'customer_project' => 'boolean',
         'inspection_paid' => 'decimal:2',
         'released_version' => 'integer',
@@ -206,6 +207,20 @@ class BuilderProject extends Model
     public function isOwnerImport(): bool
     {
         return $this->isImported() && ! $this->customer_project;
+    }
+
+    /**
+     * An import the owner works on themselves: the build machine may use the owner's Claude plan. Once a customer's
+     * account is on the chat, the customer is the one asking, and a personal plan must never serve another person.
+     */
+    public function runsOnOwnerPlan(): bool
+    {
+        return $this->own_work && $this->isOwnerImport() && ! $this->hasCustomerAccount();
+    }
+
+    public function hasCustomerAccount(): bool
+    {
+        return $this->user !== null && ! $this->user->isAdmin();
     }
 
     /** Delivered changes not yet pushed to GitHub and deployed. */

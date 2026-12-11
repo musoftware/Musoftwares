@@ -56,6 +56,31 @@ class ProjectImportTest extends TestCase
         return BuilderProject::firstOrFail();
     }
 
+    public function test_an_import_uses_the_owners_claude_plan_until_a_customer_is_on_its_chat(): void
+    {
+        $project = $this->imported('manual');
+        $claim = function () use ($project) {
+            $project->refresh()->update(['status' => BuilderProject::QUEUED, 'job_kind' => BuilderProject::JOB_BUILD, 'paid_at' => now()]);
+            $job = $this->postJson('/api/builder/worker/claim', [], $this->worker())->assertOk();
+            // the build ends, so the next one can be taken
+            $this->postJson('/api/builder/worker/jobs/'.$project->uuid.'/complete', ['summary' => 'Done.', 'cost_usd' => 1], $this->worker())->assertOk();
+
+            return $job;
+        };
+        $claim()->assertJsonPath('job.own_work', true);
+
+        // a customer cannot change the switch
+        $this->actingAs($this->customer)->post('/admin/builder/'.$project->uuid.'/own-work', ['own_work' => false]);
+        $this->assertTrue($project->refresh()->own_work);
+
+        $this->actingAs($this->admin())->post('/admin/builder/'.$project->uuid.'/own-work', ['own_work' => false])->assertRedirect();
+        $claim()->assertJsonPath('job.own_work', false);
+
+        // the customer is on the chat: their changes go to the API, whatever the switch says
+        $project->refresh()->update(['own_work' => true, 'user_id' => $this->customer->id]);
+        $claim()->assertJsonPath('job.own_work', false);
+    }
+
     /** The worker takes the import and reports what it found; the chat is then ready for the customer. */
     private function imported(string $mode): BuilderProject
     {

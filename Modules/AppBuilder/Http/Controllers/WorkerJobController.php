@@ -76,6 +76,8 @@ class WorkerJobController extends Controller
             // the owner's import (its own GitHub and server); a customer's own project is delivered as files
             'imported' => $project->isOwnerImport(),
             'customer_project' => (bool) $project->customer_project,
+            // the owner's own work: the worker may use the owner's Claude plan for it
+            'own_work' => $project->runsOnOwnerPlan(),
             'import_url' => $project->import_url,
             // a change is released inside its own build only in "after every change" mode
             'release_now' => $project->isOwnerImport() && $project->release_mode === BuilderProject::RELEASE_EACH,

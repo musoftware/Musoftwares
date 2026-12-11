@@ -164,6 +164,8 @@ class AdminBuilderController extends Controller
             'release_after_changes' => $project->release_after_changes,
             'release_quiet_minutes' => $project->release_quiet_minutes,
             'deploy_enabled' => $project->deploy_enabled,
+            'own_work' => $project->own_work,
+            'has_customer_account' => $project->hasCustomerAccount(),
             // the build deploys by itself only with a way into the server among the access details
             'server_access' => $project->secrets()->whereIn('name', ['ssh_host', 'ftp_host'])->exists(),
             'version' => (int) $project->version,
