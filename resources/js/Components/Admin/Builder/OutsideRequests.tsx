@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { t } from '@/Components/Admin/SoftwareStore/t';
 
 /** A request that came from outside the site (a WhatsApp work group). Only the owner sees it. */
@@ -17,6 +17,9 @@ export interface OutsideRequest {
     progress_percent: number | null;
     url: string | null;
     project_url: string | null;
+    publish: { status: 'requested' | 'running' | 'done' | 'failed' | null; note: string | null };
+    publish_url: string | null;
+    staging_url: string | null;
 }
 
 const STATUS: Record<OutsideRequest['status'], [string, string]> = {
@@ -28,6 +31,19 @@ const STATUS: Record<OutsideRequest['status'], [string, string]> = {
     failed: ['Not finished', 'ما اكتملش'],
     ignored: ['Ignored', 'اتجاهل'],
 };
+
+const PUBLISH: Record<string, [string, string]> = {
+    requested: ['Publishing was asked, waiting for the machine', 'مطلوب نشره، بينتظر الجهاز'],
+    running: ['Publishing now', 'بيتنشر دلوقتي'],
+    done: ['Published to production', 'اتنشر على الإنتاج'],
+    failed: ['Publishing failed', 'النشر فشل'],
+};
+
+/** Typed on purpose: a click alone never changes the live program. */
+function publish(url: string) {
+    const word = window.prompt(t('This changes the real program. Type PUBLISH to confirm', 'ده بيغيّر البرنامج الحقيقي. اكتب PUBLISH للتأكيد'));
+    if (word) router.post(url, { confirm: word }, { preserveScroll: true });
+}
 
 /** Other people wrote much of this, so it is all shown as plain text. */
 export default function OutsideRequests({ items, workPage }: { items: OutsideRequest[]; workPage: boolean }) {
@@ -49,6 +65,13 @@ export default function OutsideRequests({ items, workPage }: { items: OutsideReq
                     {item.question && <p className="whitespace-pre-wrap text-amber-700 wrap-anywhere" dir="auto">{item.question.text}</p>}
                     {item.summary && <p className="whitespace-pre-wrap wrap-anywhere" dir="auto">{item.summary}</p>}
                     {item.error && <p className="whitespace-pre-wrap text-red-700 wrap-anywhere" dir="ltr">{item.error}</p>}
+                    {item.publish.status && <p className="font-semibold">{t(...PUBLISH[item.publish.status])}{item.publish.note ? <span className="block whitespace-pre-wrap font-normal wrap-anywhere" dir="auto">{item.publish.note}</span> : null}</p>}
+                    {item.status === 'done' && (
+                        <p className="flex flex-wrap items-center gap-3">
+                            {item.staging_url && <a href={item.staging_url} target="_blank" rel="noopener noreferrer" className="min-h-11 rounded-lg border border-slate-300 px-4 py-2.5 font-semibold">{t('Open the trial copy', 'افتح نسخة التجربة')}</a>}
+                            {item.publish_url && <button type="button" className="min-h-11 rounded-lg bg-slate-900 px-4 font-semibold text-white" onClick={() => publish(item.publish_url as string)}>{t('Publish the change to production', 'انشر التعديل على الإنتاج')}</button>}
+                        </p>
+                    )}
                     <p className="flex flex-wrap gap-x-4 gap-y-1">
                         <span className="text-slate-500 wrap-anywhere" dir="ltr">{item.review_branch}</span>
                         {item.branch_url && <a href={item.branch_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline">{t('Review the changes', 'راجع التعديلات')}</a>}

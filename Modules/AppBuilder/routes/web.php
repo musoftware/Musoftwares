@@ -19,6 +19,7 @@ use Modules\AppBuilder\Http\Controllers\SubscriptionHostController;
 use Modules\AppBuilder\Http\Controllers\SystemSubscriptionController;
 use Modules\AppBuilder\Http\Controllers\SystemTrialController;
 use Modules\AppBuilder\Http\Controllers\SystemTrialWorkerController;
+use Modules\AppBuilder\Http\Controllers\Admin\AdminPublishController;
 use Modules\AppBuilder\Http\Controllers\IntakeController;
 use Modules\AppBuilder\Http\Controllers\WorkerJobController;
 use Modules\AppBuilder\Http\Middleware\AuthenticateBuilderWorker;
@@ -96,6 +97,8 @@ Route::middleware([AuthenticateBuilderWorker::class, SubstituteBindings::class, 
         Route::post('/claim', [WorkerJobController::class, 'claim'])->name('claim');
         Route::get('/intake', [IntakeController::class, 'index'])->name('intake.index');
         Route::post('/intake', [IntakeController::class, 'store'])->name('intake');
+        Route::get('/publishes', [IntakeController::class, 'publishes'])->name('publishes');
+        Route::post('/publishes/{source}/{id}', [IntakeController::class, 'publishState'])->whereAlpha('source')->whereNumber('id')->name('publishes.state');
         Route::post('/intake/{source}/{id}/events', [IntakeController::class, 'events'])->whereAlpha('source')->whereNumber('id')->name('intake.events');
         Route::post('/intake/{source}/{id}/approve', [IntakeController::class, 'approve'])->whereAlpha('source')->whereNumber('id')->name('intake.approve');
         Route::post('/intake/{source}/{id}/ignore', [IntakeController::class, 'ignore'])->whereAlpha('source')->whereNumber('id')->name('intake.ignore');
@@ -146,6 +149,7 @@ Route::middleware(['web', 'auth', 'verified', 'admin'])->prefix('admin/builder')
     Route::post('/{project}/requests/{item}/reject', [AdminRequestController::class, 'reject'])->whereNumber('item')->name('requests.reject');
     Route::post('/{project}/requests/{item}/rollback', [AdminRequestController::class, 'rollback'])->whereNumber('item')->name('requests.rollback');
     Route::post('/{project}/release', [AdminImportController::class, 'release'])->name('release');
+    Route::post('/{project}/publish/{id}', [AdminPublishController::class, 'store'])->whereNumber('id')->name('publish');
     Route::post('/{project}/own-work', [AdminImportController::class, 'ownWork'])->name('own-work');
     Route::post('/{project}/staging-url', [AdminImportController::class, 'stagingUrl'])->name('staging-url');
     Route::get('/{project}/release', [AdminImportController::class, 'showProject']);

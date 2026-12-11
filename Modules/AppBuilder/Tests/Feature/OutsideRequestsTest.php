@@ -307,6 +307,28 @@ class OutsideRequestsTest extends TestCase
         $this->assertStringNotContainsString('الأيقونات', json_encode($theirs->json(), JSON_UNESCAPED_UNICODE));
     }
 
+    public function test_the_owner_publishes_a_finished_change_with_a_typed_confirmation_and_only_the_owner(): void
+    {
+        $this->send();
+        $this->approve();
+        $claim = $this->claim();
+        $this->machine('POST', 'jobs/'.$claim['uuid'].'/complete', ['summary' => 'Done.', 'cost_usd' => 1, 'ideas' => '', 'review_url' => self::BRANCH_URL])->assertOk();
+        $publish = '/admin/builder/'.$this->project->uuid.'/publish/7';
+
+        // a customer cannot; the owner cannot without typing the word
+        $this->actingAs($this->customer)->postJson($publish, ['confirm' => 'PUBLISH'])->assertForbidden();
+        $this->actingAs($this->owner)->postJson($publish, ['confirm' => 'yes'])->assertStatus(422);
+        $this->postJson($publish, ['confirm' => 'PUBLISH'])->assertOk();
+        // once
+        $this->postJson($publish, ['confirm' => 'PUBLISH'])->assertStatus(409);
+
+        $todo = $this->machine('GET', 'publishes')->assertOk()->json('publishes');
+        $this->assertSame([['source' => 'whatsapp', 'id' => 7, 'project' => $this->project->uuid, 'branch' => 'musoftware/wa-7', 'group' => 'Pharmacy group']], $todo);
+        $this->machine('POST', 'publishes/whatsapp/7', ['status' => 'done', 'note' => 'ok'])->assertOk();
+        $this->assertSame([], $this->machine('GET', 'publishes')->json('publishes'));
+        $this->assertSame('done', BuilderIntake::sole()->publish_status);
+    }
+
     public function test_the_work_chat_has_no_customer_page_for_anyone(): void
     {
         $this->send();

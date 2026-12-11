@@ -23,6 +23,7 @@
         .msg{margin:0 0 24px;white-space:pre-wrap;overflow-wrap:anywhere}
         .msg.team{border-inline-start:3px solid var(--ink);padding-inline-start:12px}
         .owner-event{margin:0 0 12px;padding:10px 14px;background:#fff6d6;border:1px solid #ecd06f;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+        .owner-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
         .owner-event .when{display:block;font-size:13px;font-weight:600;color:#6b5a14;margin-bottom:2px}
         .msg .who{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:2px}
         .msg.user{margin-inline-start:auto;max-width:85%;width:fit-content;background:var(--soft);padding:10px 16px;border-radius:18px}
@@ -1144,6 +1145,21 @@
         const node = el('div', {class: 'owner-event'});
         node.append(el('span', {class: 'when'}, when + ' · ' + event.label), event.text);
         if (event.url) node.append(' ', el('a', {href: event.url, target: '_blank', rel: 'noopener'}, event.url_label));
+        if (event.publish) {
+            const row = el('div', {class: 'owner-actions'});
+            if (event.publish.staging) row.append(el('a', {href: event.publish.staging, target: '_blank', rel: 'noopener', class: 'btn ghost'}, event.publish.staging_label));
+            const button = el('button', {type: 'button', class: 'btn'}, event.publish.label);
+            button.addEventListener('click', async () => {
+                // typed on purpose: a click alone never changes the live program
+                const word = window.prompt(event.publish.confirm);
+                if (!word) return;
+                button.disabled = true;
+                try { await call(event.publish.url, {confirm: word}); state = await call(BASE + '/' + state.uuid + '/state'); render(); }
+                catch (error) { showError(error.message); button.disabled = false; }
+            });
+            row.append(button);
+            node.append(row);
+        }
         return node;
     }
 

@@ -29,7 +29,7 @@ class OwnerFeed
         $active = false;
         foreach ($items as $item) {
             $state = $this->requests->state($item);
-            $active = $active || in_array($state['status'], ['queued', 'running', 'asking'], true);
+            $active = $active || in_array($state['status'], ['queued', 'running', 'asking'], true) || in_array($item->publish_status, ['requested', 'running'], true);
             $request = $item->request()->first();
             $work = $request?->project;
             $name = __('builder.work_request', ['id' => $item->local_id, 'group' => $item->group_name]);
@@ -37,8 +37,9 @@ class OwnerFeed
 
             // the group's own words and what was written back, each at its own time
             foreach ((array) $item->events as $event) {
-                $said = ($event['kind'] ?? '') === 'client';
-                $events[] = $this->event(Carbon::createFromTimestampMs((int) ($event['at'] ?? 0)), __($said ? 'builder.feed_label_client' : 'builder.feed_label_sent'), ($said ? ($event['from'] ?? '').': ' : '').($event['text'] ?? ''));
+                $kind = $event['kind'] ?? '';
+                $said = $kind === 'client';
+                $events[] = $this->event(Carbon::createFromTimestampMs((int) ($event['at'] ?? 0)), __($said ? 'builder.feed_label_client' : ($kind === 'system' ? 'builder.feed_label_system' : 'builder.feed_label_sent')), ($said ? ($event['from'] ?? '').': ' : '').($event['text'] ?? ''));
             }
             $events[] = $this->event($item->created_at, __('builder.feed_label_new'), $name, $url);
             if ($request?->approved_at) {
@@ -48,7 +49,15 @@ class OwnerFeed
                 $events[] = $line;
             }
             if ($state['status'] === 'done') {
-                $events[] = $this->event($item->updated_at, __('builder.feed_label_done'), $name.($state['summary'] ? "\n".Str::limit($state['summary'], 600) : ''), $item->branch_url ?: $url, $item->branch_url ? __('builder.work_branch') : null);
+                $done = $this->event($item->updated_at, __('builder.feed_label_done'), $name.($state['summary'] ? "\n".Str::limit($state['summary'], 600) : ''), $item->branch_url ?: $url, $item->branch_url ? __('builder.work_branch') : null);
+                // the owner's button, once the change is finished and until it is published: the trial copy first, then publish
+                if (in_array($item->publish_status, [null, 'failed'], true)) {
+                    $done['publish'] = ['url' => route('admin.builder.publish', [$project, $item->local_id]), 'label' => __('builder.publish_button'), 'confirm' => __('builder.publish_confirm'), 'staging' => $project->staging_url, 'staging_label' => __('builder.staging_open')];
+                }
+                $events[] = $done;
+            }
+            if ($item->publish_status) {
+                $events[] = $this->event($item->updated_at, __('builder.feed_label_publish'), $name."\n".__('builder.publish_status_'.$item->publish_status).($item->publish_note ? "\n".Str::limit($item->publish_note, 500) : ''));
             }
             if ($state['status'] === 'failed') {
                 $events[] = $this->event($item->updated_at, __('builder.feed_label_failed'), $name."\n".Str::limit((string) $state['error'], 400), $url);

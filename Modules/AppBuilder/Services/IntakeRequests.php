@@ -175,6 +175,7 @@ class IntakeRequests
             'error' => $chat?->error,
             'review_branch' => $item->reviewBranch(),
             'branch_url' => $item->branch_url,
+            'publish' => ['status' => $item->publish_status, 'note' => $item->publish_note],
             'progress_percent' => $status === 'running' ? $chat->progress_percent : null,
             'updated_at' => ($chat?->updated_at ?? $item->updated_at)?->toIso8601String(),
         ];
@@ -232,14 +233,24 @@ class IntakeRequests
 
         return array_values(array_map(function (BuilderIntake $item): array {
             $chat = $item->request()->first()?->project;
+            $state = $this->state($item);
 
-            return $this->state($item) + [
+            return $state + [
                 'group' => $item->group_name,
                 'text' => $item->text,
                 'url' => $chat ? route('admin.builder.show', $chat) : null,
+                // the owner's "publish this change" and the trial copy to look at first
+                'publish_url' => $state['status'] === 'done' && in_array($item->publish_status, [null, 'failed'], true) ? route('admin.builder.publish', [$this->parentOf($item) ?? $chat, $item->local_id]) : null,
+                'staging_url' => $this->parentOf($item)?->staging_url,
                 'project_url' => $chat?->parent ? route('admin.builder.show', $chat->parent) : null,
             ];
         }, $items));
+    }
+
+    /** The customer's project this request belongs to (its own page holds the release settings and the trial address). */
+    private function parentOf(BuilderIntake $item): ?BuilderProject
+    {
+        return $item->project_uuid ? BuilderProject::where('uuid', $item->project_uuid)->first() : null;
     }
 
     private function of(BuilderProject $chat): ?BuilderIntake

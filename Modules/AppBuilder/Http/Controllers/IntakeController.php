@@ -42,13 +42,40 @@ class IntakeController extends Controller
         return $this->stateOf($this->requests->put($report));
     }
 
+    /** The changes the owner asked to publish, for the build machine to do. */
+    public function publishes(): JsonResponse
+    {
+        return response()->json(['publishes' => BuilderIntake::where('publish_status', 'requested')->orderBy('id')->limit(10)->get()->map(fn (BuilderIntake $item) => [
+            'source' => $item->source,
+            'id' => $item->local_id,
+            'project' => $item->project_uuid,
+            'branch' => $item->reviewBranch(),
+            'group' => $item->group_name,
+        ])->values()]);
+    }
+
+    /** How the publishing went; the owner hears it. */
+    public function publishState(Request $request, string $source, int $id, \Modules\AppBuilder\Services\OwnerAlerts $alerts): JsonResponse
+    {
+        $data = $request->validate(['status' => ['required', Rule::in(['running', 'done', 'failed'])], 'note' => ['nullable', 'string', 'max:4000']]);
+        $item = $this->find($source, $id);
+        abort_unless(in_array($item->publish_status, ['requested', 'running'], true), 409);
+        $item->update(['publish_status' => $data['status'], 'publish_note' => $data['note'] ?? null]);
+        $project = $item->project_uuid ? \Modules\AppBuilder\Models\BuilderProject::where('uuid', $item->project_uuid)->first() : null;
+        if ($project && $data['status'] !== 'running') {
+            $alerts->send($project, __('builder.publish_'.$data['status'], ['id' => $item->local_id]).($data['note'] ? "\n".\Illuminate\Support\Str::limit($data['note'], 500) : ''));
+        }
+
+        return $this->stateOf($item);
+    }
+
     /** What happened in the outside conversation, for the owner's timeline: it replaces the list, at any stage of the request. */
     public function events(Request $request, string $source, int $id): JsonResponse
     {
         $data = $request->validate([
             'events' => ['required', 'array', 'max:150'],
             'events.*.at' => ['required', 'integer', 'min:1'],
-            'events.*.kind' => ['required', Rule::in(['client', 'sent'])],
+            'events.*.kind' => ['required', Rule::in(['client', 'sent', 'system'])],
             'events.*.from' => ['nullable', 'string', 'max:60'],
             'events.*.text' => ['required', 'string', 'max:1200'],
         ]);
