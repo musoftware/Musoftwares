@@ -61,7 +61,7 @@ class UnpaidWorkWatch
     /** A change without payment is right only when it is free and its program is paid and in its free time. */
     private function freeChangeAllowed(BuilderRequest $request): bool
     {
-        return $request->free && ($request->project->isUnderWarranty() || $request->project->isOwnerImport());
+        return $request->free && ($request->project->isUnderWarranty() || $request->project->isOwnerImport() || $request->project->isOutsideWork());
     }
 
     private function report(BuilderProject $project, string $key, string $line): void

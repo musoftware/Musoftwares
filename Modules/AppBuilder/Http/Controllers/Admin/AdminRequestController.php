@@ -66,7 +66,7 @@ class AdminRequestController extends Controller
     /** A test push to every admin's devices, so the owner sees the alerts really arrive. */
     public function testPush(OwnerAlerts $alerts): RedirectResponse
     {
-        $project = BuilderProject::latest('id')->firstOrFail();
+        $project = BuilderProject::whereNull('outside_source')->latest('id')->firstOrFail();
         $sent = $alerts->send($project, 'Test notification from the AI builder: tap to open the projects list.', route('admin.builder.index'));
         abort_if($sent === 0, 409, 'No admin account to send to.');
 

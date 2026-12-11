@@ -142,7 +142,7 @@ class AiPageImage
 
     private function programsBuilt(): int
     {
-        return BuilderProject::whereNotNull('built_at')->count();
+        return BuilderProject::whereNotNull('built_at')->whereNull('outside_source')->count();
     }
 
     private function removeOld(string $locale, string $keep): void

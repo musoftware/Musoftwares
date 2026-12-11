@@ -13,6 +13,7 @@ use Modules\AppBuilder\Models\BuilderAttachment;
 use Modules\AppBuilder\Models\BuilderProject;
 use Illuminate\Http\Request;
 use Modules\AppBuilder\Services\BuildQuestions;
+use Modules\AppBuilder\Services\IntakeRequests;
 use Modules\AppBuilder\Services\JobQueue;
 use Modules\AppBuilder\Services\ProjectSecrets;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -42,6 +43,7 @@ class WorkerJobController extends Controller
         $title = app(\Modules\AppBuilder\Services\ProjectRequests::class)->buildTitle($project) ?? $project->title;
         // the owner hears on Telegram when the worker starts a job, as he hears when it ends
         app(\Modules\AppBuilder\Services\OwnerAlerts::class)->send($project, 'The worker started ('.($project->job_kind ?: BuilderProject::JOB_BUILD).', try '.$project->attempts.'): '.$title);
+        app(IntakeRequests::class)->tell($project);
 
         return response()->json(['job' => [
             'uuid' => $project->uuid,
@@ -65,7 +67,7 @@ class WorkerJobController extends Controller
             'starter' => $project->hasDelivery() ? null : $project->starter,
             // a program learned from an earlier paid project: the worker copies that project's code, cleaned
             'starter_source' => $project->hasDelivery() ? null : (app(\Modules\AppBuilder\Services\Starters::class)->find($project->starter)['source_uuid'] ?? null),
-        ] + $this->importDetails($project)]);
+        ] + $this->importDetails($project) + app(IntakeRequests::class)->jobFields($project)]);
     }
 
     /** For a project the owner imported: where it comes from, its GitHub repo, and how its changes are released. */
@@ -74,7 +76,8 @@ class WorkerJobController extends Controller
         return [
             'kind' => $project->job_kind ?: BuilderProject::JOB_BUILD,
             // the owner's import (its own GitHub and server); a customer's own project is delivered as files
-            'imported' => $project->isOwnerImport(),
+            // outside work is done on a copy of an imported project, so the worker treats it as one
+            'imported' => $project->isOwnerImport() || $project->isOutsideWork(),
             'customer_project' => (bool) $project->customer_project,
             // the owner's own work: the worker may use the owner's Claude plan for it
             'own_work' => $project->runsOnOwnerPlan(),
@@ -167,7 +170,10 @@ class WorkerJobController extends Controller
         $this->assertBuilding($project);
         $text = trim((string) $request->validate(['question' => ['required', 'string', 'max:3000']])['question']);
 
-        return response()->json(['message_id' => $this->questions->ask($project, $text)->id]);
+        $message = $this->questions->ask($project, $text);
+        app(IntakeRequests::class)->tell($project);
+
+        return response()->json(['message_id' => $message->id]);
     }
 
     /** Answers since the question, plus the access details as they are now (the team may have just added one). */
@@ -255,6 +261,13 @@ class WorkerJobController extends Controller
         // the requests this build carried are done; the ones that became ready meanwhile start now
         $notDone = array_values(array_filter(array_map('intval', explode(',', (string) $request->validated('not_done')))));
         app(\Modules\AppBuilder\Services\ProjectRequests::class)->finish($project->refresh(), $request->validated('git_from'), $request->validated('git_to'), $notDone);
+        if ($project->isOutsideWork()) {
+            // it only ever goes to its review branch; a push that failed, or a release that should not be, is shown to the owner
+            $error = $request->boolean('released') || $request->boolean('deployed')
+                ? 'The worker reported a release or a deploy for work that must stay on its review branch. Check the repository and the server.'
+                : $request->validated('release_error');
+            app(IntakeRequests::class)->delivered($project->refresh(), $request->validated('review_url'), $error);
+        }
 
         return response()->json(['status' => 'delivered', 'version' => $project->refresh()->version]);
     }

@@ -1,0 +1,62 @@
+import React from 'react';
+import { Link } from '@inertiajs/react';
+import { t } from '@/Components/Admin/SoftwareStore/t';
+
+/** A request that came from outside the site (a WhatsApp work group). Only the owner sees it. */
+export interface OutsideRequest {
+    source: string;
+    id: number;
+    status: 'waiting' | 'queued' | 'running' | 'asking' | 'done' | 'failed' | 'ignored';
+    group: string;
+    text: string;
+    question: { id: number; text: string } | null;
+    summary: string | null;
+    error: string | null;
+    review_branch: string;
+    branch_url: string | null;
+    progress_percent: number | null;
+    url: string | null;
+    project_url: string | null;
+}
+
+const STATUS: Record<OutsideRequest['status'], [string, string]> = {
+    waiting: ['Waiting for your approval', 'مستني موافقتك'],
+    queued: ['In the queue', 'في الطابور'],
+    running: ['Being built', 'بيتنفّذ'],
+    asking: ['The engineer asks', 'المهندس بيسأل'],
+    done: ['Done, review the branch', 'خلص، راجع الـ branch'],
+    failed: ['Not finished', 'ما اكتملش'],
+    ignored: ['Ignored', 'اتجاهل'],
+};
+
+/** Other people wrote much of this, so it is all shown as plain text. */
+export default function OutsideRequests({ items, workPage }: { items: OutsideRequest[]; workPage: boolean }) {
+    if (!items.length) return null;
+
+    return (
+        <section className="space-y-3">
+            <h2 className="text-lg font-bold">{t('From WhatsApp (only you see these)', 'من الواتساب (إنت بس اللي بتشوفها)')}</h2>
+            {items.map((item) => (
+                <article key={`${item.source}-${item.id}`} className="space-y-2 rounded-xl border bg-white p-4 text-sm">
+                    <p className="font-semibold wrap-anywhere" dir="auto">
+                        #{item.id} · {item.group} · {t(...STATUS[item.status])}
+                        {item.progress_percent ? <span dir="ltr"> {item.progress_percent}%</span> : null}
+                    </p>
+                    <details open={workPage}>
+                        <summary className="cursor-pointer text-slate-500">{t('What was asked', 'المطلوب')}</summary>
+                        <p className="mt-1 whitespace-pre-wrap wrap-anywhere" dir="auto">{item.text}</p>
+                    </details>
+                    {item.question && <p className="whitespace-pre-wrap text-amber-700 wrap-anywhere" dir="auto">{item.question.text}</p>}
+                    {item.summary && <p className="whitespace-pre-wrap wrap-anywhere" dir="auto">{item.summary}</p>}
+                    {item.error && <p className="whitespace-pre-wrap text-red-700 wrap-anywhere" dir="ltr">{item.error}</p>}
+                    <p className="flex flex-wrap gap-x-4 gap-y-1">
+                        <span className="text-slate-500 wrap-anywhere" dir="ltr">{item.review_branch}</span>
+                        {item.branch_url && <a href={item.branch_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline">{t('Review the changes', 'راجع التعديلات')}</a>}
+                        {!workPage && item.url && <Link href={item.url} className="font-semibold text-blue-700 underline">{t('Open: approve, steps, commits, answer', 'افتح: الموافقة والخطوات والـ commits والرد')}</Link>}
+                        {workPage && item.project_url && <Link href={item.project_url} className="font-semibold text-blue-700 underline">{t('Back to the project', 'ارجع للمشروع')}</Link>}
+                    </p>
+                </article>
+            ))}
+        </section>
+    );
+}

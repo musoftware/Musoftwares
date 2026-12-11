@@ -1,0 +1,381 @@
+<?php
+
+namespace Modules\AppBuilder\Tests\Feature;
+
+use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Modules\AppBuilder\Models\BuilderIntake;
+use Modules\AppBuilder\Models\BuilderProject;
+use Modules\AppBuilder\Models\BuilderRequest;
+use Modules\AppBuilder\Notifications\BuilderOwnerAlert;
+use Modules\AppBuilder\Services\AdminChats;
+use Modules\AppBuilder\Services\Chat\ChatModel;
+use Modules\AppBuilder\Services\Chat\ChatTurn;
+use Modules\AppBuilder\Services\CrashRetries;
+use Modules\AppBuilder\Services\OwnerRollback;
+use Modules\AppBuilder\Services\ProjectImports;
+use Modules\AppBuilder\Services\ProjectRequests;
+use Modules\AppBuilder\Services\UnpaidWorkWatch;
+use Tests\TestCase;
+
+/** Requests from outside the site (a WhatsApp group): built by the normal job flow, seen by the owner only. */
+class OutsideRequestsTest extends TestCase
+{
+    use \Modules\AppBuilder\Tests\SignsInWithGoogle, RefreshDatabase;
+
+    private const TOKEN = 'worker-secret-token';
+
+    private const WORDS = 'عدلوا التقفيل SECRET-WORDS';
+
+    private const SPEC = "BRIEF-FROM-MACHINE\n<client_messages>عدلوا التقفيل</client_messages>";
+
+    private const BRANCH_URL = 'https://github.com/acme/shop/compare/main...musoftware/wa-7';
+
+    private BuilderProject $project;
+
+    private User $owner;
+
+    private object $model;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->signInWithGoogle();
+        Storage::fake('local');
+        Notification::fake();
+        Http::fake(['api.telegram.org/*' => Http::response(['ok' => true])]);
+        config(['builder.worker_token' => self::TOKEN, 'services.site_telegram.bot_token' => 'test-token', 'mail.default' => 'array', 'builder.retell_delivery' => true]);
+        $this->seed(RolesAndPermissionsSeeder::class);
+        $this->owner = User::factory()->google()->create(['onboarding_completed' => true, 'email_verified_at' => now()]);
+        $this->owner->assignRole('admin');
+        $this->owner->forceFill(['telegram_chat_id' => '12345'])->save();
+        $this->customer->forceFill(['telegram_chat_id' => '777'])->save();
+        // the customer's own program, brought in by the owner, with every release switch on and server access saved
+        $this->project = BuilderProject::create([
+            'ip' => '1.1.1.1', 'locale' => 'ar', 'currency' => 'USD', 'title' => 'Pharmacy', 'user_id' => $this->customer->id,
+            'client_email' => 'client@example.com', 'push_token' => 'customer-device',
+            'import_url' => 'https://drive.google.com/file/d/1AbCdEf/view', 'import_profile' => 'Laravel shop.', 'github_repo' => 'acme/shop',
+            'status' => BuilderProject::READY, 'version' => 1, 'released_version' => 1, 'imported_at' => now(), 'warranty_until' => now()->addMonth(),
+            'release_mode' => BuilderProject::RELEASE_EACH, 'deploy_enabled' => true,
+        ]);
+        $this->project->secrets()->create(['name' => 'ssh_host', 'value' => 'server.example.com', 'source' => 'team']);
+        $this->model = new class implements ChatModel
+        {
+            /** @var list<string> everything the site's AI was ever given */
+            public array $seen = [];
+
+            public function reply(string $system, array $turns): ChatTurn
+            {
+                $this->seen[] = $system.json_encode($turns, JSON_UNESCAPED_UNICODE);
+
+                return ChatTurn::fromArray(['reply' => 'أهلا', 'needs_team' => false]);
+            }
+        };
+        $this->app->instance(ChatModel::class, $this->model);
+        // the welcome mails of the new accounts are not what these tests look at
+        app('mailer')->getSymfonyTransport()->flush();
+    }
+
+    private function machine(string $method, string $path, array $data = [])
+    {
+        return $this->json($method, '/api/builder/worker/'.$path, $data, ['Authorization' => 'Bearer '.self::TOKEN]);
+    }
+
+    private function send(array $more = [])
+    {
+        return $this->machine('POST', 'intake', $more + ['source' => 'whatsapp', 'id' => 7, 'status' => 'waiting', 'project' => $this->project->uuid, 'group' => 'Pharmacy group', 'text' => self::WORDS, 'spec' => self::SPEC, 'budget_usd' => 8]);
+    }
+
+    private function approve()
+    {
+        return $this->machine('POST', 'intake/whatsapp/7/approve');
+    }
+
+    private function work(): BuilderProject
+    {
+        return BuilderProject::where('outside_source', 'whatsapp')->firstOrFail();
+    }
+
+    private function claim(): array
+    {
+        return $this->machine('POST', 'claim')->assertOk()->json('job');
+    }
+
+    private function state(): array
+    {
+        return $this->machine('GET', 'intake?source=whatsapp')->assertOk()->json('requests.0');
+    }
+
+    private function complete(array $more = [])
+    {
+        return $this->machine('POST', 'jobs/'.$this->work()->uuid.'/complete', $more + ['summary' => 'DONE-SUMMARY', 'cost_usd' => 2, 'review_url' => self::BRANCH_URL]);
+    }
+
+    /** @return list<string> the Telegram messages sent to this chat */
+    private function telegrams(string $chatId): array
+    {
+        return Http::recorded()->filter(fn (array $pair) => ($pair[0]['chat_id'] ?? null) === $chatId)->map(fn (array $pair) => $pair[0]['text'])->values()->all();
+    }
+
+    public function test_it_waits_for_the_owner_even_when_the_site_asks_no_approval(): void
+    {
+        config(['builder.owner_approval' => false]);
+
+        $this->send()->assertOk()->assertJsonPath('request.status', 'waiting')->assertJsonPath('request.review_branch', 'musoftware/wa-7');
+        $this->assertSame(0, app(ProjectRequests::class)->startAllWaiting());
+        $this->machine('POST', 'claim')->assertNoContent();
+
+        $telegrams = $this->telegrams('12345');
+        $this->assertCount(1, $telegrams);
+        $this->assertStringContainsString('نفذ 7', $telegrams[0]);
+        Notification::assertSentTo($this->owner, BuilderOwnerAlert::class);
+        $this->assertSame(0, app(UnpaidWorkWatch::class)->check());
+    }
+
+    public function test_the_claimed_job_is_marked_and_may_only_go_to_its_review_branch(): void
+    {
+        $this->send(['budget_usd' => 500]);
+        $this->approve()->assertOk()->assertJsonPath('request.status', 'queued');
+
+        $job = $this->claim();
+
+        $this->assertSame($this->work()->uuid, $job['uuid']);
+        $this->assertSame($this->project->uuid, $job['project_uuid']);
+        $this->assertSame(['source' => 'whatsapp', 'id' => 7], $job['intake']);
+        $this->assertSame('musoftware/wa-7', $job['review_branch']);
+        $this->assertSame(self::SPEC, $job['spec']);
+        $this->assertSame([false, false, true, true, 'build'], [$job['release_now'], $job['deploy'], $job['own_work'], $job['imported'], $job['kind']]);
+        $this->assertSame([], $job['secrets']);
+        $this->assertEquals(30, $job['budget_usd']);
+        $this->assertStringNotContainsString('group', $job['title']);
+        $this->assertSame('running', $this->state()['status']);
+    }
+
+    public function test_the_budget_is_never_below_one_dollar_and_the_switch_for_the_plan_counts(): void
+    {
+        $this->project->update(['own_work' => false]);
+        $this->send(['budget_usd' => 0]);
+        $this->approve();
+
+        $job = $this->claim();
+
+        $this->assertEquals(1, $job['budget_usd']);
+        $this->assertFalse($job['own_work']);
+    }
+
+    public function test_a_delivery_is_never_released_deployed_or_rolled_back(): void
+    {
+        $this->project->update(['release_mode' => BuilderProject::RELEASE_BATCH, 'release_after_changes' => 1]);
+        $this->send();
+        $this->approve();
+        $this->claim();
+        $this->complete(['git_from' => 'aaaaaaa1', 'git_to' => 'bbbbbbb2'])->assertOk();
+
+        $state = $this->state();
+        $this->assertSame(['done', 'DONE-SUMMARY', self::BRANCH_URL], [$state['status'], $state['summary'], $state['branch_url']]);
+        $work = $this->work();
+        $imports = app(ProjectImports::class);
+        $this->assertSame(0, $imports->queueDueReleases());
+        $this->assertFalse($imports->queueRelease($work, again: true));
+        $this->assertFalse($imports->askRelease($work));
+        $this->assertFalse(app(OwnerRollback::class)->queue($work, $work->requests()->first()));
+        $this->actingAs($this->owner)->post('/admin/builder/'.$work->uuid.'/release');
+        $this->machine('POST', 'claim')->assertNoContent();
+        $this->assertSame([1, 1, BuilderProject::READY], [$this->project->refresh()->version, $this->project->released_version, $this->project->status]);
+        // the site's own AI never read any of it, not even to retell the delivery
+        $this->assertSame([], $this->model->seen);
+        $done = collect($this->telegrams('12345'))->filter(fn (string $text) => str_contains($text, 'تم الانتهاء'));
+        $this->assertCount(1, $done);
+    }
+
+    public function test_a_worker_that_says_it_released_is_shown_to_the_owner(): void
+    {
+        $this->send();
+        $this->approve();
+        $this->claim();
+        $this->complete(['released' => 1, 'deployed' => 1, 'pull_request_url' => 'https://github.com/acme/shop/pull/1'])->assertOk();
+
+        $this->assertStringContainsString('must stay on its review branch', $this->state()['error']);
+        $this->assertNull($this->work()->released_at);
+    }
+
+    public function test_questions_are_answered_by_the_owner_or_from_the_group(): void
+    {
+        $this->send();
+        $this->approve();
+        $this->claim();
+        $job = 'jobs/'.$this->work()->uuid;
+        $first = $this->machine('POST', $job.'/question', ['question' => 'QUESTION-ONE?'])->assertOk()->json('message_id');
+
+        $state = $this->state();
+        $this->assertSame(['asking', ['id' => $first, 'text' => 'QUESTION-ONE?']], [$state['status'], $state['question']]);
+        $this->machine('POST', 'intake/whatsapp/7/answer', ['question_id' => $first + 100, 'text' => 'no', 'from' => 'owner'])->assertStatus(409);
+        $this->machine('POST', 'intake/whatsapp/7/answer', ['question_id' => $first, 'text' => 'from the group', 'from' => 'group'])->assertOk()->assertJsonPath('request.status', 'running');
+        $second = $this->machine('POST', $job.'/question', ['question' => 'QUESTION-TWO?'])->json('message_id');
+        $this->machine('POST', 'intake/whatsapp/7/answer', ['question_id' => $second, 'text' => 'from the owner', 'from' => 'owner'])->assertOk();
+
+        $answers = $this->machine('GET', $job.'/answers?after='.$first)->json('answers');
+        $this->assertSame(['customer', 'team'], array_column($answers, 'from'));
+        $this->assertCount(1, collect($this->telegrams('12345'))->filter(fn (string $text) => str_contains($text, 'بدأت الشغل')));
+    }
+
+    public function test_the_customer_sees_nothing_of_it_anywhere(): void
+    {
+        $this->send();
+        $this->approve();
+        $this->claim();
+        $work = $this->work();
+        $this->machine('POST', 'jobs/'.$work->uuid.'/progress', ['step' => 'writing', 'file' => 'SECRET-FILE.php'])->assertOk();
+        $this->machine('POST', 'jobs/'.$work->uuid.'/snapshot', ['percent' => 40, 'caption' => 'SECRET-CAPTION', 'plan' => "- [x] SECRET-PHASE\n- [ ] SECRET-NEXT"])->assertCreated();
+        $this->machine('POST', 'jobs/'.$work->uuid.'/question', ['question' => 'SECRET-QUESTION?'])->assertOk();
+        $this->actingAs($this->customer);
+        Cache::store('file')->put('telegram_builder_chat_777', $this->project->id, now()->addDay());
+
+        $clean = function (): void {
+            $state = $this->getJson('/ai/'.$this->project->uuid.'/state')->assertOk();
+            $state->assertJsonPath('waiting_for_answer', false)->assertJsonPath('progress', null)->assertJsonPath('progress_percent', null)->assertJsonPath('failed', false);
+            $this->assertSame([], $state->json('requests.items'));
+            foreach ([$state->getContent(), $this->get('/ai/'.$this->project->uuid)->assertOk()->getContent(), $this->get('/ai')->getContent(), $this->getJson('/api/mobile/ai/projects')->getContent()] as $page) {
+                $this->assertStringNotContainsString('SECRET', (string) $page);
+                $this->assertStringNotContainsString('WhatsApp request', (string) $page);
+            }
+        };
+        $clean();
+
+        // what the customer writes now is a normal chat line, never the answer to the engineer, and the AI gets none of it
+        $this->postJson('/ai/'.$this->project->uuid.'/messages', ['text' => 'hello'])->assertOk();
+        $this->assertTrue($work->refresh()->awaiting_answer);
+        $this->assertNotEmpty($this->model->seen);
+        foreach ($this->model->seen as $given) {
+            $this->assertStringNotContainsString('SECRET', $given);
+            $this->assertStringNotContainsString('BRIEF-FROM-MACHINE', $given);
+            $this->assertStringNotContainsString('WhatsApp request', $given);
+        }
+
+        $this->machine('POST', 'intake/whatsapp/7/answer', ['question_id' => $this->state()['question']['id'], 'text' => 'SECRET-ANSWER', 'from' => 'owner'])->assertOk();
+        $this->complete(['summary' => 'SECRET-SUMMARY'])->assertOk();
+        $this->actingAs($this->customer);
+        $clean();
+
+        // no mail, push or Telegram reached them
+        $this->assertStringNotContainsString('SECRET', collect(app('mailer')->getSymfonyTransport()->messages())->map->toString()->implode(''));
+        $this->assertCount(0, app('mailer')->getSymfonyTransport()->messages());
+        Notification::assertNotSentTo($this->customer, BuilderOwnerAlert::class);
+        foreach ($this->telegrams('777') as $text) {
+            $this->assertStringNotContainsString('SECRET', $text);
+        }
+    }
+
+    public function test_the_work_chat_has_no_customer_page_for_anyone(): void
+    {
+        $this->send();
+        $work = $this->work();
+
+        foreach ([null, $this->customer, $this->owner] as $viewer) {
+            $viewer ? $this->actingAs($viewer) : auth()->logout();
+            foreach (['', '/state', '/download', '/app', '/study', '/files/1'] as $path) {
+                $response = $this->getJson('/ai/'.$work->uuid.$path);
+                $this->assertContains($response->status(), $viewer ? [404] : [401, 404], $path);
+            }
+            if ($viewer) {
+                $this->postJson('/ai/'.$work->uuid.'/messages', ['text' => 'hi'])->assertNotFound();
+                $this->getJson('/api/mobile/ai/projects/'.$work->uuid)->assertNotFound();
+            }
+        }
+        $this->assertNull($work->refresh()->user_id);
+        $this->actingAs($this->customer)->get('/admin/builder/'.$work->uuid)->assertForbidden();
+        $this->get('/admin/builder/'.$this->project->uuid)->assertForbidden();
+    }
+
+    public function test_the_owner_reads_it_on_the_admin_pages_and_approves_there(): void
+    {
+        $this->send();
+        $work = $this->work();
+        $request = $work->requests()->first();
+        $this->actingAs($this->owner);
+
+        $this->get('/admin/builder/'.$this->project->uuid)->assertOk()
+            ->assertInertia(fn ($page) => $page->where('outsideWork', false)->where('outside.0.status', 'waiting')->where('outside.0.text', self::WORDS)->where('outside.0.url', route('admin.builder.show', $work)));
+        $this->get('/admin/builder/'.$work->uuid)->assertOk()
+            ->assertInertia(fn ($page) => $page->where('outsideWork', true)->where('import', null)->where('requests.0.id', $request->id)->where('outside.0.group', 'Pharmacy group'));
+        $this->assertFalse(app(AdminChats::class)->tab(BuilderProject::query(), 'customers')->pluck('id')->contains($work->id));
+        $this->assertFalse(app(AdminChats::class)->tab(BuilderProject::query(), 'paid')->pluck('id')->contains($work->id));
+
+        $this->post('/admin/builder/'.$work->uuid.'/requests/'.$request->id.'/approve', ['spec' => self::SPEC])->assertRedirect();
+
+        $this->assertSame('queued', $this->state()['status']);
+        $this->assertSame(self::SPEC, $this->claim()['spec']);
+    }
+
+    public function test_later_messages_change_a_waiting_request_but_not_an_approved_one(): void
+    {
+        $this->send();
+        $this->send(['text' => self::WORDS."\nكمان حاجة", 'spec' => 'Brief two'])->assertOk();
+        $this->assertSame('Brief two', BuilderRequest::first()->spec);
+        $this->assertCount(2, $this->telegrams('12345'));
+
+        $this->approve();
+        $this->send(['spec' => 'Sneaked in'])->assertOk()->assertJsonPath('request.status', 'queued');
+
+        $this->assertSame('Brief two', $this->claim()['spec']);
+        $this->assertSame(1, BuilderIntake::count());
+        $this->assertSame(1, BuilderRequest::count());
+    }
+
+    public function test_ignoring_and_a_failed_build(): void
+    {
+        $this->send(['id' => 8]);
+        $this->machine('POST', 'intake/whatsapp/8/ignore')->assertOk()->assertJsonPath('request.status', 'ignored');
+        $this->machine('POST', 'intake/whatsapp/8/approve')->assertStatus(409);
+        $this->send(['id' => 8])->assertOk()->assertJsonPath('request.status', 'ignored');
+        $this->machine('POST', 'claim')->assertNoContent();
+
+        $this->send();
+        $this->approve();
+        $this->claim();
+        $this->machine('POST', 'intake/whatsapp/7/ignore')->assertStatus(409);
+        $work = BuilderProject::where('outside_source', 'whatsapp')->latest('id')->first();
+        $this->machine('POST', 'jobs/'.$work->uuid.'/fail', ['error' => 'it broke', 'cost_usd' => 1])->assertOk();
+        $this->machine('GET', 'intake?source=whatsapp')->assertJsonPath('requests.0.status', 'failed')->assertJsonPath('requests.0.error', 'it broke');
+
+        $this->approve()->assertJsonPath('request.status', 'queued');
+        $this->claim();
+        $this->machine('POST', 'jobs/'.$work->uuid.'/fail', ['error' => 'again', 'cost_usd' => 1])->assertOk();
+        $this->machine('POST', 'intake/whatsapp/7/ignore')->assertOk();
+        $this->travel(1)->days();
+        $this->assertSame(0, app(CrashRetries::class)->retryAll());
+        $this->assertCount(0, app('mailer')->getSymfonyTransport()->messages());
+    }
+
+    public function test_it_waits_while_its_project_is_being_built(): void
+    {
+        $this->send();
+        $this->approve();
+        $this->project->update(['status' => BuilderProject::BUILDING, 'lease_expires_at' => now()->addHour()]);
+
+        $this->machine('POST', 'claim')->assertNoContent();
+
+        $this->project->update(['status' => BuilderProject::READY]);
+        $this->assertSame($this->work()->uuid, $this->claim()['uuid']);
+    }
+
+    public function test_only_the_worker_and_only_an_imported_project(): void
+    {
+        $this->postJson('/api/builder/worker/intake', [])->assertUnauthorized();
+        $this->getJson('/api/builder/worker/intake?source=whatsapp')->assertUnauthorized();
+        $this->postJson('/api/builder/worker/intake/whatsapp/7/approve')->assertUnauthorized();
+        $this->postJson('/api/builder/worker/intake/whatsapp/7/ignore')->assertUnauthorized();
+        $this->postJson('/api/builder/worker/intake/whatsapp/7/answer')->assertUnauthorized();
+        $built = BuilderProject::create(['ip' => '1.1.1.1', 'locale' => 'en', 'currency' => 'USD', 'status' => BuilderProject::READY, 'version' => 1]);
+
+        $this->send(['project' => $built->uuid])->assertStatus(422);
+
+        $this->assertSame(0, BuilderIntake::count());
+    }
+}

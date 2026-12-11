@@ -315,6 +315,10 @@ class ProjectPayment
      */
     public function tellOwner(BuilderProject $project, string $line, ?string $url = null, ?array $card = null): void
     {
+        // outside work has its own alerts (IntakeAlerts), with no mail
+        if ($project->isOutsideWork()) {
+            return;
+        }
         app(OwnerAlerts::class)->send($project, $line, $url, $card);
         try {
             Mail::raw($line."\n".route('builder.show', $project), fn ($mail) => $mail->to(AdminRecipients::emails())->subject('App builder: '.$line));

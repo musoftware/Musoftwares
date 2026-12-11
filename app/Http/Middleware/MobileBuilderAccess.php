@@ -19,7 +19,7 @@ class MobileBuilderAccess
         }
 
         $project = $request->route('project');
-        abort_if($project instanceof BuilderProject && $project->user_id !== $user->id && ! $user->isAdmin(), 404);
+        abort_if($project instanceof BuilderProject && ($project->isOutsideWork() || ($project->user_id !== $user->id && ! $user->isAdmin())), 404);
 
         return $next($request);
     }

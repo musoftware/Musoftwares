@@ -33,6 +33,8 @@ class OnlyProjectOwner
     public function handle(Request $request, Closure $next): Response
     {
         $project = $request->route('project');
+        // the work chat of an outside request has no customer page at all: the owner reads it on the admin page
+        abort_if($project instanceof BuilderProject && $project->isOutsideWork(), 404);
         if (! $project instanceof BuilderProject || $project->user_id === null || $this->startedHere($request, $project)) {
             return $next($request);
         }

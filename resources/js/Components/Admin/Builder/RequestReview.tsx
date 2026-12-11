@@ -135,7 +135,7 @@ function waitLine(item: ReviewItem): string {
 }
 
 /** An approved request is closed to one line; the owner opens it only to correct it or turn it down. */
-function OpenRequest(props: { uuid: string; item: ReviewItem; currency: string }) {
+function OpenRequest(props: { uuid: string; item: ReviewItem; currency: string; outsideWork: boolean }) {
     const { item } = props;
     if (!item.approved) {
         return (
@@ -157,7 +157,7 @@ function OpenRequest(props: { uuid: string; item: ReviewItem; currency: string }
 }
 
 /** One open request: the owner corrects what the engineer will read, then approves or turns it down. */
-function RequestForm({ uuid, item, currency }: { uuid: string; item: ReviewItem; currency: string }) {
+function RequestForm({ uuid, item, currency, outsideWork }: { uuid: string; item: ReviewItem; currency: string; outsideWork: boolean }) {
     const [words, setWords] = useState(item.customer_words || '');
     const [spec, setSpec] = useState(item.spec || '');
     const [amount, setAmount] = useState(String(item.amount));
@@ -169,7 +169,7 @@ function RequestForm({ uuid, item, currency }: { uuid: string; item: ReviewItem;
     const approve = () => router.post(`${base}/approve`, changes, done('Approved', 'اتوافق عليه'));
     const save = () => router.post(`${base}/save`, changes, done('Saved', 'اتحفظ'));
     const reject = () => {
-        if (!window.confirm(t('Turn this request down? The customer reads your note.', 'ترفض الطلب ده؟ العميل هيقرا ملاحظتك.'))) return;
+        if (!window.confirm(outsideWork ? t('Turn this request down?', 'ترفض الطلب ده؟') : t('Turn this request down? The customer reads your note.', 'ترفض الطلب ده؟ العميل هيقرا ملاحظتك.'))) return;
         router.post(`${base}/reject`, { note }, done('Turned down', 'اترفض'));
     };
 
@@ -177,7 +177,7 @@ function RequestForm({ uuid, item, currency }: { uuid: string; item: ReviewItem;
         <>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="font-semibold" dir="auto">{item.title}</h3>
-                <span className="text-sm text-slate-600" dir="ltr">{priceLine(item, currency)}</span>
+                {!outsideWork && <span className="text-sm text-slate-600" dir="ltr">{priceLine(item, currency)}</span>}
             </div>
             <p className="text-sm text-slate-500">
                 {item.kind === 'fix' ? t('Fix', 'تصليح') : t('New work', 'تطوير')}
@@ -185,12 +185,14 @@ function RequestForm({ uuid, item, currency }: { uuid: string; item: ReviewItem;
                 {' · '}{waitLine(item)}
             </p>
 
+            {!outsideWork && (
+                <label className="block space-y-1">
+                    <span className="text-sm font-semibold">{t("The customer's words (the engineer reads them as they are)", 'كلام العميل (المهندس بيقراه زي ما هو)')}</span>
+                    <textarea value={words} onChange={(event) => setWords(event.target.value)} rows={4} dir="auto" className="w-full rounded-lg border p-2" />
+                </label>
+            )}
             <label className="block space-y-1">
-                <span className="text-sm font-semibold">{t("The customer's words (the engineer reads them as they are)", 'كلام العميل (المهندس بيقراه زي ما هو)')}</span>
-                <textarea value={words} onChange={(event) => setWords(event.target.value)} rows={4} dir="auto" className="w-full rounded-lg border p-2" />
-            </label>
-            <label className="block space-y-1">
-                <span className="text-sm font-semibold">{t("The chat's note for the engineer", 'ملاحظة الشات للمهندس')}</span>
+                <span className="text-sm font-semibold">{outsideWork ? t('The brief the engineer reads', 'الـ brief اللي المهندس هيقراه') : t("The chat's note for the engineer", 'ملاحظة الشات للمهندس')}</span>
                 <textarea value={spec} onChange={(event) => setSpec(event.target.value)} rows={6} dir="auto" className="w-full rounded-lg border p-2 text-sm" />
             </label>
             {item.status === 'unpaid' && !item.free && (
@@ -211,9 +213,9 @@ function RequestForm({ uuid, item, currency }: { uuid: string; item: ReviewItem;
             </div>
             {rejecting && (
                 <div className="space-y-2">
-                    <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={2} dir="auto"
+                    {!outsideWork && <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={2} dir="auto"
                         placeholder={t('Why (the customer reads it). Empty sends a polite default.', 'السبب (العميل هيقراه). لو فاضي هيتبعت رد مهذب جاهز.')}
-                        className="w-full rounded-lg border p-2" />
+                        className="w-full rounded-lg border p-2" />}
                     <button type="button" onClick={reject} className="min-h-11 rounded-lg bg-red-700 px-5 font-semibold text-white">{t('Turn it down', 'ارفضه')}</button>
                 </div>
             )}
@@ -249,7 +251,7 @@ function Queue({ items }: { items: ReviewItem[] }) {
 }
 
 /** Every request of this project; the open ones first, each opened straight from the owner's push. */
-export default function RequestReview({ uuid, items, currency, release }: { uuid: string; items: ReviewItem[]; currency: string; release: ReleaseFacts | null }) {
+export default function RequestReview({ uuid, items, currency, release, outsideWork }: { uuid: string; items: ReviewItem[]; currency: string; release: ReleaseFacts | null; outsideWork: boolean }) {
     // the push opens this page at #request-N; Inertia draws after the browser tried to scroll, so scroll again
     useEffect(() => {
         const target = window.location.hash ? document.querySelector(window.location.hash) : null;
@@ -264,7 +266,7 @@ export default function RequestReview({ uuid, items, currency, release }: { uuid
         <section className="space-y-3">
             <h2 className="text-lg font-bold">{t('Requests', 'الطلبات')}</h2>
             <Queue items={items} />
-            {open.map((item) => <OpenRequest key={item.id} uuid={uuid} item={item} currency={currency} />)}
+            {open.map((item) => <OpenRequest key={item.id} uuid={uuid} item={item} currency={currency} outsideWork={outsideWork} />)}
             {closed.length > 0 && (
                 <details className="rounded-xl border bg-white p-4">
                     <summary className="cursor-pointer font-semibold">{t(`Started or done (${closed.length})`, `بدأت أو خلصت (${closed.length})`)}</summary>

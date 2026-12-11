@@ -60,7 +60,8 @@ class BuilderRequest extends Model
     /** The owner read what goes to the engineer and agreed (or the site does not ask the owner). */
     public function isApproved(): bool
     {
-        return $this->approved_at !== null || ! config('builder.owner_approval');
+        // what came from outside the site always needs the owner's yes
+        return $this->approved_at !== null || (! config('builder.owner_approval') && ! $this->project?->isOutsideWork());
     }
 
     /** Paid or free, and only the owner's yes is missing. */

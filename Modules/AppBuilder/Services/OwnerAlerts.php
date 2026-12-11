@@ -23,6 +23,10 @@ class OwnerAlerts
      */
     public function send(BuilderProject $project, string $line, ?string $url = null, ?array $card = null): int
     {
+        // outside work is told by IntakeAlerts, so each step is said once
+        if ($project->isOutsideWork()) {
+            return 0;
+        }
         $title = mb_substr((string) ($project->title ?: 'AI builder'), 0, 120);
         $url ??= route('admin.builder.show', $project);
         $card ??= ['text' => $title."\n\n".mb_substr($line, 0, 900), 'actions' => [], 'links' => [['افتح', $url]]];

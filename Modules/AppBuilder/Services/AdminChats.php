@@ -43,9 +43,10 @@ class AdminChats
     public function tab(Builder $query, string $tab): Builder
     {
         return match ($tab) {
+            // outside work shows here while it runs; otherwise it is read from its project's page
             'working' => $this->paid($query)->whereIn('status', self::WORKING),
-            'paid' => $this->paid($query),
-            default => $this->only($query, $tab === 'team'),
+            'paid' => $this->paid($query)->whereNull('outside_source'),
+            default => $this->only($query, $tab === 'team')->whereNull('outside_source'),
         };
     }
 

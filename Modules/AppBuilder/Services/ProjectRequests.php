@@ -357,6 +357,7 @@ class ProjectRequests
     private function approvedReady($query)
     {
         return $query->where('status', BuilderRequest::READY)->whereNull('not_made_at')
+            ->where(fn ($either) => $either->whereNotNull('approved_at')->orWhereHas('project', fn ($project) => $project->whereNull('outside_source')))
             ->when(config('builder.owner_approval'), fn ($approved) => $approved->whereNotNull('approved_at'));
     }
 
@@ -400,6 +401,10 @@ class ProjectRequests
         $building = $this->building($project);
         if ($building->isEmpty()) {
             return null;
+        }
+        // the build machine already wrote the brief around the outside words: it goes to the engineer unchanged
+        if ($project->isOutsideWork()) {
+            return $building->pluck('spec')->implode("\n\n");
         }
 
         return "The customer asked for these changes, in this order. Make every one of them, and confirm each one in /work/.cb/requests.md (see \"Every request\" in your instructions).\n\n"

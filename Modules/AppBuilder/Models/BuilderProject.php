@@ -206,7 +206,22 @@ class BuilderProject extends Model
     /** The owner brought it in for a customer: its changes go to its own GitHub and server, never into a download. */
     public function isOwnerImport(): bool
     {
-        return $this->isImported() && ! $this->customer_project;
+        return $this->isImported() && ! $this->customer_project && ! $this->isOutsideWork();
+    }
+
+    /**
+     * The work chat of one request that came from outside the site (IntakeRequests). Only the owner and the worker
+     * ever see it, and it is not an owner import, so nothing of it is released, deployed or rolled back by the site.
+     */
+    public function isOutsideWork(): bool
+    {
+        return $this->outside_source !== null;
+    }
+
+    /** The project an outside request's work chat belongs to. */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
     }
 
     /**
@@ -215,7 +230,8 @@ class BuilderProject extends Model
      */
     public function runsOnOwnerPlan(): bool
     {
-        return $this->own_work && $this->isOwnerImport() && ! $this->hasCustomerAccount();
+        // an outside request is the owner's own work, approved by the owner one by one
+        return $this->own_work && ($this->isOutsideWork() || ($this->isOwnerImport() && ! $this->hasCustomerAccount()));
     }
 
     public function hasCustomerAccount(): bool
@@ -414,6 +430,8 @@ class BuilderProject extends Model
     public function scopeClaimable(Builder $query, int $maxAttempts): Builder
     {
         return $query->where('attempts', '<', $maxAttempts)
+            // outside work starts from a copy of its project's folder, so never while that folder is being changed
+            ->where(fn (Builder $still) => $still->whereNull('parent_id')->orWhereDoesntHave('parent', fn (Builder $parent) => $parent->where('status', self::BUILDING)))
             // a paid build may wait a while for the full-quality originals of the design pictures
             ->where(fn (Builder $ready) => $ready->whereNull('originals_due_at')->orWhere('originals_due_at', '<=', now()))
             // a new project's first build waits for the owner's approval (its changes are approved one by one)

@@ -35,7 +35,8 @@ TEXT;
 
     public function retell(BuilderProject $project, string $engineerNote): string
     {
-        if (! config('builder.retell_delivery') || trim($engineerNote) === '') {
+        // outside work has no customer reading it, and its words are never given to the site's AI
+        if (! config('builder.retell_delivery') || $project->isOutsideWork() || trim($engineerNote) === '') {
             return $engineerNote;
         }
 

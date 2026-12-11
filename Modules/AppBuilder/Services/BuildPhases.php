@@ -72,7 +72,7 @@ TEXT;
     /** @param list<string> $titles @return list<string>|null null when the retelling did not come back line for line */
     private function retell(BuilderProject $project, array $titles): ?array
     {
-        if (! config('builder.retell_delivery')) {
+        if (! config('builder.retell_delivery') || $project->isOutsideWork()) {
             return $titles;
         }
         try {

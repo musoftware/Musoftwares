@@ -15,7 +15,7 @@ class WorkerReportRequest extends FormRequest
             'builder.worker.progress' => ['step' => ['required', 'in:'.implode(',', self::STEPS)], 'file' => ['nullable', 'string', 'max:200'], 'percent' => ['nullable', 'integer', 'min:0', 'max:100']],
             'builder.worker.complete' => self::release() + [
                 // an imported project's changes go to its GitHub repo and server, not into a download
-                'archive' => [$this->route('project')?->isOwnerImport() ? 'nullable' : 'required', 'file', 'max:'.(int) config('builder.limits.archive_kb')],
+                'archive' => [$this->route('project')?->isOwnerImport() || $this->route('project')?->isOutsideWork() ? 'nullable' : 'required', 'file', 'max:'.(int) config('builder.limits.archive_kb')],
                 'summary' => ['required', 'string', 'max:6000'],
                 'cost_usd' => ['required', 'numeric', 'min:0', 'max:10000'],
                 // ideas for the next version, as JSON: [{"title": "...", "description": "..."}]
@@ -29,6 +29,8 @@ class WorkerReportRequest extends FormRequest
                 'git_to' => ['nullable', 'string', 'regex:/^[0-9a-f]{7,64}$/'],
                 // the requests (by their number in the brief) the engineer could not make, for example "2,3"
                 'not_done' => ['nullable', 'string', 'max:200', 'regex:/^[0-9]+(,[0-9]+)*$/'],
+                // outside work: where the owner compares the review branch the worker pushed
+                'review_url' => ['nullable', 'url', 'max:500', 'starts_with:https://github.com/'],
             ],
             'builder.worker.imported' => [
                 'profile' => ['required', 'string', 'max:20000'],

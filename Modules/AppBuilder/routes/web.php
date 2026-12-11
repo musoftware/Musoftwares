@@ -94,7 +94,11 @@ Route::middleware([AuthenticateSubscriptionHost::class, SubstituteBindings::clas
 Route::middleware([AuthenticateBuilderWorker::class, SubstituteBindings::class, 'throttle:120,1', RecordWorkerActivity::class])
     ->prefix('api/builder/worker')->name('builder.worker.')->whereUuid('project')->group(function () {
         Route::post('/claim', [WorkerJobController::class, 'claim'])->name('claim');
+        Route::get('/intake', [IntakeController::class, 'index'])->name('intake.index');
         Route::post('/intake', [IntakeController::class, 'store'])->name('intake');
+        Route::post('/intake/{source}/{id}/approve', [IntakeController::class, 'approve'])->whereAlpha('source')->whereNumber('id')->name('intake.approve');
+        Route::post('/intake/{source}/{id}/ignore', [IntakeController::class, 'ignore'])->whereAlpha('source')->whereNumber('id')->name('intake.ignore');
+        Route::post('/intake/{source}/{id}/answer', [IntakeController::class, 'answer'])->whereAlpha('source')->whereNumber('id')->name('intake.answer');
         Route::get('/trials', [LiveTrialController::class, 'pending'])->name('trials');
         Route::post('/trials/{project}/started', [LiveTrialController::class, 'started'])->name('trials.started');
         Route::post('/trials/{project}/failed', [LiveTrialController::class, 'failed'])->name('trials.failed');

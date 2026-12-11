@@ -6,26 +6,78 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Modules\AppBuilder\Services\IntakeAlerts;
+use Modules\AppBuilder\Models\BuilderIntake;
+use Modules\AppBuilder\Services\IntakeRequests;
 
-/** The build machine reports its own requests here, so the owner hears about them. */
+/** The build machine's side of the requests it takes in outside the site (IntakeRequests). */
 class IntakeController extends Controller
 {
-    public function store(Request $request, IntakeAlerts $alerts): JsonResponse
+    private const SHOWN = 100;
+
+    public function __construct(private readonly IntakeRequests $requests) {}
+
+    /** The latest requests of one source and where each one is. */
+    public function index(Request $request): JsonResponse
+    {
+        $source = $request->validate(['source' => ['required', Rule::in(IntakeRequests::SOURCES)]])['source'];
+
+        return response()->json(['requests' => BuilderIntake::where('source', $source)->whereNotNull('request_id')->latest('id')->limit(self::SHOWN)->get()
+            ->map(fn (BuilderIntake $item) => $this->requests->state($item))->values()]);
+    }
+
+    public function store(Request $request): JsonResponse
     {
         $report = $request->validate([
-            'source' => ['required', Rule::in(['whatsapp'])],
+            'source' => ['required', Rule::in(IntakeRequests::SOURCES)],
             'id' => ['required', 'integer', 'min:1'],
-            'status' => ['required', Rule::in(['collecting', 'waiting', 'queued', 'running', 'asking', 'done', 'failed', 'ignored'])],
-            'project' => ['nullable', 'uuid'],
+            'status' => ['required', Rule::in(['waiting'])],
+            'project' => ['required', 'uuid'],
             'group' => ['nullable', 'string', 'max:120'],
-            'text' => ['nullable', 'string', 'max:20000'],
-            'summary' => ['nullable', 'string', 'max:20000'],
-            'question' => ['nullable', 'string', 'max:5000'],
-            'branch' => ['nullable', 'url', 'max:500'],
+            'text' => ['required', 'string', 'max:20000'],
+            // the column holds 64 KB, so a longer brief is refused rather than cut
+            'spec' => ['required', 'string', 'max:16000'],
+            'budget_usd' => ['required', 'numeric'],
         ]);
-        $alerts->report($report);
 
-        return response()->json(['ok' => true]);
+        return $this->stateOf($this->requests->put($report));
+    }
+
+    public function approve(string $source, int $id): JsonResponse
+    {
+        $item = $this->find($source, $id);
+        $this->requests->approve($item);
+
+        return $this->stateOf($item);
+    }
+
+    public function ignore(string $source, int $id): JsonResponse
+    {
+        $item = $this->find($source, $id);
+        $this->requests->ignore($item);
+
+        return $this->stateOf($item);
+    }
+
+    public function answer(Request $request, string $source, int $id): JsonResponse
+    {
+        $data = $request->validate([
+            'question_id' => ['required', 'integer'],
+            'text' => ['required', 'string', 'max:3000'],
+            'from' => ['required', Rule::in(['owner', 'group'])],
+        ]);
+        $item = $this->find($source, $id);
+        $this->requests->answer($item, (int) $data['question_id'], $data['text'], $data['from']);
+
+        return $this->stateOf($item);
+    }
+
+    private function find(string $source, int $id): BuilderIntake
+    {
+        return BuilderIntake::where('source', $source)->where('local_id', $id)->whereNotNull('request_id')->firstOrFail();
+    }
+
+    private function stateOf(BuilderIntake $item): JsonResponse
+    {
+        return response()->json(['request' => $this->requests->state($item)]);
     }
 }

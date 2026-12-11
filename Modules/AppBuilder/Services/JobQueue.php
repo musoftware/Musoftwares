@@ -97,7 +97,10 @@ class JobQueue
                 'job_cost_usd' => 0,
                 'auto_retries' => 0,
             ]);
-            app(DeliveryStats::class)->record($project, $jobCost);
+            // the numbers on how customers' builds go leave outside work out
+            if (! $project->isOutsideWork()) {
+                app(DeliveryStats::class)->record($project, $jobCost);
+            }
             $project->update(['owner_touched' => false]);
             $project->messages()->create([
                 'role' => BuilderMessage::ASSISTANT,
@@ -133,6 +136,7 @@ class JobQueue
         ]);
         $this->payment->tellOwner($project, 'Build failed: '.$project->title.' - '.mb_substr($error, 0, 200));
         app(BuilderPush::class)->notify($project, 'failed');
+        app(IntakeRequests::class)->tell($project);
     }
 
     /**

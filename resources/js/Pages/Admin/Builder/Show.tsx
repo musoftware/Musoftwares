@@ -8,6 +8,7 @@ import { STATUS_LABELS, Person, Visitor, deviceOf } from './Index';
 import ReleasePanel, { ImportState } from '@/Components/Admin/Builder/ReleasePanel';
 import RequestReview, { ReviewItem } from '@/Components/Admin/Builder/RequestReview';
 import WorkerLog, { WorkerEvent } from '@/Components/Admin/Builder/WorkerLog';
+import OutsideRequests, { OutsideRequest } from '@/Components/Admin/Builder/OutsideRequests';
 
 interface Message {
     id: number;
@@ -135,7 +136,7 @@ function MessageList({ messages }: { messages: Message[] }) {
     );
 }
 
-function TeamReply({ project }: { project: Project }) {
+function TeamReply({ project, outsideWork }: { project: Project; outsideWork: boolean }) {
     const [text, setText] = useState('');
     const send = (event: FormEvent) => {
         event.preventDefault();
@@ -150,6 +151,8 @@ function TeamReply({ project }: { project: Project }) {
             <p className="text-sm text-slate-500">
                 {project.awaiting_answer
                     ? t('The build is waiting. Your answer goes straight to the engineer.', 'البناء مستني. ردك بيروح للمهندس على طول.')
+                    : outsideWork
+                    ? t('Kept on this work page only. The customer never sees it.', 'بتفضل في صفحة الشغل دي بس. العميل مش بيشوفها.')
                     : t('The customer sees it, and the AI reads it on the next message.', 'العميل بيشوفها، والـ AI بيقراها في الرسالة الجاية.')}
             </p>
             <textarea id="team-text" value={text} onChange={(event) => setText(event.target.value)} rows={3} required dir="auto" className="w-full rounded-lg border p-2" />
@@ -349,7 +352,7 @@ function DesignLink({ project }: { project: Project }) {
 }
 
 /** One AI builder chat: the whole conversation, the brief, the costs, and the owner's ways to help. */
-export default function BuilderShow({ project, messages, secrets, chatUrl, import: imported, requests, workerEvents }: { project: Project; messages: Message[]; secrets: Secret[]; chatUrl: string; import: ImportState | null; requests: ReviewItem[]; workerEvents: WorkerEvent[] }) {
+export default function BuilderShow({ project, messages, secrets, chatUrl, import: imported, requests, workerEvents, outsideWork, outside }: { project: Project; messages: Message[]; secrets: Secret[]; chatUrl: string; import: ImportState | null; requests: ReviewItem[]; workerEvents: WorkerEvent[]; outsideWork: boolean; outside: OutsideRequest[] }) {
     return (
         <AdminSidebarLayout>
             <Head title={project.title || t('AI builder chat', 'محادثة منشئ البرامج')} />
@@ -357,7 +360,7 @@ export default function BuilderShow({ project, messages, secrets, chatUrl, impor
                 <Link href="/admin/builder" className="text-sm font-semibold text-slate-600">{t('All chats', 'كل المحادثات')}</Link>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h1 className="text-2xl font-bold" dir="auto">{project.title || t('(no title yet)', '(لسه من غير اسم)')}</h1>
-                    <a href={chatUrl} target="_blank" rel="noopener" className="text-sm font-semibold text-blue-700">{t('Open the customer page', 'افتح صفحة العميل')}</a>
+                    {!outsideWork && <a href={chatUrl} target="_blank" rel="noopener" className="text-sm font-semibold text-blue-700">{t('Open the customer page', 'افتح صفحة العميل')}</a>}
                 </div>
                 <p className="text-sm text-slate-600">
                     {t(...(STATUS_LABELS[project.status] || [project.status, project.status]))}
@@ -365,10 +368,11 @@ export default function BuilderShow({ project, messages, secrets, chatUrl, impor
                     {project.build_model && <> · <span dir="ltr">{project.build_model}</span></>}
                     {project.client_name && <> · <span dir="auto">{project.client_name}</span> <span dir="ltr">{project.client_whatsapp} {project.client_email}</span></>}
                 </p>
-                <VisitorCard visitor={project.visitor} />
+                {!outsideWork && <VisitorCard visitor={project.visitor} />}
                 <Money project={project} />
+                <OutsideRequests items={outside} workPage={outsideWork} />
                 <ProjectApproval project={project} />
-                <RequestReview uuid={project.uuid} items={requests} currency={project.currency} release={imported ?? null} />
+                <RequestReview uuid={project.uuid} items={requests} currency={project.currency} release={imported ?? null} outsideWork={outsideWork} />
                 {project.error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800 whitespace-pre-wrap wrap-anywhere" dir="ltr">{project.error}</p>}
 
                 <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
@@ -377,10 +381,10 @@ export default function BuilderShow({ project, messages, secrets, chatUrl, impor
                         <WorkerLog events={workerEvents} live={project.status === 'building'} />
                         {imported && <ReleasePanel uuid={project.uuid} state={imported} />}
                         <RetryBuild project={project} />
-                        <ChatBan project={project} />
+                        {!outsideWork && <ChatBan project={project} />}
                         <DesignLink project={project} />
                         <AskForMore project={project} />
-                        <TeamReply project={project} />
+                        <TeamReply project={project} outsideWork={outsideWork} />
                         <Secrets project={project} secrets={secrets} />
                         {project.spec && (
                             <details className="rounded-xl border bg-white p-4">
