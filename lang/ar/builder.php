@@ -454,4 +454,10 @@ return [
             'open' => 'افتح التجربة',
         ],
     ],
+
+    // the owner opening a customer's chat
+    'owner_bar' => 'روابط الأدمن',
+    'owner_bar_text' => 'إنت الأدمن وده شات العميل. لمتابعة الشغل (الواتساب، التجربة، النشر):',
+    'owner_bar_page' => 'افتح صفحة المشروع',
+    'owner_bar_staging' => 'افتح نسخة التجربة',
 ];

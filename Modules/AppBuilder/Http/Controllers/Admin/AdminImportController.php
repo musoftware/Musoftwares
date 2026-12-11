@@ -42,6 +42,16 @@ class AdminImportController extends Controller
         return redirect()->route('admin.builder.show', $project);
     }
 
+    /** Where the owner tries this project's changes before they go live. Only an http(s) address, or none. */
+    public function stagingUrl(Request $request, BuilderProject $project): RedirectResponse
+    {
+        abort_unless($project->isOwnerImport(), 404);
+        $url = $request->validate(['staging_url' => ['nullable', 'url:http,https', 'max:255']])['staging_url'] ?? null;
+        $project->update(['staging_url' => $url]);
+
+        return redirect()->route('admin.builder.show', $project);
+    }
+
     /** The release address opened in the browser (a refresh, a copied link) goes back to the project. */
     public function showProject(BuilderProject $project): RedirectResponse
     {

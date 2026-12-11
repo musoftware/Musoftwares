@@ -167,6 +167,7 @@ class AdminBuilderController extends Controller
             'release_quiet_minutes' => $project->release_quiet_minutes,
             'deploy_enabled' => $project->deploy_enabled,
             'own_work' => $project->own_work,
+            'staging_url' => $project->staging_url,
             'has_customer_account' => $project->hasCustomerAccount(),
             // the build deploys by itself only with a way into the server among the access details
             'server_access' => $project->secrets()->whereIn('name', ['ssh_host', 'ftp_host'])->exists(),

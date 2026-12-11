@@ -229,6 +229,17 @@
     <button type="button" class="show-requests" id="requests-open" aria-controls="requests"></button>
     <span dir="auto">{{ auth()->user()->name }}</span>
 </div>
+@if (! empty($ownerLinks))
+    <aside class="wrap" style="padding-bottom:0" aria-label="{{ __('builder.owner_bar') }}">
+        <p style="margin:0;padding:10px 14px;border:1px solid var(--line, #d6dae0);border-radius:12px;font-size:14px">
+            {{ __('builder.owner_bar_text') }}
+            <a href="{{ $ownerLinks['page'] }}">{{ __('builder.owner_bar_page') }}</a>
+            @if ($ownerLinks['staging'])
+                · <a href="{{ $ownerLinks['staging'] }}" target="_blank" rel="noopener">{{ __('builder.owner_bar_staging') }}</a>
+            @endif
+        </p>
+    </aside>
+@endif
 <main class="wrap" id="thread" aria-live="polite">
     <section class="empty" id="empty">
         <h1>{{ __('builder.greeting') }}</h1>

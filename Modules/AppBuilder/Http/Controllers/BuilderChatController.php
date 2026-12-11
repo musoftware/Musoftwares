@@ -48,6 +48,8 @@ class BuilderChatController extends Controller
             'state' => $this->stateOf($project),
             'push' => \Modules\AppBuilder\Services\BuilderPush::webConfig(),
             'projects' => $this->ownProjects($request),
+            // the owner who opens a customer's chat is shown the way to their own page; nobody else is
+            'ownerLinks' => $request->user()?->isAdmin() ? ['page' => route('admin.builder.show', $project), 'staging' => $project->staging_url] : null,
         ]);
     }
 

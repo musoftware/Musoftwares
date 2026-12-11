@@ -454,4 +454,10 @@ The Musoftware team',
             'open' => 'Open the trial',
         ],
     ],
+
+    // the owner opening a customer's chat
+    'owner_bar' => 'Admin links',
+    'owner_bar_text' => 'You are the admin and this is the customer chat. To follow the work (WhatsApp, trial, release):',
+    'owner_bar_page' => 'Open the project page',
+    'owner_bar_staging' => 'Open the trial copy',
 ];
