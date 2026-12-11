@@ -31,9 +31,9 @@ class OwnerAlerts
     }
 
     /** An alert that belongs to no chat (a system trial, for example). */
-    public function plain(string $title, string $line, string $url): int
+    public function plain(string $title, string $line, string $url, ?array $card = null): int
     {
-        $card = ['text' => $title."\n\n".mb_substr($line, 0, 900), 'actions' => [], 'links' => [['افتح', $url]]];
+        $card ??= ['text' => $title."\n\n".mb_substr($line, 0, 900), 'actions' => [], 'links' => [['افتح', $url]]];
 
         return (int) $this->telegram($card) + $this->push($title, mb_substr($line, 0, 400), $url, ['title' => $title]);
     }

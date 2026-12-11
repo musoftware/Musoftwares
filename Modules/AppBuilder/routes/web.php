@@ -19,6 +19,7 @@ use Modules\AppBuilder\Http\Controllers\SubscriptionHostController;
 use Modules\AppBuilder\Http\Controllers\SystemSubscriptionController;
 use Modules\AppBuilder\Http\Controllers\SystemTrialController;
 use Modules\AppBuilder\Http\Controllers\SystemTrialWorkerController;
+use Modules\AppBuilder\Http\Controllers\IntakeController;
 use Modules\AppBuilder\Http\Controllers\WorkerJobController;
 use Modules\AppBuilder\Http\Middleware\AuthenticateBuilderWorker;
 use Modules\AppBuilder\Http\Middleware\AuthenticateSubscriptionHost;
@@ -93,6 +94,7 @@ Route::middleware([AuthenticateSubscriptionHost::class, SubstituteBindings::clas
 Route::middleware([AuthenticateBuilderWorker::class, SubstituteBindings::class, 'throttle:120,1', RecordWorkerActivity::class])
     ->prefix('api/builder/worker')->name('builder.worker.')->whereUuid('project')->group(function () {
         Route::post('/claim', [WorkerJobController::class, 'claim'])->name('claim');
+        Route::post('/intake', [IntakeController::class, 'store'])->name('intake');
         Route::get('/trials', [LiveTrialController::class, 'pending'])->name('trials');
         Route::post('/trials/{project}/started', [LiveTrialController::class, 'started'])->name('trials.started');
         Route::post('/trials/{project}/failed', [LiveTrialController::class, 'failed'])->name('trials.failed');
