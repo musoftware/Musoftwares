@@ -2923,11 +2923,11 @@
         "follow_up": {
             "your_idea": "your idea",
             "remind_subject": "Your project is waiting: :title",
-            "remind_body": "Hello,\r\n\r\nYou told us about :title. Everything you said is saved, and we can pick up where you stopped and get it built.\r\n\r\nYour chat:\r\n:link\r\n\r\nThe Musoftware team",
+            "remind_body": "Hello,\n\nYou told us about :title. Everything you said is saved, and we can pick up where you stopped and get it built.\n\nYour chat:\n:link\n\nThe Musoftware team",
             "offer_subject": ":percent% off :title, for you",
-            "offer_body": "Hello,\r\n\r\nWe still have :title ready to build. We took :percent% off for you: it is now :price instead of :before.\r\n\r\nOpen your chat and start whenever you are ready:\r\n:link\r\n\r\nThe Musoftware team",
+            "offer_body": "Hello,\n\nWe still have :title ready to build. We took :percent% off for you: it is now :price instead of :before.\n\nOpen your chat and start whenever you are ready:\n:link\n\nThe Musoftware team",
             "again_subject": "Shall we build :title?",
-            "again_body": "Hello,\r\n\r\nYour chat about :title is still here. Write to us any time and the engineer will pick it up.\r\n\r\n:link\r\n\r\nThe Musoftware team"
+            "again_body": "Hello,\n\nYour chat about :title is still here. Write to us any time and the engineer will pick it up.\n\n:link\n\nThe Musoftware team"
         },
         "how_title": "How it works",
         "how_steps": [
@@ -2938,14 +2938,14 @@
         ],
         "close_page_note": "After payment you can close this page: the build runs on our computers, and the project link reaches your email.",
         "mail_paid_subject": "Your program is being built",
-        "mail_paid_body": "Hello,\r\n\r\nWe received your payment and the engineer started building your program on our computers. You can close the page; you will get an email when it is ready.\r\n\r\nYour project, any time:\r\n:link\r\n\r\nThe Musoftware team",
-        "mail_new_account": "We opened a Musoftware account with this email so your project is never lost. Set your password here:\r\n:link",
+        "mail_paid_body": "Hello,\n\nWe received your payment and the engineer started building your program on our computers. You can close the page; you will get an email when it is ready.\n\nYour project, any time:\n:link\n\nThe Musoftware team",
+        "mail_new_account": "We opened a Musoftware account with this email so your project is never lost. Set your password here:\n:link",
         "mail_ready_subject": "Your program is ready",
-        "mail_ready_body": "Hello,\r\n\r\nYour program is ready. Open it, try it and download it here:\r\n:link\r\n\r\nThe Musoftware team",
+        "mail_ready_body": "Hello,\n\nYour program is ready. Open it, try it and download it here:\n:link\n\nThe Musoftware team",
         "trial_price": {
             "subject": "The price of :title changes in :hours hours",
             "chat": "The price you saw (:old) was an opening offer, because our program builder was new and on trial. The trial is over, and prices now follow our normal price list for each page and each part of the program, so the new price of your project is :new. You can still pay the old price of :old within :hours hours from now; after that the new price applies.",
-            "body": "Hello,\r\n\r\nThe price you saw for :title (:old) was an opening offer, because our program builder was new and on trial.\r\n\r\nThe trial is over, and prices now follow our normal price list for each page and each part of the program. The new price of your project: :new.\r\n\r\nBecause you talked with us before the change, you can still pay the old price of :old within :hours hours from now, on your project page:\r\n:link\r\n\r\nAfter that the new price applies.\r\n\r\nThe Musoftware team"
+            "body": "Hello,\n\nThe price you saw for :title (:old) was an opening offer, because our program builder was new and on trial.\n\nThe trial is over, and prices now follow our normal price list for each page and each part of the program. The new price of your project: :new.\n\nBecause you talked with us before the change, you can still pay the old price of :old within :hours hours from now, on your project page:\n:link\n\nAfter that the new price applies.\n\nThe Musoftware team"
         },
         "price_settled": "Good news: the work cost less than its price, so :amount went back to your balance on the site. You can use it for your next program.",
         "fix_free": "This change is free",
@@ -3278,7 +3278,30 @@
         "owner_bar": "Admin links",
         "owner_bar_text": "You are the admin and this is the customer chat. To follow the work (WhatsApp, trial, release):",
         "owner_bar_page": "Open the project page",
-        "owner_bar_staging": "Open the trial copy"
+        "owner_bar_staging": "Open the trial copy",
+        "owner_activity": "ClaudeBuilder",
+        "work_status_waiting": "waiting for you",
+        "work_status_queued": "in line",
+        "work_status_running": "working",
+        "work_status_asking": "waiting for your answer",
+        "work_status_done": "done",
+        "work_status_failed": "did not finish",
+        "work_status_ignored": "turned down",
+        "work_request": "Request #:id from the group :group",
+        "work_question": "Question from the engineer",
+        "work_open": "Open the work",
+        "work_branch": "Review the changes",
+        "feed_new": ":name arrived:",
+        "feed_approved": ":name was approved",
+        "feed_done": ":name is done",
+        "feed_failed": ":name did not finish",
+        "feed_label_client": "Group message",
+        "feed_label_sent": "Sent to the group",
+        "feed_label_new": "New request",
+        "feed_label_approved": "Approved",
+        "feed_label_engineer": "Engineer",
+        "feed_label_done": "Done",
+        "feed_label_failed": "Did not finish"
     },
     "client": {
         "dashboard": {
