@@ -79,6 +79,7 @@ class BuilderProject extends Model
         'release_asked_at' => 'datetime',
         'deploy_enabled' => 'boolean',
         'own_work' => 'boolean',
+        'intake_pre_approved' => 'boolean',
         'customer_project' => 'boolean',
         'inspection_paid' => 'decimal:2',
         'released_version' => 'integer',

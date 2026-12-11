@@ -4,6 +4,7 @@ namespace Modules\AppBuilder\Services;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Modules\AppBuilder\Models\BuilderIntake;
 use Modules\AppBuilder\Models\BuilderMessage;
 use Modules\AppBuilder\Models\BuilderProject;
 
@@ -27,7 +28,8 @@ class JobQueue
         $this->failExhausted();
 
         return DB::transaction(function (): ?BuilderProject {
-            $project = BuilderProject::claimable((int) config('builder.limits.max_attempts'))->orderBy('paid_at')->lockForUpdate()->first();
+            $project = BuilderProject::claimable((int) config('builder.limits.max_attempts'))->orderBy('paid_at')->lockForUpdate()->limit(25)->get()
+                ->first(fn (BuilderProject $candidate) => ! $this->earlierRequestWaits($candidate));
 
             $project?->update([
                 'status' => BuilderProject::BUILDING,
@@ -39,6 +41,25 @@ class JobQueue
 
             return $project;
         });
+    }
+
+    /**
+     * Requests from a project's WhatsApp group go in the order they were made: #7 never starts while #1 (approved, not
+     * yet done) is still in the queue or being built, whatever the order the owner approved them in.
+     */
+    private function earlierRequestWaits(BuilderProject $chat): bool
+    {
+        if (! $chat->isOutsideWork() || $chat->parent_id === null) {
+            return false;
+        }
+        $mine = BuilderIntake::whereIn('request_id', $chat->requests()->select('id'))->first();
+        if ($mine === null) {
+            return false;
+        }
+
+        return BuilderIntake::where('source', $mine->source)->where('project_uuid', $mine->project_uuid)->where('local_id', '<', $mine->local_id)
+            ->whereHas('request', fn ($request) => $request->whereHas('project', fn ($other) => $other->whereIn('status', [BuilderProject::QUEUED, BuilderProject::BUILDING])))
+            ->exists();
     }
 
     /**

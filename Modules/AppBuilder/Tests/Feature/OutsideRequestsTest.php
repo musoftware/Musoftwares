@@ -348,6 +348,22 @@ class OutsideRequestsTest extends TestCase
         $this->assertSame('ignored', app(IntakeRequests::class)->status(BuilderIntake::sole()));
     }
 
+    public function test_a_pre_approved_project_starts_its_requests_by_itself_and_in_order(): void
+    {
+        $this->actingAs($this->owner)->postJson('/admin/builder/'.$this->project->uuid.'/pre-approval', ['intake_pre_approved' => true])->assertRedirect();
+        $this->assertTrue($this->project->fresh()->intake_pre_approved);
+        $this->actingAs($this->customer)->postJson('/admin/builder/'.$this->project->uuid.'/pre-approval', ['intake_pre_approved' => false])->assertForbidden();
+
+        // #2 reached the site first, so it was queued first
+        $this->send(['id' => 2]);
+        $this->send(['id' => 1]);
+        $this->assertSame(['queued'], array_unique(BuilderIntake::all()->map(fn ($i) => app(IntakeRequests::class)->status($i))->all()));
+        // but #1 is taken first, and #2 waits until it is done
+        $first = $this->claim();
+        $this->assertStringContainsString('request #1:', BuilderProject::where('uuid', $first['uuid'])->value('title'));
+        $this->machine('POST', 'claim')->assertNoContent();
+    }
+
     public function test_the_work_chat_has_no_customer_page_for_anyone(): void
     {
         $this->send();

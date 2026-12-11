@@ -153,6 +153,7 @@ Route::middleware(['web', 'auth', 'verified', 'admin'])->prefix('admin/builder')
     Route::post('/{project}/publish/{id}', [AdminPublishController::class, 'store'])->whereNumber('id')->name('publish');
     Route::post('/{project}/intake/{id}/approve', [AdminIntakeController::class, 'approve'])->whereNumber('id')->name('intake.approve');
     Route::post('/{project}/intake/{id}/ignore', [AdminIntakeController::class, 'ignore'])->whereNumber('id')->name('intake.ignore');
+    Route::post('/{project}/pre-approval', [AdminImportController::class, 'preApproval'])->name('pre-approval');
     Route::post('/{project}/own-work', [AdminImportController::class, 'ownWork'])->name('own-work');
     Route::post('/{project}/staging-url', [AdminImportController::class, 'stagingUrl'])->name('staging-url');
     Route::get('/{project}/release', [AdminImportController::class, 'showProject']);

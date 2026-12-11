@@ -42,6 +42,15 @@ class AdminImportController extends Controller
         return redirect()->route('admin.builder.show', $project);
     }
 
+    /** The standing yes: this project's group requests start by themselves, in order (the live program is never published by it). */
+    public function preApproval(Request $request, BuilderProject $project): RedirectResponse
+    {
+        abort_unless($project->isOwnerImport(), 404);
+        $project->update($request->validate(['intake_pre_approved' => ['required', 'boolean']]));
+
+        return redirect()->route('admin.builder.show', $project);
+    }
+
     /** Where the owner tries this project's changes before they go live. Only an http(s) address, or none. */
     public function stagingUrl(Request $request, BuilderProject $project): RedirectResponse
     {
