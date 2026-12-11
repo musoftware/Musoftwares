@@ -37,6 +37,8 @@ class IntakeController extends Controller
             // the column holds 64 KB, so a longer brief is refused rather than cut
             'spec' => ['required', 'string', 'max:16000'],
             'budget_usd' => ['required', 'numeric'],
+            // talk from before the group was followed: listed for the owner, never started by the standing approval
+            'old' => ['sometimes', 'boolean'],
         ]);
 
         return $this->stateOf($this->requests->put($report));

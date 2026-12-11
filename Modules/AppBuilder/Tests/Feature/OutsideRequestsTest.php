@@ -392,6 +392,13 @@ class OutsideRequestsTest extends TestCase
         $this->assertSame(2, BuilderProject::where('outside_source', 'whatsapp')->count());
     }
 
+    public function test_old_talk_is_listed_for_the_owner_but_never_started_by_the_standing_approval(): void
+    {
+        $this->project->update(['intake_pre_approved' => true]);
+        $this->send(['id' => 1, 'old' => true])->assertOk();
+        $this->assertSame('waiting', app(IntakeRequests::class)->status(BuilderIntake::sole()));
+    }
+
     public function test_the_work_chat_has_no_customer_page_for_anyone(): void
     {
         $this->send();

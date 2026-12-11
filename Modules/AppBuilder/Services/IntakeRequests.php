@@ -58,10 +58,14 @@ class IntakeRequests
             $item->save();
         });
         // the owner's standing yes on the project: a new request starts by itself (later ones wait their turn in the queue)
-        if ($before['status'] === null && $project->intake_pre_approved) {
+        $old = (bool) ($report['old'] ?? false);
+        if ($before['status'] === null && $project->intake_pre_approved && ! $old) {
             $this->approve($item);
         }
-        $this->alerts->tell($item, $before);
+        // old talk is only listed: the owner is not alerted about each piece of it
+        if (! $old) {
+            $this->alerts->tell($item, $before);
+        }
 
         return $item;
     }
