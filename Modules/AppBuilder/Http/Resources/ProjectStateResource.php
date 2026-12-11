@@ -63,6 +63,8 @@ class ProjectStateResource extends JsonResource
             'admin_paid_url' => $request->user()?->isAdmin() ? route('admin.builder.mark-paid', $this->resource) : null,
             'delivery' => $this->hasDelivery() ? $this->delivery() : null,
             'failed' => $this->status === BuilderProject::FAILED,
+            // what the build machine did, as system lines: for the owner (an admin) only, and never for the customer
+            ...($request->user()?->isAdmin() ? $this->ownerFeed() : []),
             'requests' => $this->requestList($request),
             // every price on the page is also shown in the customer's own money, at the rate the gateway charges
             'local_price' => app(\Modules\AppBuilder\Services\LocalPrice::class)->for($this->resource),
@@ -70,6 +72,14 @@ class ProjectStateResource extends JsonResource
             // the paperclip offers "a project of my own" while no paid build has started
             'bring_url' => app(\Modules\AppBuilder\Services\ProjectInspection::class)->canOffer($this->resource) ? route('builder.inspect', $this->resource) : null,
         ];
+    }
+
+    /** @return array{owner_events: list<array<string, mixed>>, owner_active: bool} */
+    private function ownerFeed(): array
+    {
+        $feed = app(\Modules\AppBuilder\Services\OwnerFeed::class)->for($this->resource);
+
+        return ['owner_events' => $feed['events'], 'owner_active' => $feed['active']];
     }
 
     /** A customer's own project: the inspection fee to pay, the inspection running, or failed. A done one shows as its report. */

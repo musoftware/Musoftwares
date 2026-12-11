@@ -42,6 +42,22 @@ class IntakeController extends Controller
         return $this->stateOf($this->requests->put($report));
     }
 
+    /** What happened in the outside conversation, for the owner's timeline: it replaces the list, at any stage of the request. */
+    public function events(Request $request, string $source, int $id): JsonResponse
+    {
+        $data = $request->validate([
+            'events' => ['required', 'array', 'max:150'],
+            'events.*.at' => ['required', 'integer', 'min:1'],
+            'events.*.kind' => ['required', Rule::in(['client', 'sent'])],
+            'events.*.from' => ['nullable', 'string', 'max:60'],
+            'events.*.text' => ['required', 'string', 'max:1200'],
+        ]);
+        $item = $this->find($source, $id);
+        $item->update(['events' => array_values($data['events'])]);
+
+        return $this->stateOf($item);
+    }
+
     public function approve(string $source, int $id): JsonResponse
     {
         $item = $this->find($source, $id);

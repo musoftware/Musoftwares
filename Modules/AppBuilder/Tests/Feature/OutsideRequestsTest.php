@@ -284,6 +284,29 @@ class OutsideRequestsTest extends TestCase
             ->assertDontSee('Pharmacy group', false)->assertDontSee('SECRET-WORDS', false);
     }
 
+    public function test_the_live_chat_state_carries_the_feed_for_the_owner_in_time_order_and_never_for_the_customer(): void
+    {
+        $this->send();
+        $this->approve();
+
+        $this->machine('POST', 'intake/whatsapp/7/events', ['events' => [
+            ['at' => 1797000000000, 'kind' => 'client', 'from' => 'Medical', 'text' => 'الأيقونات فوق'],
+            ['at' => 1797000060000, 'kind' => 'sent', 'from' => 'ClaudeBuilder', 'text' => 'تم استلام الطلب'],
+        ]])->assertOk();
+
+        $mine = $this->actingAs($this->owner)->getJson('/ai/'.$this->project->uuid.'/state')->assertOk()->json();
+        $this->assertTrue($mine['owner_active']);
+        $this->assertGreaterThanOrEqual(2, count($mine['owner_events']));
+        $this->assertStringContainsString('الأيقونات فوق', $mine['owner_events'][0]['text']);
+        $this->assertStringContainsString('Medical', $mine['owner_events'][0]['text']);
+        $this->assertSame($mine['owner_events'], collect($mine['owner_events'])->sortBy('at')->values()->all());
+
+        $theirs = $this->actingAs($this->customer)->getJson('/ai/'.$this->project->uuid.'/state')->assertOk();
+        $theirs->assertJsonMissingPath('owner_events')->assertJsonMissingPath('owner_active');
+        $this->assertStringNotContainsString('Pharmacy group', $theirs->getContent());
+        $this->assertStringNotContainsString('الأيقونات', json_encode($theirs->json(), JSON_UNESCAPED_UNICODE));
+    }
+
     public function test_the_work_chat_has_no_customer_page_for_anyone(): void
     {
         $this->send();

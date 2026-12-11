@@ -22,6 +22,8 @@
         .empty p{margin:0;color:var(--muted)}
         .msg{margin:0 0 24px;white-space:pre-wrap;overflow-wrap:anywhere}
         .msg.team{border-inline-start:3px solid var(--ink);padding-inline-start:12px}
+        .owner-event{margin:0 0 12px;padding:10px 14px;background:#fff6d6;border:1px solid #ecd06f;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+        .owner-event .when{display:block;font-size:13px;font-weight:600;color:#6b5a14;margin-bottom:2px}
         .msg .who{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:2px}
         .msg.user{margin-inline-start:auto;max-width:85%;width:fit-content;background:var(--soft);padding:10px 16px;border-radius:18px}
         .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -239,22 +241,6 @@
             @endif
         </p>
     </aside>
-    @if (! empty($ownerActivity))
-        <section class="wrap" style="padding-top:12px;padding-bottom:0" aria-label="{{ __('builder.owner_activity') }}">
-            @foreach ($ownerActivity as $work)
-                <div class="msg team" style="margin-bottom:14px">
-                    <span class="who">{{ __('builder.owner_activity') }} · {{ __('builder.work_status_'.$work['status']) }}@if ($work['progress_percent'] && $work['status'] === 'running') {{ $work['progress_percent'] }}%@endif</span>
-                    {{ __('builder.work_request', ['id' => $work['id'], 'group' => $work['group']]) }}
-                    @if ($work['question']){{ "\n" }}{{ __('builder.work_question') }}: {{ $work['question']['text'] }}@endif
-                    @if ($work['summary']){{ "\n" }}{{ $work['summary'] }}@endif
-                    @if ($work['error']){{ "\n" }}{{ $work['error'] }}@endif
-                    <br>
-                    @if ($work['url'])<a href="{{ $work['url'] }}">{{ __('builder.work_open') }}</a>@endif
-                    @if ($work['branch_url'])· <a href="{{ $work['branch_url'] }}" target="_blank" rel="noopener">{{ __('builder.work_branch') }}</a>@endif
-                </div>
-            @endforeach
-        </section>
-    @endif
 @endif
 <main class="wrap" id="thread" aria-live="polite">
     <section class="empty" id="empty">
@@ -1152,12 +1138,21 @@
         return card;
     }
 
+    function ownerEventNode(event) {
+        const when = new Date(event.at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+        const node = el('div', {class: 'owner-event'}, el('span', {class: 'when'}, when + ' · ' + event.label), event.text);
+        if (event.url) node.append(' ', el('a', {href: event.url, target: '_blank', rel: 'noopener'}, event.url_label));
+        return node;
+    }
+
     function render() {
         renderRequests();
         thread.querySelectorAll(':scope > :not(#empty)').forEach((node) => node.remove());
         const messages = state ? state.messages : [];
         empty.hidden = messages.length > 0 || waiting;
         messages.forEach((message) => thread.append(messageNode(message)));
+        // what the build machine did, in time order, for the owner only (the server sends it to nobody else)
+        (state && state.owner_events ? state.owner_events : []).forEach((event) => thread.append(ownerEventNode(event)));
         if (waiting || (state && state.answering)) thread.append(statusNode(T.thinking));
         if (state && state.looking) thread.append(statusNode(state.looking === 'file' ? T.reading_file : T.looking));
         if (state && state.asking_engineer && !state.answering) thread.append(statusNode(T.asking_engineer));
@@ -1190,7 +1185,7 @@
         const studyWriting = state && state.study && state.study.status === 'writing';
         // a request in line or being built changes on its own; a paid one appears when the gateway reports it
         const requestsMoving = state && state.requests && state.requests.items.some((item) => ['reviewing', 'ready', 'building'].includes(item.status));
-        if (!state || (!state.progress && !state.looking && !state.answering && !state.asking_engineer && !state.touring && !state.waiting_for_answer && !(state.trial && state.trial.waiting) && !studyWriting && !requestsMoving)) return;
+        if (!state || (!state.progress && !state.looking && !state.answering && !state.asking_engineer && !state.touring && !state.waiting_for_answer && !(state.trial && state.trial.waiting) && !studyWriting && !requestsMoving && !state.owner_active)) return;
         pollTimer = setTimeout(async () => {
             try { state = await call(BASE + '/' + state.uuid + '/state'); } catch (error) { /* try again on the next tick */ }
             render();

@@ -96,6 +96,7 @@ Route::middleware([AuthenticateBuilderWorker::class, SubstituteBindings::class, 
         Route::post('/claim', [WorkerJobController::class, 'claim'])->name('claim');
         Route::get('/intake', [IntakeController::class, 'index'])->name('intake.index');
         Route::post('/intake', [IntakeController::class, 'store'])->name('intake');
+        Route::post('/intake/{source}/{id}/events', [IntakeController::class, 'events'])->whereAlpha('source')->whereNumber('id')->name('intake.events');
         Route::post('/intake/{source}/{id}/approve', [IntakeController::class, 'approve'])->whereAlpha('source')->whereNumber('id')->name('intake.approve');
         Route::post('/intake/{source}/{id}/ignore', [IntakeController::class, 'ignore'])->whereAlpha('source')->whereNumber('id')->name('intake.ignore');
         Route::post('/intake/{source}/{id}/answer', [IntakeController::class, 'answer'])->whereAlpha('source')->whereNumber('id')->name('intake.answer');
