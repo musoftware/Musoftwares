@@ -4,6 +4,7 @@ namespace Modules\AppBuilder\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\AppBuilder\Models\BuilderIntake;
 use Modules\AppBuilder\Models\BuilderProject;
@@ -13,7 +14,7 @@ use Modules\AppBuilder\Services\OwnerAlerts;
 /** "Publish this change": the owner asks, after looking at the trial copy; the build machine does it and says how it went. */
 class AdminPublishController extends Controller
 {
-    public function store(Request $request, BuilderProject $project, int $id, IntakeRequests $requests, OwnerAlerts $alerts): JsonResponse
+    public function store(Request $request, BuilderProject $project, int $id, IntakeRequests $requests, OwnerAlerts $alerts): JsonResponse|RedirectResponse
     {
         abort_unless($project->isOwnerImport(), 404);
         // typed on purpose: a click alone never changes the live program
@@ -25,6 +26,6 @@ class AdminPublishController extends Controller
         $item->update(['publish_status' => 'requested', 'publish_note' => null, 'publish_requested_at' => now()]);
         $alerts->send($project, __('builder.publish_asked', ['id' => $item->local_id]));
 
-        return response()->json(['ok' => true]);
+        return $request->wantsJson() ? response()->json(['ok' => true]) : back();
     }
 }

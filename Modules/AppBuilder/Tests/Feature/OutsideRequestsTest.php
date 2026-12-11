@@ -18,6 +18,7 @@ use Modules\AppBuilder\Services\AdminChats;
 use Modules\AppBuilder\Services\Chat\ChatModel;
 use Modules\AppBuilder\Services\Chat\ChatTurn;
 use Modules\AppBuilder\Services\CrashRetries;
+use Modules\AppBuilder\Services\IntakeRequests;
 use Modules\AppBuilder\Services\OwnerRollback;
 use Modules\AppBuilder\Services\ProjectImports;
 use Modules\AppBuilder\Services\ProjectRequests;
@@ -327,6 +328,24 @@ class OutsideRequestsTest extends TestCase
         $this->machine('POST', 'publishes/whatsapp/7', ['status' => 'done', 'note' => 'ok'])->assertOk();
         $this->assertSame([], $this->machine('GET', 'publishes')->json('publishes'));
         $this->assertSame('done', BuilderIntake::sole()->publish_status);
+    }
+
+    public function test_the_owner_approves_or_ignores_from_the_request_card_and_only_the_owner(): void
+    {
+        $this->send();
+        $cards = app(IntakeRequests::class)->forAdmin($this->project);
+        $this->assertNotNull($cards[0]['approve_url']);
+        $this->assertNotNull($cards[0]['ignore_url']);
+        $path = '/admin/builder/'.$this->project->uuid.'/intake/7';
+
+        $this->actingAs($this->customer)->postJson($path.'/approve')->assertForbidden();
+        $this->actingAs($this->owner)->postJson($path.'/approve')->assertOk();
+        $this->assertSame('queued', app(IntakeRequests::class)->status(BuilderIntake::sole()));
+        $this->assertNull(app(IntakeRequests::class)->forAdmin($this->project)[0]['approve_url']);
+        // approving again changes nothing; before the machine takes it, it can still be dropped
+        $this->postJson($path.'/approve')->assertOk();
+        $this->postJson($path.'/ignore')->assertOk();
+        $this->assertSame('ignored', app(IntakeRequests::class)->status(BuilderIntake::sole()));
     }
 
     public function test_the_work_chat_has_no_customer_page_for_anyone(): void

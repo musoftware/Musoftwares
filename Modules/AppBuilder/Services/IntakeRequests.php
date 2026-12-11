@@ -241,6 +241,9 @@ class IntakeRequests
                 'url' => $chat ? route('admin.builder.show', $chat) : null,
                 // the owner's "publish this change" and the trial copy to look at first
                 'publish_url' => $state['status'] === 'done' && in_array($item->publish_status, [null, 'failed'], true) ? route('admin.builder.publish', [$this->parentOf($item) ?? $chat, $item->local_id]) : null,
+                // approving from the card: while it waits (or to try again after a failure); dropping only while it waits
+                'approve_url' => in_array($state['status'], ['waiting', 'failed'], true) ? route('admin.builder.intake.approve', [$this->parentOf($item) ?? $chat, $item->local_id]) : null,
+                'ignore_url' => $state['status'] === 'waiting' ? route('admin.builder.intake.ignore', [$this->parentOf($item) ?? $chat, $item->local_id]) : null,
                 'staging_url' => $this->parentOf($item)?->staging_url,
                 'project_url' => $chat?->parent ? route('admin.builder.show', $chat->parent) : null,
             ];
