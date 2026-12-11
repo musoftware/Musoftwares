@@ -28,7 +28,10 @@ class QuotePricer
         $type = $projectType === self::CHANGE ? self::CHANGE : $this->type($projectType);
         // what builds of this kind really cost per estimated token, learned from delivered work
         $cost = $tokens / 1_000_000 * $model['output_usd_per_mtok'] * $this->history->workFactor($type);
-        $programming = max((float) $pricing['minimum'], $this->minimumFor($type), ceil($estimatorPrice), ceil($cost * $pricing['markup']));
+        // the estimator's own price (pages and modules the customer chose) is the quote; the lowest price of a kind of project
+        // only stands in when there is no estimator price, so the chat never quotes more than the public estimator shows
+        $kindMinimum = $estimatorPrice > 0 ? 0.0 : $this->minimumFor($type);
+        $programming = max((float) $pricing['minimum'], $kindMinimum, ceil($estimatorPrice), ceil($cost * $pricing['markup']));
         $design = $this->designFee($designFee);
 
         return [
