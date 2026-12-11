@@ -151,6 +151,9 @@ Route::middleware(['web', 'auth', 'verified', 'admin'])->prefix('admin/builder')
     Route::post('/{project}/requests/{item}/rollback', [AdminRequestController::class, 'rollback'])->whereNumber('item')->name('requests.rollback');
     Route::post('/{project}/release', [AdminImportController::class, 'release'])->name('release');
     Route::post('/{project}/publish/{id}', [AdminPublishController::class, 'store'])->whereNumber('id')->name('publish');
+    // these addresses only take a POST: opened in the browser (a refresh, a copied link) they go back to the project
+    Route::get('/{project}/publish/{id}', fn (\Modules\AppBuilder\Models\BuilderProject $project) => redirect()->route('admin.builder.show', $project))->whereNumber('id');
+    Route::get('/{project}/intake/{id}/{action}', fn (\Modules\AppBuilder\Models\BuilderProject $project) => redirect()->route('admin.builder.show', $project))->where('action', 'approve|ignore')->whereNumber('id');
     Route::post('/{project}/intake/{id}/approve', [AdminIntakeController::class, 'approve'])->whereNumber('id')->name('intake.approve');
     Route::post('/{project}/intake/{id}/ignore', [AdminIntakeController::class, 'ignore'])->whereNumber('id')->name('intake.ignore');
     Route::post('/{project}/pre-approval', [AdminImportController::class, 'preApproval'])->name('pre-approval');

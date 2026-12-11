@@ -319,7 +319,10 @@ class OutsideRequestsTest extends TestCase
         // a customer cannot; the owner cannot without typing the word
         $this->actingAs($this->customer)->postJson($publish, ['confirm' => 'PUBLISH'])->assertForbidden();
         $this->actingAs($this->owner)->postJson($publish, ['confirm' => 'yes'])->assertStatus(422);
-        $this->postJson($publish, ['confirm' => 'PUBLISH'])->assertOk();
+        // from the admin page (not JSON): it stays on the page with the reason, and the address alone goes back to the project
+        $this->post($publish, ['confirm' => 'yes'])->assertRedirect()->assertSessionHas('error');
+        $this->get($publish)->assertRedirect(route('admin.builder.show', $this->project));
+        $this->postJson($publish, ['confirm' => 'publish'])->assertOk();
         // once
         $this->postJson($publish, ['confirm' => 'PUBLISH'])->assertStatus(409);
 
@@ -397,6 +400,25 @@ class OutsideRequestsTest extends TestCase
         $this->project->update(['intake_pre_approved' => true]);
         $this->send(['id' => 1, 'old' => true])->assertOk();
         $this->assertSame('waiting', app(IntakeRequests::class)->status(BuilderIntake::sole()));
+    }
+
+    public function test_the_pictures_voice_notes_and_videos_are_signed_addresses_on_the_build_machine(): void
+    {
+        $this->send();
+        $this->machine('POST', 'intake/whatsapp/7/events', [
+            'media_base' => 'https://files-1a2b3c4d.musoftwares.com',
+            'events' => [['at' => 1000, 'kind' => 'client', 'from' => 'Ali', 'text' => null, 'media' => [['kind' => 'audio', 'file' => 'ABC123.ogg']]]],
+        ])->assertOk();
+        $this->machine('POST', 'intake/whatsapp/7/events', ['events' => [['at' => 1, 'kind' => 'client', 'text' => 'x', 'media' => [['kind' => 'audio', 'file' => '../secret.ogg']]]]])->assertStatus(422);
+        $this->machine('POST', 'intake/whatsapp/7/events', ['media_base' => 'https://evil.example.com', 'events' => [['at' => 1, 'kind' => 'client', 'text' => 'x']]])->assertStatus(422);
+
+        $media = app(IntakeRequests::class)->forAdmin($this->project)[0]['messages'][0]['media'][0];
+        $this->assertSame('audio', $media['kind']);
+        $this->assertMatchesRegularExpression('#^https://files-1a2b3c4d\.musoftwares\.com/signed/ABC123\.ogg\?e=\d+&s=[a-f0-9]{64}$#', $media['url']);
+        // the build machine checks the same signature with the key it derives from the worker token
+        parse_str(parse_url($media['url'], PHP_URL_QUERY), $query);
+        $key = hash_hmac('sha256', 'whatsapp-media', self::TOKEN);
+        $this->assertSame(hash_hmac('sha256', 'ABC123.ogg|'.$query['e'], $key), $query['s']);
     }
 
     public function test_the_work_chat_has_no_customer_page_for_anyone(): void

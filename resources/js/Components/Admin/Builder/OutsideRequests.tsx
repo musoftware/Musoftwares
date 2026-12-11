@@ -20,6 +20,7 @@ export interface OutsideRequest {
     publish: { status: 'requested' | 'running' | 'done' | 'failed' | null; note: string | null };
     publish_url: string | null;
     approve_url: string | null;
+    messages?: { at: number; kind: 'client' | 'sent' | 'system'; from: string; text: string; media: { kind: 'image' | 'video' | 'audio'; url: string }[] }[];
     ignore_url: string | null;
     staging_url: string | null;
 }
@@ -47,6 +48,33 @@ function publish(url: string) {
     if (word) router.post(url, { confirm: word }, { preserveScroll: true });
 }
 
+/** The group's messages in order, each with its pictures, voice notes and videos (loaded from the build machine). */
+function Conversation({ messages }: { messages: NonNullable<OutsideRequest['messages']> }) {
+    return (
+        <ol className="mt-2 space-y-2">
+            {messages.map((message, index) => (
+                <li key={`${message.at}-${index}`} className={`rounded-lg p-2 ${message.kind === 'client' ? 'bg-slate-50' : message.kind === 'sent' ? 'bg-emerald-50' : 'bg-amber-50'}`}>
+                    <p className="text-xs text-slate-500" dir="auto">
+                        {message.from} · {new Date(message.at).toLocaleString()}
+                    </p>
+                    {message.text && <p className="whitespace-pre-wrap wrap-anywhere" dir="auto">{message.text}</p>}
+                    {message.media.map((media) => (
+                        <div key={media.url} className="mt-1">
+                            {media.kind === 'image' && (
+                                <a href={media.url} target="_blank" rel="noopener noreferrer">
+                                    <img src={media.url} alt="" loading="lazy" className="max-h-72 rounded-md border" />
+                                </a>
+                            )}
+                            {media.kind === 'audio' && <audio controls preload="none" src={media.url} className="w-full max-w-md" />}
+                            {media.kind === 'video' && <video controls preload="none" src={media.url} className="max-h-80 max-w-full rounded-md" />}
+                        </div>
+                    ))}
+                </li>
+            ))}
+        </ol>
+    );
+}
+
 /** Other people wrote much of this, so it is all shown as plain text. */
 export default function OutsideRequests({ items, workPage }: { items: OutsideRequest[]; workPage: boolean }) {
     if (!items.length) return null;
@@ -62,7 +90,7 @@ export default function OutsideRequests({ items, workPage }: { items: OutsideReq
                     </p>
                     <details open={workPage}>
                         <summary className="cursor-pointer text-slate-500">{t('What was asked', 'المطلوب')}</summary>
-                        <p className="mt-1 whitespace-pre-wrap wrap-anywhere" dir="auto">{item.text}</p>
+                        {item.messages && item.messages.length > 0 ? <Conversation messages={item.messages} /> : <p className="mt-1 whitespace-pre-wrap wrap-anywhere" dir="auto">{item.text}</p>}
                     </details>
                     {item.question && <p className="whitespace-pre-wrap text-amber-700 wrap-anywhere" dir="auto">{item.question.text}</p>}
                     {item.summary && <p className="whitespace-pre-wrap wrap-anywhere" dir="auto">{item.summary}</p>}

@@ -79,10 +79,19 @@ class IntakeController extends Controller
             'events.*.at' => ['required', 'integer', 'min:1'],
             'events.*.kind' => ['required', Rule::in(['client', 'sent', 'system'])],
             'events.*.from' => ['nullable', 'string', 'max:60'],
-            'events.*.text' => ['required', 'string', 'max:1200'],
+            'events.*.text' => ['nullable', 'string', 'max:1200'],
+            // a message's pictures, voice notes and videos: names of files that stay on the build machine
+            'events.*.media' => ['nullable', 'array', 'max:10'],
+            'events.*.media.*.kind' => ['required', Rule::in(['image', 'video', 'audio'])],
+            'events.*.media.*.file' => ['required', 'string', 'regex:/^[A-Za-z0-9]+\.(jpg|mp4|ogg)$/'],
+            // where the owner's page loads those files from: the build machine's own tunnel on our domain
+            'media_base' => ['nullable', 'string', 'regex:/^https:\/\/[a-z0-9-]+\.musoftwares\.com$/'],
         ]);
         $item = $this->find($source, $id);
         $item->update(['events' => array_values($data['events'])]);
+        if (! empty($data['media_base'])) {
+            \Illuminate\Support\Facades\Cache::forever(\Modules\AppBuilder\Services\IntakeMedia::BASE_KEY, $data['media_base']);
+        }
 
         return $this->stateOf($item);
     }

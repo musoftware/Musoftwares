@@ -323,6 +323,8 @@ class IntakeRequests
                 'approve_url' => in_array($state['status'], ['waiting', 'failed'], true) ? route('admin.builder.intake.approve', [$this->parentOf($item) ?? $chat, $item->local_id]) : null,
                 'ignore_url' => $state['status'] === 'waiting' ? route('admin.builder.intake.ignore', [$this->parentOf($item) ?? $chat, $item->local_id]) : null,
                 'staging_url' => $this->parentOf($item)?->staging_url,
+                // the group's conversation with its pictures, voice notes and videos (loaded from the build machine)
+                'messages' => app(IntakeMedia::class)->messages($item),
                 'project_url' => $chat?->parent ? route('admin.builder.show', $chat->parent) : null,
             ];
         }, $items));

@@ -17,11 +17,21 @@ class AdminPublishController extends Controller
     public function store(Request $request, BuilderProject $project, int $id, IntakeRequests $requests, OwnerAlerts $alerts): JsonResponse|RedirectResponse
     {
         abort_unless($project->isOwnerImport(), 404);
-        // typed on purpose: a click alone never changes the live program
-        abort_unless(trim((string) $request->input('confirm')) === 'PUBLISH', 422, 'Type PUBLISH to confirm.');
         $item = BuilderIntake::where('project_uuid', $project->uuid)->where('local_id', $id)->whereNotNull('request_id')->firstOrFail();
-        abort_unless($requests->state($item)['status'] === 'done', 409, 'The change is not finished.');
-        abort_unless(in_array($item->publish_status, [null, 'failed'], true), 409, 'It is already being published or published.');
+        // typed on purpose: a click alone never changes the live program (PUBLISH in any case, or the Arabic word)
+        $word = mb_strtolower(trim((string) $request->input('confirm')));
+        $refusal = match (true) {
+            ! in_array($word, ['publish', 'انشر'], true) => [422, 'اكتب PUBLISH للتأكيد. / Type PUBLISH to confirm.'],
+            $requests->state($item)['status'] !== 'done' => [409, 'التعديل لسه ما خلصش. / The change is not finished.'],
+            ! in_array($item->publish_status, [null, 'failed'], true) => [409, 'التعديل ده اتطلب نشره قبل كده. / It is already being published or published.'],
+            default => null,
+        };
+        if ($refusal !== null) {
+            // the admin page stays where it is and shows why; an error page there would leave the browser on this address
+            abort_if($request->wantsJson(), $refusal[0], $refusal[1]);
+
+            return back()->with('error', $refusal[1]);
+        }
 
         $item->update(['publish_status' => 'requested', 'publish_note' => null, 'publish_requested_at' => now()]);
         $alerts->send($project, __('builder.publish_asked', ['id' => $item->local_id]));
