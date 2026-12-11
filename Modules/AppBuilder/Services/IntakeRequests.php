@@ -22,6 +22,9 @@ class IntakeRequests
 
     public const MAX_BUDGET_USD = 30;
 
+    /** A group's requests are built together: up to this many in one job, started once the group was quiet a while. */
+    public const BATCH_MAX = 6;
+
     public function __construct(private readonly IntakeAlerts $alerts) {}
 
     /**
@@ -47,10 +50,10 @@ class IntakeRequests
         DB::transaction(function () use ($item, $project, $report, $words, $work): void {
             $item->fill(['project_uuid' => $project->uuid, 'group_name' => (string) ($report['group'] ?? ''), 'text' => $words, 'status' => 'waiting']);
             if ($item->request_id === null) {
-                $item->request_id = $this->open($project, $item, $work)->id;
+                $batch = $this->openBatch($project);
+                $item->request_id = ($batch ? $this->addTo($batch, $item, $work) : $this->open($project, $item, $work))->id;
             } else {
                 $item->request->update($work);
-                $item->request->project->update(['spec' => $work['spec']]);
             }
             $item->save();
         });
@@ -61,6 +64,66 @@ class IntakeRequests
         $this->alerts->tell($item, $before);
 
         return $item;
+    }
+
+    /** The project's work chat that has not started yet and has room: a new request joins it, to be built together. */
+    private function openBatch(BuilderProject $project): ?BuilderProject
+    {
+        return BuilderProject::where('parent_id', $project->id)->whereNotNull('outside_source')->where('status', BuilderProject::READY)->whereNull('error')
+            ->whereDoesntHave('requests', fn ($request) => $request->where('status', '!=', BuilderRequest::READY))
+            ->has('requests', '<', self::BATCH_MAX)->has('requests', '>', 0)
+            ->latest('id')->first();
+    }
+
+    private function addTo(BuilderProject $chat, BuilderIntake $item, array $work): BuilderRequest
+    {
+        return $chat->requests()->create($work + [
+            'title' => Str::limit('WhatsApp request #'.$item->local_id.': '.$chat->parent?->title, 250),
+            'kind' => BuilderRequest::BUILD,
+            'free' => true,
+            'amount' => 0,
+            'model' => (string) config('builder.build_models.standard.model'),
+            'status' => BuilderRequest::READY,
+        ]);
+    }
+
+    /**
+     * Whether a work chat's approved requests start now: when the batch is full, or when the group has been quiet for
+     * a while (a client often sends several things one after the other).
+     */
+    public function batchDue(BuilderProject $chat): bool
+    {
+        $items = $this->items($chat);
+        if ($items->isEmpty()) {
+            return true;
+        }
+        $approved = $chat->requests()->where('status', BuilderRequest::READY)->whereNotNull('approved_at')->count();
+        $quiet = (int) config('builder.intake_batch_quiet_minutes', 20);
+
+        return $approved >= self::BATCH_MAX || $items->max('updated_at') <= now()->subMinutes($quiet);
+    }
+
+    /**
+     * The engineer's plan names one line per request ("- [ ] wa-7: ..."), worked in order: a ticked line is done, the
+     * first open one is being worked on. The group hears each, as a reply to that request's message.
+     */
+    public function points(BuilderProject $chat, string $plan): void
+    {
+        preg_match_all('/^\s*[-*]\s*\[( |x|X)\]\s*(?:wa|#)-?(\d+)\b/m', $plan, $matches, PREG_SET_ORDER);
+        $done = [];
+        foreach ($matches as $m) {
+            $done[(int) $m[2]] = strtolower($m[1]) === 'x';
+        }
+        $working = collect($done)->filter(fn ($ticked) => ! $ticked)->keys()->first();
+        foreach ($this->items($chat) as $item) {
+            if (! array_key_exists($item->local_id, $done)) {
+                continue;
+            }
+            $point = $done[$item->local_id] ? 'done' : ($item->local_id === $working ? 'working' : 'waiting');
+            if ($item->point !== $point) {
+                $item->update(['point' => $point]);
+            }
+        }
     }
 
     /** The work chat under the project, and its one request, waiting for the owner. */
@@ -179,6 +242,8 @@ class IntakeRequests
             'error' => $chat?->error,
             'review_branch' => $item->reviewBranch(),
             'branch_url' => $item->branch_url,
+            // where the engineer is with this one inside its batch: waiting, working or done
+            'point' => $item->point,
             'publish' => ['status' => $item->publish_status, 'note' => $item->publish_note],
             'progress_percent' => $status === 'running' ? $chat->progress_percent : null,
             'updated_at' => ($chat?->updated_at ?? $item->updated_at)?->toIso8601String(),
@@ -195,6 +260,8 @@ class IntakeRequests
 
         return [
             'intake' => ['source' => $item->source, 'id' => $item->local_id],
+            // every request this job carries (a batch from the same group), each with its own number
+            'intakes' => $this->items($chat)->filter(fn (BuilderIntake $one) => ! $one->request?->trashed())->map(fn (BuilderIntake $one) => ['source' => $one->source, 'id' => $one->local_id])->values()->all(),
             // the project whose folder the worker copies; `uuid` stays the one it reports to
             'project_uuid' => $chat->parent?->uuid,
             'review_branch' => $item->reviewBranch(),
@@ -204,7 +271,7 @@ class IntakeRequests
     /** The build ended: the review branch's address is kept, and the owner hears. */
     public function delivered(BuilderProject $chat, ?string $reviewUrl, ?string $error): void
     {
-        $this->of($chat)?->update(['branch_url' => $reviewUrl]);
+        $this->items($chat)->each->update(['branch_url' => $reviewUrl]);
         if ($error !== null && $error !== '') {
             $chat->update(['error' => mb_substr($error, 0, 4000)]);
         }
@@ -214,10 +281,13 @@ class IntakeRequests
     /** After the worker's step on a job: the owner hears what is new. Other projects have nothing to say here. */
     public function tell(BuilderProject $chat): void
     {
-        $item = $this->of($chat);
-        if ($item === null) {
-            return;
+        foreach ($this->items($chat) as $item) {
+            $this->tellOne($item);
         }
+    }
+
+    private function tellOne(BuilderIntake $item): void
+    {
         $before = ['status' => $item->status, 'text' => $item->text, 'question' => $item->question];
         $state = $this->state($item);
         $item->update([
@@ -232,7 +302,7 @@ class IntakeRequests
     public function forAdmin(BuilderProject $project): array
     {
         $items = $project->isOutsideWork()
-            ? array_filter([$this->of($project)])
+            ? $this->items($project)->all()
             : BuilderIntake::where('project_uuid', $project->uuid)->whereNotNull('request_id')->latest('id')->limit(30)->get()->all();
 
         return array_values(array_map(function (BuilderIntake $item): array {
@@ -262,7 +332,13 @@ class IntakeRequests
 
     private function of(BuilderProject $chat): ?BuilderIntake
     {
-        return $chat->isOutsideWork() ? BuilderIntake::whereIn('request_id', $chat->requests()->withTrashed()->select('id'))->first() : null;
+        return $this->items($chat)->first();
+    }
+
+    /** @return \Illuminate\Support\Collection<int, BuilderIntake> the requests a work chat carries, in their order */
+    public function items(BuilderProject $chat): \Illuminate\Support\Collection
+    {
+        return $chat->isOutsideWork() ? BuilderIntake::whereIn('request_id', $chat->requests()->withTrashed()->select('id'))->orderBy('local_id')->get() : collect();
     }
 
     /** The engineer's question that still waits. */

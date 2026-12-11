@@ -51,7 +51,7 @@ class OutsideRequestsTest extends TestCase
         Storage::fake('local');
         Notification::fake();
         Http::fake(['api.telegram.org/*' => Http::response(['ok' => true])]);
-        config(['builder.worker_token' => self::TOKEN, 'services.site_telegram.bot_token' => 'test-token', 'mail.default' => 'array', 'builder.retell_delivery' => true]);
+        config(['builder.worker_token' => self::TOKEN, 'services.site_telegram.bot_token' => 'test-token', 'mail.default' => 'array', 'builder.retell_delivery' => true, 'builder.intake_batch_quiet_minutes' => 0]);
         $this->seed(RolesAndPermissionsSeeder::class);
         $this->owner = User::factory()->google()->create(['onboarding_completed' => true, 'email_verified_at' => now()]);
         $this->owner->assignRole('admin');
@@ -362,6 +362,34 @@ class OutsideRequestsTest extends TestCase
         $first = $this->claim();
         $this->assertStringContainsString('request #1:', BuilderProject::where('uuid', $first['uuid'])->value('title'));
         $this->machine('POST', 'claim')->assertNoContent();
+    }
+
+    public function test_a_groups_requests_are_built_together_after_it_was_quiet_and_each_point_is_followed(): void
+    {
+        config(['builder.intake_batch_quiet_minutes' => 20]);
+        $this->project->update(['intake_pre_approved' => true]);
+        $this->send(['id' => 3]);
+        $this->send(['id' => 4]);
+        $chats = BuilderProject::where('outside_source', 'whatsapp')->get();
+        $this->assertCount(1, $chats, 'both requests are in one work chat');
+
+        // the group just wrote: nothing starts yet
+        $this->machine('POST', 'claim')->assertNoContent();
+        $this->travel(21)->minutes();
+        app(ProjectRequests::class)->startAllWaiting();
+        $job = $this->claim();
+        $this->assertSame([['source' => 'whatsapp', 'id' => 3], ['source' => 'whatsapp', 'id' => 4]], $job['intakes']);
+        $this->assertSame('musoftware/wa-3-4', $job['review_branch']);
+
+        // the plan names each request: the first open one is being worked on, a ticked one is done
+        $this->machine('POST', 'jobs/'.$job['uuid'].'/snapshot', ['percent' => 40, 'plan' => "- [x] wa-3: the report\n- [ ] wa-4: the button"])->assertCreated();
+        $points = BuilderIntake::orderBy('local_id')->pluck('point')->all();
+        $this->assertSame(['done', 'working'], $points);
+        $this->assertSame('working', collect($this->machine('GET', 'intake?source=whatsapp')->json('requests'))->firstWhere('id', 4)['point']);
+
+        // a new request while they are built goes to a new work chat
+        $this->send(['id' => 5]);
+        $this->assertSame(2, BuilderProject::where('outside_source', 'whatsapp')->count());
     }
 
     public function test_the_work_chat_has_no_customer_page_for_anyone(): void

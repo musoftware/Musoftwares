@@ -52,7 +52,7 @@ class JobQueue
         if (! $chat->isOutsideWork() || $chat->parent_id === null) {
             return false;
         }
-        $mine = BuilderIntake::whereIn('request_id', $chat->requests()->select('id'))->first();
+        $mine = BuilderIntake::whereIn('request_id', $chat->requests()->select('id'))->orderBy('local_id')->first();
         if ($mine === null) {
             return false;
         }

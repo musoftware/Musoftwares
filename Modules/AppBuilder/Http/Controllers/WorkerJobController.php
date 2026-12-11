@@ -202,6 +202,10 @@ class WorkerJobController extends Controller
         // the engineer's phases (progress.md); a problem here never refuses the progress itself
         if (! empty($data['plan'])) {
             rescue(fn () => app(\Modules\AppBuilder\Services\BuildPhases::class)->update($project, (string) $data['plan']), report: true);
+            // a group's batch: which of its requests is being worked on and which is done, for the group's replies
+            if ($project->isOutsideWork()) {
+                rescue(fn () => app(IntakeRequests::class)->points($project, (string) $data['plan']), report: true);
+            }
         }
 
         return $snapshots->update($project, (int) $data['percent'], strip_tags((string) ($data['caption'] ?? '')), $data['image'] ?? null)

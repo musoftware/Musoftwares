@@ -13,7 +13,7 @@ class BuilderIntake extends Model
 {
     protected $table = 'builder_intake_requests';
 
-    protected $fillable = ['source', 'local_id', 'project_uuid', 'request_id', 'group_name', 'status', 'text', 'summary', 'question', 'branch_url', 'events', 'publish_status', 'publish_note', 'publish_requested_at'];
+    protected $fillable = ['source', 'local_id', 'project_uuid', 'request_id', 'group_name', 'status', 'text', 'summary', 'question', 'branch_url', 'events', 'publish_status', 'publish_note', 'publish_requested_at', 'point'];
 
     protected $casts = ['local_id' => 'integer', 'request_id' => 'integer', 'events' => 'array', 'publish_requested_at' => 'datetime'];
 
@@ -26,6 +26,10 @@ class BuilderIntake extends Model
     /** The branch the worker pushes this work to, never the main one. */
     public function reviewBranch(): string
     {
-        return 'musoftware/'.($this->source === 'whatsapp' ? 'wa' : $this->source).'-'.$this->local_id;
+        // requests built together share one branch, named by all their numbers
+        $chat = $this->request?->project_id;
+        $ids = $chat ? self::where('source', $this->source)->whereIn('request_id', BuilderRequest::withTrashed()->where('project_id', $chat)->select('id'))->orderBy('local_id')->pluck('local_id')->all() : [];
+
+        return 'musoftware/'.($this->source === 'whatsapp' ? 'wa' : $this->source).'-'.implode('-', $ids ?: [$this->local_id]);
     }
 }

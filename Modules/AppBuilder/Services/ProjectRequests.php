@@ -300,6 +300,10 @@ class ProjectRequests
         if ($ready->isEmpty()) {
             return false;
         }
+        // a group's requests wait a little to be built together (checked again each minute)
+        if ($project->isOutsideWork() && ! app(IntakeRequests::class)->batchDue($project)) {
+            return false;
+        }
 
         DB::transaction(function () use ($project, $ready): void {
             $ready->each->update(['status' => BuilderRequest::BUILDING]);
