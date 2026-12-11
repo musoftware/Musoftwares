@@ -460,4 +460,17 @@ return [
     'owner_bar_text' => 'إنت الأدمن وده شات العميل. لمتابعة الشغل (الواتساب، التجربة، النشر):',
     'owner_bar_page' => 'افتح صفحة المشروع',
     'owner_bar_staging' => 'افتح نسخة التجربة',
+    // the build machine's activity, shown to the owner on a customer's chat
+    'owner_activity' => 'ClaudeBuilder',
+    'work_status_waiting' => 'مستني موافقتك',
+    'work_status_queued' => 'في الدور',
+    'work_status_running' => 'شغال',
+    'work_status_asking' => 'مستني ردك',
+    'work_status_done' => 'خلص',
+    'work_status_failed' => 'ما اكتملش',
+    'work_status_ignored' => 'اتلغى',
+    'work_request' => 'طلب #:id من جروب :group',
+    'work_question' => 'سؤال المهندس',
+    'work_open' => 'افتح الشغل',
+    'work_branch' => 'راجع التعديلات',
 ];

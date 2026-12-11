@@ -239,6 +239,22 @@
             @endif
         </p>
     </aside>
+    @if (! empty($ownerActivity))
+        <section class="wrap" style="padding-top:12px;padding-bottom:0" aria-label="{{ __('builder.owner_activity') }}">
+            @foreach ($ownerActivity as $work)
+                <div class="msg team" style="margin-bottom:14px">
+                    <span class="who">{{ __('builder.owner_activity') }} · {{ __('builder.work_status_'.$work['status']) }}@if ($work['progress_percent'] && $work['status'] === 'running') {{ $work['progress_percent'] }}%@endif</span>
+                    {{ __('builder.work_request', ['id' => $work['id'], 'group' => $work['group']]) }}
+                    @if ($work['question']){{ "\n" }}{{ __('builder.work_question') }}: {{ $work['question']['text'] }}@endif
+                    @if ($work['summary']){{ "\n" }}{{ $work['summary'] }}@endif
+                    @if ($work['error']){{ "\n" }}{{ $work['error'] }}@endif
+                    <br>
+                    @if ($work['url'])<a href="{{ $work['url'] }}">{{ __('builder.work_open') }}</a>@endif
+                    @if ($work['branch_url'])· <a href="{{ $work['branch_url'] }}" target="_blank" rel="noopener">{{ __('builder.work_branch') }}</a>@endif
+                </div>
+            @endforeach
+        </section>
+    @endif
 @endif
 <main class="wrap" id="thread" aria-live="polite">
     <section class="empty" id="empty">

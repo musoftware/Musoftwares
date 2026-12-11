@@ -272,6 +272,18 @@ class OutsideRequestsTest extends TestCase
         }
     }
 
+    public function test_the_owner_sees_the_machines_activity_on_the_customers_chat_and_the_customer_does_not(): void
+    {
+        $this->send();
+        $this->approve();
+
+        $this->actingAs($this->owner)->get('/ai/'.$this->project->uuid)->assertOk()
+            ->assertSee('ClaudeBuilder', false)->assertSee('Pharmacy group', false);
+
+        $this->actingAs($this->customer)->get('/ai/'.$this->project->uuid)->assertOk()
+            ->assertDontSee('Pharmacy group', false)->assertDontSee('SECRET-WORDS', false);
+    }
+
     public function test_the_work_chat_has_no_customer_page_for_anyone(): void
     {
         $this->send();
