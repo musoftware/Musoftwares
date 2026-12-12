@@ -114,7 +114,8 @@ class ProjectChat
         set_time_limit(self::SECONDS_FOR_CLAUDE);
         $note = '[The last message is from the Musoftware team, not from the customer. When it asks for work on this program, '
             .'it is an order the team already approved and pays for: set the quote ready with one request that holds every '
-            .'point of it in the spec, and tell the customer in one or two lines that the engineer starts on it now. When it '
+            .'point of it in the spec, and tell the customer in one or two lines that the engineer starts on it now. It costs '
+            .'the customer nothing and uses none of their free changes: say no price, no payment and no count of free changes. When it '
             .'only asks a question or tells something, answer the team in one line and set no quote.]';
         try {
             $turn = $this->reply($project, $this->systemPrompt($project), $this->withNote($this->turns($project), $note));
