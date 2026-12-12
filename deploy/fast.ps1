@@ -16,7 +16,7 @@
 # Safety gates, in order:
 #   1. Refuses uncommitted changes unless -AllowDirty is passed.
 #   2. Runs the Pest suite locally. A failure aborts the deploy.
-#   3. After upload, shows pending migrations on the server and asks before migrate --force.
+#   3. After upload, shows pending migrations on the server and asks before migrate --force (-Migrate: no question).
 
 param(
     [switch]$Build,
@@ -27,7 +27,9 @@ param(
     [switch]$DryRun,
     [switch]$NoPassword,
     [switch]$AllowDirty,
-    [switch]$SkipTests
+    [switch]$SkipTests,
+    # run the pending migrations without the typed MIGRATE question (the owner already said to publish)
+    [switch]$Migrate
 )
 
 $ErrorActionPreference = "Stop"
@@ -295,7 +297,7 @@ if ($pendingRows.Count -eq 0) {
 } else {
     Write-Host "Pending migrations on PRODUCTION:" -ForegroundColor Yellow
     $pendingRows | ForEach-Object { Write-Host "  $_" -ForegroundColor Yellow }
-    if (Confirm-Typed "These migrations will run on the PRODUCTION database with --force." "MIGRATE") {
+    if ($Migrate -or (Confirm-Typed "These migrations will run on the PRODUCTION database with --force." "MIGRATE")) {
         Invoke-Remote $cfg $sshMode "cd $REMOTE_PATH && php artisan migrate --force --no-ansi" | ForEach-Object { Info $_ }
         if ($LASTEXITCODE -ne 0) {
             Fail "Remote migration failed. Check the server now."
