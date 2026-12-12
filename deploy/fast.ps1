@@ -275,7 +275,10 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-Invoke-Remote $cfg $sshMode "cd $REMOTE_PATH && unzip -oq $remoteZip && rm -f $remoteZip" | ForEach-Object { Info $_ }
+# unzip -o deletes each file before writing it again, so a request in that moment found routes/api.php missing (500).
+# The files are unpacked next to the site first, then each one is moved into place: a move on the same disk is instant.
+$unpack = ".deploy-unpack"
+Invoke-Remote $cfg $sshMode "cd $REMOTE_PATH && rm -rf $unpack && mkdir $unpack && unzip -oq $remoteZip -d $unpack && (cd $unpack && find . -type d -exec mkdir -p ../{} \; && find . -type f -exec mv -f {} ../{} \;) && rm -rf $unpack $remoteZip" | ForEach-Object { Info $_ }
 if ($LASTEXITCODE -ne 0) {
     Fail "Remote extraction failed."
     exit 1
