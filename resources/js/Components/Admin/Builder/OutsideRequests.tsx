@@ -78,11 +78,14 @@ function Conversation({ messages }: { messages: NonNullable<OutsideRequest['mess
 /** Other people wrote much of this, so it is all shown as plain text. */
 export default function OutsideRequests({ items, workPage }: { items: OutsideRequest[]; workPage: boolean }) {
     if (!items.length) return null;
+    // what needs the owner first; ignored requests are folded under one line instead of a card each
+    const open = items.filter((item) => item.status !== 'ignored');
+    const ignored = items.filter((item) => item.status === 'ignored');
 
     return (
         <section className="space-y-3">
             <h2 className="text-lg font-bold">{t('From WhatsApp (only you see these)', 'من الواتساب (إنت بس اللي بتشوفها)')}</h2>
-            {items.map((item) => (
+            {open.map((item) => (
                 <article key={`${item.source}-${item.id}`} className="space-y-2 rounded-xl border bg-white p-4 text-sm">
                     <p className="font-semibold wrap-anywhere" dir="auto">
                         #{item.id} · {item.group} · {t(...STATUS[item.status])}
@@ -109,13 +112,25 @@ export default function OutsideRequests({ items, workPage }: { items: OutsideReq
                         </p>
                     )}
                     <p className="flex flex-wrap gap-x-4 gap-y-1">
-                        <span className="text-slate-500 wrap-anywhere" dir="ltr">{item.review_branch}</span>
+                        {['running', 'asking', 'done', 'failed'].includes(item.status) && <span className="text-slate-500 wrap-anywhere" dir="ltr">{item.review_branch}</span>}
                         {item.branch_url && <a href={item.branch_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline">{t('Review the changes', 'راجع التعديلات')}</a>}
                         {!workPage && item.url && <Link href={item.url} className="font-semibold text-blue-700 underline">{t('Open: approve, steps, commits, answer', 'افتح: الموافقة والخطوات والـ commits والرد')}</Link>}
                         {workPage && item.project_url && <Link href={item.project_url} className="font-semibold text-blue-700 underline">{t('Back to the project', 'ارجع للمشروع')}</Link>}
                     </p>
                 </article>
             ))}
+            {ignored.length > 0 && (
+                <details className="rounded-xl border bg-white p-4 text-sm">
+                    <summary className="cursor-pointer text-slate-500">{t(`Ignored (${ignored.length})`, `اتجاهلت (${ignored.length})`)}</summary>
+                    <ul className="mt-2 space-y-1">
+                        {ignored.map((item) => (
+                            <li key={`${item.source}-${item.id}`} className="wrap-anywhere text-slate-600" dir="auto">
+                                #{item.id} · {item.text.split('\n')[0].slice(0, 120)}
+                            </li>
+                        ))}
+                    </ul>
+                </details>
+            )}
         </section>
     );
 }

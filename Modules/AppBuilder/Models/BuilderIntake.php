@@ -28,7 +28,7 @@ class BuilderIntake extends Model
     {
         // requests built together share one branch, named by all their numbers
         $chat = $this->request?->project_id;
-        $ids = $chat ? self::where('source', $this->source)->whereIn('request_id', BuilderRequest::withTrashed()->where('project_id', $chat)->select('id'))->orderBy('local_id')->pluck('local_id')->all() : [];
+        $ids = $chat ? self::where('source', $this->source)->whereIn('request_id', BuilderRequest::where('project_id', $chat)->select('id'))->orderBy('local_id')->pluck('local_id')->all() : [];
 
         return 'musoftware/'.($this->source === 'whatsapp' ? 'wa' : $this->source).'-'.implode('-', $ids ?: [$this->local_id]);
     }
