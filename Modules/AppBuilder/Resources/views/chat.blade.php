@@ -32,6 +32,8 @@
         .btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
         .btn:disabled{opacity:.5;cursor:default}
         .card{border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 24px}
+        /* buttons placed one after another in a card never touch: 8px between them, and when they wrap */
+        .card > .btn{margin:8px 0 0;margin-inline-end:8px}
         .card .title{font-weight:600}
         .card .price{font-size:24px;font-weight:600;margin:4px 0}
         .card .note{color:var(--muted);font-size:14px;margin:0 0 12px}
