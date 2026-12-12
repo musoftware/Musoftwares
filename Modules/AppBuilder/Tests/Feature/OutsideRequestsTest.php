@@ -22,7 +22,9 @@ use Modules\AppBuilder\Services\IntakeRequests;
 use Modules\AppBuilder\Services\OwnerRollback;
 use Modules\AppBuilder\Services\ProjectImports;
 use Modules\AppBuilder\Services\ProjectRequests;
+use Modules\AppBuilder\Services\OwnerFeed;
 use Modules\AppBuilder\Services\UnpaidWorkWatch;
+use Modules\AppBuilder\Services\WorkFiles;
 use Tests\TestCase;
 
 /** Requests from outside the site (a WhatsApp group): built by the normal job flow, seen by the owner only. */
@@ -51,7 +53,7 @@ class OutsideRequestsTest extends TestCase
         Storage::fake('local');
         Notification::fake();
         Http::fake(['api.telegram.org/*' => Http::response(['ok' => true])]);
-        config(['builder.worker_token' => self::TOKEN, 'services.site_telegram.bot_token' => 'test-token', 'mail.default' => 'array', 'builder.retell_delivery' => true, 'builder.intake_batch_quiet_minutes' => 0]);
+        config(['builder.worker_token' => self::TOKEN, 'services.site_telegram.bot_token' => 'test-token', 'mail.default' => 'array', 'builder.retell_delivery' => true, 'builder.intake_batch_quiet_minutes' => 0, 'builder.group_works' => false]);
         $this->seed(RolesAndPermissionsSeeder::class);
         $this->owner = User::factory()->google()->create(['onboarding_completed' => true, 'email_verified_at' => now()]);
         $this->owner->assignRole('admin');
@@ -445,6 +447,82 @@ class OutsideRequestsTest extends TestCase
         // #6 is the only live request: it is taken at once, not held for the ignored #1 and #2 of its own chat
         $job = $this->claim();
         $this->assertSame(['whatsapp' => 6], ['whatsapp' => $job['intake']['id']]);
+    }
+
+    public function test_requests_about_the_same_part_join_one_work_file_with_one_timeline_and_each_line_says_its_channel(): void
+    {
+        config(['builder.group_works' => true]);
+        $answers = ['NEW قايمة الشاشة', 'FILE 1', 'NEW ملف المبيعات'];
+        $this->app->instance(ChatModel::class, new class($answers) implements ChatModel
+        {
+            public function __construct(private array $answers) {}
+
+            public function reply(string $system, array $turns): ChatTurn
+            {
+                return ChatTurn::fromArray(['reply' => array_shift($this->answers) ?? 'NEW x', 'needs_team' => false]);
+            }
+        });
+
+        $this->send(['id' => 11, 'text' => 'الأيقونات فوق']);
+        $this->send(['id' => 12, 'text' => 'والقايمة تبقى أصغر']);
+        $this->send(['id' => 13, 'text' => 'ملف مبيعات', 'group' => 'Pharmacy group']);
+        $this->actingAs($this->owner)->post('/admin/builder/'.$this->project->uuid.'/intake/11/approve')->assertRedirect();
+        $this->machine('POST', 'intake/whatsapp/12/events', ['events' => [['at' => 5000, 'kind' => 'client', 'from' => 'Ali', 'text' => 'صغّرها']]])->assertOk();
+        $this->machine('POST', 'intake/whatsapp/12/events', ['events' => [['at' => 6000, 'kind' => 'system', 'text' => 'رد من Instinct', 'channel' => 'telegram']]])->assertOk();
+
+        $works = app(WorkFiles::class)->forAdmin($this->project, app(OwnerFeed::class), app(IntakeRequests::class));
+        // #12 joined #11's file (the AI said FILE 1); #13 has its own, named by the AI
+        $this->assertCount(2, $works);
+        $menu = collect($works)->first(fn ($w) => count($w['requests']) === 2);
+        $this->assertSame('قايمة الشاشة', $menu['title']);
+        $this->assertSame([11, 12], collect($menu['requests'])->pluck('id')->all());
+        $channels = collect($menu['timeline'])->pluck('channel')->unique()->values()->all();
+        $this->assertContains('whatsapp', $channels);
+        $this->assertContains('telegram', $channels);
+        $this->assertContains('site', $channels);
+        $this->assertContains('Pharmacy group', collect($menu['timeline'])->pluck('channel_label')->map(fn ($l) => trim(explode('·', $l)[1] ?? ''))->all());
+
+        // the owner moves #13 into the menu file, and the file it left is gone
+        $this->actingAs($this->owner)->post('/admin/builder/'.$this->project->uuid.'/works/move', ['request' => 13, 'work_id' => $menu['id']])->assertRedirect();
+        $this->assertCount(1, app(WorkFiles::class)->forAdmin($this->project, app(OwnerFeed::class), app(IntakeRequests::class)));
+        $this->actingAs($this->customer)->post('/admin/builder/'.$this->project->uuid.'/works/move', ['request' => 13, 'work_id' => null, 'title' => 'x'])->assertForbidden();
+    }
+
+    public function test_talk_from_before_the_system_worked_is_kept_but_never_listed(): void
+    {
+        $this->send(['id' => 1, 'old' => true])->assertOk();
+        $this->send(['id' => 2])->assertOk();
+
+        $this->assertTrue(BuilderIntake::where("local_id", 1)->sole()->hidden);
+        $cards = app(IntakeRequests::class)->forAdmin($this->project);
+        $this->assertSame([2], collect($cards)->pluck('id')->all());
+        $works = app(WorkFiles::class)->forAdmin($this->project, app(OwnerFeed::class), app(IntakeRequests::class));
+        $this->assertCount(1, $works);
+        $this->assertSame([2], collect($works[0]['requests'])->pluck('id')->all());
+    }
+
+    public function test_plain_conversation_is_never_a_request_and_stays_in_the_ignored_list(): void
+    {
+        config(['builder.group_works' => true]);
+        $this->project->update(['intake_pre_approved' => true]);
+        $answers = ['TALK', 'NEW الشاشة الرئيسية'];
+        $this->app->instance(ChatModel::class, new class($answers) implements ChatModel
+        {
+            public function __construct(private array $answers) {}
+
+            public function reply(string $system, array $turns): ChatTurn
+            {
+                return ChatTurn::fromArray(['reply' => array_shift($this->answers) ?? 'NEW x', 'needs_team' => false]);
+            }
+        });
+
+        $this->send(['id' => 21, 'text' => 'المالك: محتاج صلاحية اليوزر اي']);
+        $this->assertSame('ignored', app(IntakeRequests::class)->status(BuilderIntake::where('local_id', 21)->sole()));
+        // not started by the standing approval, no alert, no work file
+        $this->assertNull(BuilderIntake::where('local_id', 21)->sole()->work_id);
+        $this->assertSame([], app(WorkFiles::class)->forAdmin($this->project, app(OwnerFeed::class), app(IntakeRequests::class)));
+        $this->send(['id' => 22, 'text' => 'عايز الأيقونات فوق']);
+        $this->assertSame('queued', app(IntakeRequests::class)->status(BuilderIntake::where('local_id', 22)->sole()));
     }
 
     public function test_the_work_chat_has_no_customer_page_for_anyone(): void

@@ -178,6 +178,8 @@ return [
     // promises is free, however many. Something new is always paid, and after the warranty a fix is paid too.
     // the owner reads and approves every request (from a phone notification) before the engineer starts it
     'owner_approval' => (bool) env('BUILDER_OWNER_APPROVAL', true),
+    // a new request of a WhatsApp group is filed into the work file of its part of the program by the AI (off: a file of its own)
+    'group_works' => (bool) env('BUILDER_GROUP_WORKS', true),
     // a WhatsApp group's approved requests wait this long after its last message, to be built together (up to 6)
     'intake_batch_quiet_minutes' => (int) env('BUILDER_INTAKE_BATCH_QUIET', 20),
 

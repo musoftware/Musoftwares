@@ -9,6 +9,7 @@ import ReleasePanel, { ImportState } from '@/Components/Admin/Builder/ReleasePan
 import RequestReview, { ReviewItem } from '@/Components/Admin/Builder/RequestReview';
 import WorkerLog, { WorkerEvent } from '@/Components/Admin/Builder/WorkerLog';
 import OutsideRequests, { OutsideRequest } from '@/Components/Admin/Builder/OutsideRequests';
+import Works, { WorkFile } from '@/Components/Admin/Builder/Works';
 
 interface Message {
     id: number;
@@ -351,8 +352,26 @@ function DesignLink({ project }: { project: Project }) {
     );
 }
 
-/** One AI builder chat: the whole conversation, the brief, the costs, and the owner's ways to help. */
-export default function BuilderShow({ project, messages, secrets, chatUrl, import: imported, requests, workerEvents, outsideWork, outside }: { project: Project; messages: Message[]; secrets: Secret[]; chatUrl: string; import: ImportState | null; requests: ReviewItem[]; workerEvents: WorkerEvent[]; outsideWork: boolean; outside: OutsideRequest[] }) {
+type TabKey = 'works' | 'overview' | 'chat' | 'settings';
+
+/** The tab the address names (#chat...), else the work files when there are any. */
+function firstTab(hasWorks: boolean): TabKey {
+    const named = typeof window !== 'undefined' ? window.location.hash.replace('#', '') : '';
+    return (['works', 'overview', 'chat', 'settings'] as const).find((key) => key === named) ?? (hasWorks ? 'works' : 'overview');
+}
+
+/** One AI builder chat: the owner's work files first, then the overview, the conversation and the settings, each on its own tab. */
+export default function BuilderShow({ project, messages, secrets, chatUrl, import: imported, requests, workerEvents, outsideWork, outside, works }: { project: Project; messages: Message[]; secrets: Secret[]; chatUrl: string; import: ImportState | null; requests: ReviewItem[]; workerEvents: WorkerEvent[]; outsideWork: boolean; outside: OutsideRequest[]; works: WorkFile[] }) {
+    const hasWorks = works.length > 0;
+    const [tab, setTab] = useState<TabKey>(() => firstTab(hasWorks));
+    const choose = (key: TabKey) => { setTab(key); window.history.replaceState(null, '', `#${key}`); };
+    const tabs: [TabKey, string, string][] = [
+        ...(hasWorks ? [['works', 'Work', 'الأعمال'] as [TabKey, string, string]] : []),
+        ['overview', 'Overview', 'نظرة عامة'],
+        ['chat', 'Chat', 'المحادثة'],
+        ['settings', 'Settings', 'الإعدادات'],
+    ];
+
     return (
         <AdminSidebarLayout>
             <Head title={project.title || t('AI builder chat', 'محادثة منشئ البرامج')} />
@@ -368,23 +387,45 @@ export default function BuilderShow({ project, messages, secrets, chatUrl, impor
                     {project.build_model && <> · <span dir="ltr">{project.build_model}</span></>}
                     {project.client_name && <> · <span dir="auto">{project.client_name}</span> <span dir="ltr">{project.client_whatsapp} {project.client_email}</span></>}
                 </p>
-                {!outsideWork && <VisitorCard visitor={project.visitor} />}
-                <Money project={project} />
-                <OutsideRequests items={outside} workPage={outsideWork} />
-                <ProjectApproval project={project} />
-                <RequestReview uuid={project.uuid} items={requests} currency={project.currency} release={imported ?? null} outsideWork={outsideWork} />
                 {project.error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800 whitespace-pre-wrap wrap-anywhere" dir="ltr">{project.error}</p>}
 
-                <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
-                    <MessageList messages={messages} />
+                <div role="tablist" className="flex gap-1 overflow-x-auto border-b">
+                    {tabs.map(([key, en, ar]) => (
+                        <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => choose(key)} className={`min-h-11 shrink-0 border-b-2 px-4 font-semibold ${tab === key ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>
+                            {t(en, ar)}
+                        </button>
+                    ))}
+                </div>
+
+                {tab === 'works' && <Works works={works} ignored={outside.filter((item) => item.status === 'ignored')} />}
+
+                {tab === 'overview' && (
+                    <div className="space-y-4">
+                        {!outsideWork && <VisitorCard visitor={project.visitor} />}
+                        <Money project={project} />
+                        {!hasWorks && <OutsideRequests items={outside} workPage={outsideWork} />}
+                        <ProjectApproval project={project} />
+                        <RequestReview uuid={project.uuid} items={requests} currency={project.currency} release={imported ?? null} outsideWork={outsideWork} />
+                    </div>
+                )}
+
+                {tab === 'chat' && (
+                    <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+                        <MessageList messages={messages} />
+                        <div className="min-w-0 space-y-4">
+                            <WorkerLog events={workerEvents} live={project.status === 'building'} />
+                            <TeamReply project={project} outsideWork={outsideWork} />
+                        </div>
+                    </div>
+                )}
+
+                {tab === 'settings' && (
                     <div className="min-w-0 space-y-4">
-                        <WorkerLog events={workerEvents} live={project.status === 'building'} />
                         {imported && <ReleasePanel uuid={project.uuid} state={imported} />}
                         <RetryBuild project={project} />
                         {!outsideWork && <ChatBan project={project} />}
                         <DesignLink project={project} />
                         <AskForMore project={project} />
-                        <TeamReply project={project} outsideWork={outsideWork} />
                         <Secrets project={project} secrets={secrets} />
                         {project.spec && (
                             <details className="rounded-xl border bg-white p-4">
@@ -393,7 +434,7 @@ export default function BuilderShow({ project, messages, secrets, chatUrl, impor
                             </details>
                         )}
                     </div>
-                </div>
+                )}
             </div>
         </AdminSidebarLayout>
     );

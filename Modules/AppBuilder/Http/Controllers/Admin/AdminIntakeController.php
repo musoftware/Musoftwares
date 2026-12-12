@@ -14,7 +14,7 @@ class AdminIntakeController extends Controller
 {
     public function approve(BuilderProject $project, int $id, IntakeRequests $requests): JsonResponse|RedirectResponse
     {
-        $requests->approve($this->find($project, $id));
+        $requests->approve($this->find($project, $id), 'site');
 
         return request()->wantsJson() ? response()->json(['ok' => true]) : back();
     }

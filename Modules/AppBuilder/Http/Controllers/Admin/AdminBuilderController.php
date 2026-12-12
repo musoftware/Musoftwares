@@ -118,6 +118,8 @@ class AdminBuilderController extends Controller
             'workerEvents' => fn () => app(WorkerActivity::class)->forAdmin($project),
             'outsideWork' => $project->isOutsideWork(),
             'outside' => app(\Modules\AppBuilder\Services\IntakeRequests::class)->forAdmin($project),
+            // the owner's work files: the requests grouped by the part of the program, each with its whole timeline
+            'works' => $project->isOwnerImport() ? app(\Modules\AppBuilder\Services\WorkFiles::class)->forAdmin($project, app(\Modules\AppBuilder\Services\OwnerFeed::class), app(\Modules\AppBuilder\Services\IntakeRequests::class)) : [],
         ]);
     }
 

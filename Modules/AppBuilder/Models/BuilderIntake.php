@@ -13,9 +13,14 @@ class BuilderIntake extends Model
 {
     protected $table = 'builder_intake_requests';
 
-    protected $fillable = ['source', 'local_id', 'project_uuid', 'request_id', 'group_name', 'status', 'text', 'summary', 'question', 'branch_url', 'events', 'publish_status', 'publish_note', 'publish_requested_at', 'point'];
+    protected $fillable = ['source', 'local_id', 'project_uuid', 'request_id', 'group_name', 'status', 'text', 'summary', 'question', 'branch_url', 'events', 'publish_status', 'publish_note', 'publish_requested_at', 'point', 'work_id', 'approved_via', 'hidden'];
 
-    protected $casts = ['local_id' => 'integer', 'request_id' => 'integer', 'events' => 'array', 'publish_requested_at' => 'datetime'];
+    protected $casts = ['local_id' => 'integer', 'request_id' => 'integer', 'events' => 'array', 'hidden' => 'boolean', 'publish_requested_at' => 'datetime'];
+
+    public function work(): BelongsTo
+    {
+        return $this->belongsTo(BuilderWork::class, 'work_id');
+    }
 
     /** A turned-down request is soft deleted and still says so. */
     public function request(): BelongsTo

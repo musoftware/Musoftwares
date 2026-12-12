@@ -25,7 +25,7 @@ class IntakeRequests
     /** A group's requests are built together: up to this many in one job, started once the group was quiet a while. */
     public const BATCH_MAX = 6;
 
-    public function __construct(private readonly IntakeAlerts $alerts) {}
+    public function __construct(private readonly IntakeAlerts $alerts, private readonly WorkFiles $works) {}
 
     /**
      * A new request, or more messages for one still waiting. Once the owner approved or ignored it nothing changes:
@@ -49,6 +49,10 @@ class IntakeRequests
 
         DB::transaction(function () use ($item, $project, $report, $words, $work): void {
             $item->fill(['project_uuid' => $project->uuid, 'group_name' => (string) ($report['group'] ?? ''), 'text' => $words, 'status' => 'waiting']);
+            // talk from before the system worked is kept but never listed
+            if ($item->request_id === null && ($report['old'] ?? false)) {
+                $item->hidden = true;
+            }
             if ($item->request_id === null) {
                 $batch = $this->openBatch($project);
                 $item->request_id = ($batch ? $this->addTo($batch, $item, $work) : $this->open($project, $item, $work))->id;
@@ -57,13 +61,23 @@ class IntakeRequests
             }
             $item->save();
         });
+        // a new request joins the file of the part of the program it is about (or opens one)
+        $talk = false;
+        if ($before['status'] === null) {
+            $talk = $this->works->assign($item, $project) === null;
+            if ($talk) {
+                // only conversation (a greeting, the owner asking the client for files...): never a request. It stays in the
+                // ignored list, so a wrong guess of the AI can be seen
+                $this->ignore($item);
+            }
+        }
         // the owner's standing yes on the project: a new request starts by itself (later ones wait their turn in the queue)
         $old = (bool) ($report['old'] ?? false);
-        if ($before['status'] === null && $project->intake_pre_approved && ! $old) {
-            $this->approve($item);
+        if ($before['status'] === null && $project->intake_pre_approved && ! $old && ! $talk) {
+            $this->approve($item, 'auto');
         }
         // old talk is only listed: the owner is not alerted about each piece of it
-        if (! $old) {
+        if (! $old && ! $talk) {
             $this->alerts->tell($item, $before);
         }
 
@@ -169,13 +183,14 @@ class IntakeRequests
     }
 
     /** The owner's yes: a waiting request starts, and a failed one is tried again. Asking twice changes nothing. */
-    public function approve(BuilderIntake $item): void
+    public function approve(BuilderIntake $item, string $via = 'telegram'): void
     {
         $status = $this->status($item);
         abort_if($status === 'ignored', 409, 'This request was ignored.');
         if (! in_array($status, ['waiting', 'failed'], true)) {
             return;
         }
+        $item->update(['approved_via' => $via]);
         $request = $item->request()->first();
         $request->project->status === BuilderProject::FAILED
             ? app(JobQueue::class)->requeue($request->project)
@@ -307,7 +322,7 @@ class IntakeRequests
     {
         $items = $project->isOutsideWork()
             ? $this->items($project)->all()
-            : BuilderIntake::where('project_uuid', $project->uuid)->whereNotNull('request_id')->latest('id')->limit(30)->get()->all();
+            : BuilderIntake::where('project_uuid', $project->uuid)->whereNotNull('request_id')->where('hidden', false)->latest('id')->limit(30)->get()->all();
 
         return array_values(array_map(function (BuilderIntake $item): array {
             $chat = $item->request()->first()?->project;

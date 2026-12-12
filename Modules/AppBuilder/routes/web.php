@@ -21,6 +21,7 @@ use Modules\AppBuilder\Http\Controllers\SystemTrialController;
 use Modules\AppBuilder\Http\Controllers\SystemTrialWorkerController;
 use Modules\AppBuilder\Http\Controllers\Admin\AdminIntakeController;
 use Modules\AppBuilder\Http\Controllers\Admin\AdminPublishController;
+use Modules\AppBuilder\Http\Controllers\Admin\AdminWorkController;
 use Modules\AppBuilder\Http\Controllers\IntakeController;
 use Modules\AppBuilder\Http\Controllers\WorkerJobController;
 use Modules\AppBuilder\Http\Middleware\AuthenticateBuilderWorker;
@@ -154,6 +155,8 @@ Route::middleware(['web', 'auth', 'verified', 'admin'])->prefix('admin/builder')
     // these addresses only take a POST: opened in the browser (a refresh, a copied link) they go back to the project
     Route::get('/{project}/publish/{id}', fn (\Modules\AppBuilder\Models\BuilderProject $project) => redirect()->route('admin.builder.show', $project))->whereNumber('id');
     Route::get('/{project}/intake/{id}/{action}', fn (\Modules\AppBuilder\Models\BuilderProject $project) => redirect()->route('admin.builder.show', $project))->where('action', 'approve|ignore')->whereNumber('id');
+    Route::post('/{project}/works/move', [AdminWorkController::class, 'move'])->name('works.move');
+    Route::post('/{project}/works/{work}/rename', [AdminWorkController::class, 'rename'])->whereNumber('work')->name('works.rename');
     Route::post('/{project}/intake/{id}/approve', [AdminIntakeController::class, 'approve'])->whereNumber('id')->name('intake.approve');
     Route::post('/{project}/intake/{id}/ignore', [AdminIntakeController::class, 'ignore'])->whereNumber('id')->name('intake.ignore');
     Route::post('/{project}/pre-approval', [AdminImportController::class, 'preApproval'])->name('pre-approval');

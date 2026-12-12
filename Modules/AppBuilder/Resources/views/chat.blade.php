@@ -1143,7 +1143,7 @@
         const when = new Date(event.at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
         // el() takes one text, so the parts are added one by one (the text goes in as text, never as markup)
         const node = el('div', {class: 'owner-event'});
-        node.append(el('span', {class: 'when'}, when + ' · ' + event.label), event.text);
+        node.append(el('span', {class: 'when'}, when + ' · ' + (event.channel_label ? event.channel_label + ' · ' : '') + event.label), event.text);
         if (event.url) node.append(' ', el('a', {href: event.url, target: '_blank', rel: 'noopener'}, event.url_label));
         if (event.publish) {
             const row = el('div', {class: 'owner-actions'});

@@ -80,6 +80,8 @@ class IntakeController extends Controller
             'events.*.kind' => ['required', Rule::in(['client', 'sent', 'system'])],
             'events.*.from' => ['nullable', 'string', 'max:60'],
             'events.*.text' => ['nullable', 'string', 'max:1200'],
+            // a line of our own (kind system): the channel it came through, for the owner's timeline
+            'events.*.channel' => ['nullable', Rule::in(['telegram', 'site', 'builder'])],
             // a message's pictures, voice notes and videos: names of files that stay on the build machine
             'events.*.media' => ['nullable', 'array', 'max:10'],
             'events.*.media.*.kind' => ['required', Rule::in(['image', 'video', 'audio'])],
