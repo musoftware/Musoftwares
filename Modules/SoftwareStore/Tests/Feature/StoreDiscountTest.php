@@ -40,13 +40,13 @@ class StoreDiscountTest extends TestCase
         return SoftwareOrder::latest('id')->firstOrFail();
     }
 
-    public function test_eid_adds_its_extra_discount_on_top_of_the_base_until_its_last_day_ends(): void
+    public function test_eid_takes_its_discount_off_the_full_price_until_its_last_day_ends(): void
     {
         $discount = app(StoreDiscount::class);
         $deal = $discount->today($this->cairo('2026-03-21 12:00'));
 
-        $this->assertSame([90, 50, 95], [$deal['base'], $deal['extra'], $deal['percent']]);
-        $this->assertSame(15000.0, $discount->discounted(300000, $this->cairo('2026-03-21 12:00')));
+        $this->assertSame([0, 50, 50], [$deal['base'], $deal['extra'], $deal['percent']]);
+        $this->assertSame(2500.0, $discount->discounted(5000, $this->cairo('2026-03-21 12:00')));
         $this->assertSame('eid_al_fitr', $deal['occasion']);
         $this->assertTrue($deal['ends_at']->equalTo($this->cairo('2026-03-23 00:00')));
     }
@@ -71,16 +71,15 @@ class StoreDiscountTest extends TestCase
         $this->assertSame($saleDays(), $saleDays());
     }
 
-    public function test_other_days_get_only_the_base_discount(): void
+    public function test_other_days_charge_the_full_price(): void
     {
         config(['store_discounts.occasions' => [], 'store_discounts.random_days_per_month' => 0]);
         $discount = app(StoreDiscount::class);
 
         $deal = $discount->today($this->cairo('2026-08-10 10:00'));
 
-        $this->assertSame(['percent' => 90, 'base' => 90, 'extra' => 0, 'occasion' => null, 'ends_at' => null], $deal);
-        $this->assertSame(30000.0, $discount->discounted(300000, $this->cairo('2026-08-10 10:00')));
-        $this->assertSame(500.0, $discount->discounted(5000, $this->cairo('2026-08-10 10:00')));
+        $this->assertSame(['percent' => 0, 'base' => 0, 'extra' => 0, 'occasion' => null, 'ends_at' => null], $deal);
+        $this->assertSame(5000.0, $discount->discounted(5000, $this->cairo('2026-08-10 10:00')));
     }
 
     public function test_the_page_shows_the_full_price_struck_and_the_order_charges_the_discounted_price(): void
@@ -89,11 +88,11 @@ class StoreDiscountTest extends TestCase
         $this->system();
 
         $this->withHeader('User-Agent', self::BROWSER)->get('/services/clinic-system?lang=en')
-            ->assertOk()->assertSee('line-through', false)->assertSee('500')->assertSee('250')->assertSee('50% off')->assertSee('Eid al-Fitr')
-            ->assertDontSee('90% off')->assertDontSee('5,000');
+            ->assertOk()->assertSee('line-through', false)->assertSee('5,000')->assertSee('2,500')->assertSee('50% off')->assertSee('Eid al-Fitr')
+            ->assertDontSee('90% off');
         $order = $this->order('clinic-system');
 
-        $this->assertSame(250.0, (float) $order->amount);
+        $this->assertSame(2500.0, (float) $order->amount);
     }
 
     public function test_a_plain_day_shows_the_price_with_no_struck_number_and_no_percent_and_no_decoration(): void
@@ -103,9 +102,9 @@ class StoreDiscountTest extends TestCase
         $this->system();
 
         $this->withHeader('User-Agent', self::BROWSER)->get('/services/clinic-system?lang=en')
-            ->assertOk()->assertDontSee('line-through', false)->assertDontSee('% off')->assertDontSee('cbx-scene', false)->assertSee('500');
-        // the price charged is unchanged: the full price less the base discount
-        $this->assertSame(250.0, round((float) app(StoreDiscount::class)->priceFor(SoftwareProduct::first(), 'source') / 2, 2));
+            ->assertOk()->assertDontSee('line-through', false)->assertDontSee('% off')->assertDontSee('cbx-scene', false)->assertSee('5,000');
+        // the price charged is the full price
+        $this->assertSame(2500.0, round((float) app(StoreDiscount::class)->priceFor(SoftwareProduct::first(), 'source') / 2, 2));
     }
 
     public function test_the_plan_with_changes_is_never_discounted(): void
@@ -114,7 +113,7 @@ class StoreDiscountTest extends TestCase
         $product = $this->system();
         $discount = app(StoreDiscount::class);
 
-        $this->assertSame(250.0, $discount->priceFor($product, 'source'));
+        $this->assertSame(2500.0, $discount->priceFor($product, 'source'));
         $this->assertSame(20000.0, $discount->priceFor($product, 'custom'));
         $this->assertFalse($discount->appliesTo($product, 'custom'));
     }
@@ -143,7 +142,7 @@ class StoreDiscountTest extends TestCase
     {
         $this->travelTo($this->cairo('2026-03-21 12:00'));
 
-        $this->get('/services/pro/erp?lang=en')->assertOk()->assertSee('EGP 300,000')->assertSee('EGP 15,000')->assertSee('Eid al-Fitr');
+        $this->get('/services/pro/erp?lang=en')->assertOk()->assertSee('EGP 300,000')->assertSee('EGP 150,000')->assertSee('Eid al-Fitr');
     }
 
     public function test_the_reminder_discount_never_raises_an_order_already_cheaper(): void
@@ -156,7 +155,7 @@ class StoreDiscountTest extends TestCase
 
         app(RecoveryDiscount::class)->apply($order->fresh());
 
-        $this->assertSame(250.0, (float) $order->fresh()->amount);
+        $this->assertSame(2500.0, (float) $order->fresh()->amount);
     }
 
     public function test_people_are_counted_as_views_and_bots_are_not(): void

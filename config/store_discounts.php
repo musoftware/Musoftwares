@@ -2,8 +2,8 @@
 
 /*
  * Discounts on the ready code systems (/services) and the PRO systems (owner, 2026-12-09).
- * Every day has the base discount (300,000 -> 30,000, 5,000 -> 500). On an occasion, or else on one
- * of the month's random sale days, an extra discount comes off the price after the base discount.
+ * Both sell at their full price (5,000 and 300,000) with no everyday discount (owner, 2026-12-12: "5000 not 500").
+ * On an occasion, or else on one of the month's random sale days, an extra discount comes off that price.
  * Days follow Cairo time.
  *
  * Islamic dates are from the Umm al-Qura calendar (a country may announce a day earlier or later;
@@ -12,7 +12,7 @@
 return [
     'timezone' => 'Africa/Cairo',
 
-    'base_percent' => 90,
+    'base_percent' => 0,
 
     // Each month this many days, picked at random once per month, get one of these extra percents.
     'random_days_per_month' => 15,
