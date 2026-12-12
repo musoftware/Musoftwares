@@ -22,6 +22,7 @@ use Modules\AppBuilder\Services\AdminChats;
 use Modules\AppBuilder\Services\AdminChatViews;
 use Modules\AppBuilder\Services\BuildCostHistory;
 use Modules\AppBuilder\Services\BuildQuestions;
+use Modules\AppBuilder\Services\Chat\ProjectChat;
 use Modules\AppBuilder\Services\ChatBans;
 use Modules\AppBuilder\Services\DeliveryStats;
 use Modules\AppBuilder\Services\JobQueue;
@@ -217,7 +218,7 @@ class AdminBuilderController extends Controller
         ];
     }
 
-    /** A line from the team. While the build waits it is the answer; otherwise the chat reads it on the next turn. */
+    /** A line from the team. While the build waits it is the answer; otherwise the chat reads it now, and work it asks for starts. */
     public function message(Request $request, BuilderProject $project): RedirectResponse
     {
         $text = trim((string) $request->validate(['text' => ['required', 'string', 'max:3000']])['text']);
@@ -228,7 +229,7 @@ class AdminBuilderController extends Controller
 
         $project->isWaitingForAnswer()
             ? $this->questions->answer($project, $text, BuilderMessage::TEAM)
-            : $project->messages()->create(['role' => BuilderMessage::TEAM, 'content' => $this->secrets->mask($project, $text)]);
+            : app(ProjectChat::class)->fromTeam($project, $text);
 
         return back()->with('success', __('builder.admin.sent'));
     }

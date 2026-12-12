@@ -91,6 +91,26 @@ class ProjectRequestsTest extends TestCase
         $this->assertStringContainsString('Note for زرار الاشتراك', $spec);
     }
 
+    public function test_work_the_team_writes_on_a_delivered_project_starts_free_and_approved(): void
+    {
+        config(['builder.owner_approval' => true, 'builder.free_changes' => 0]);
+        $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
+        $admin = \App\Models\User::factory()->google()->create(['onboarding_completed' => true]);
+        $admin->assignRole('admin');
+        $project = $this->deliveredProject();
+        $this->chatAnswers('build', 'تحصين ProERP');
+
+        $this->actingAs($admin)->post('/admin/builder/'.$project->uuid.'/messages', ['text' => "مراجعة من الفريق:\n1. سجل تدقيق لكل تعديل."])->assertRedirect();
+
+        $request = $project->requests()->sole();
+        $this->assertTrue($request->free);
+        $this->assertNotNull($request->approved_at);
+        $this->assertSame(0, (int) $project->refresh()->free_fixes_used);
+        $this->assertSame(BuilderProject::QUEUED, $project->status);
+        $this->assertSame(BuilderMessage::ASSISTANT, $project->messages()->reorder('id', 'desc')->value('role'));
+        $this->assertStringContainsString('1. سجل تدقيق لكل تعديل.', $this->postJson('/api/builder/worker/claim', [], $this->worker())->assertOk()->json('job.spec'));
+    }
+
     public function test_a_request_carries_only_the_customers_lines_since_the_last_reply(): void
     {
         $project = $this->deliveredProject();

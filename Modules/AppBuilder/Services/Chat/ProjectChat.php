@@ -100,6 +100,35 @@ class ProjectChat
         return $this->answer($project, $question, forgetOnFailure: true);
     }
 
+    /**
+     * A line from the team on a project that takes requests: work it asks for becomes a request the team already
+     * approved, and the chat tells the customer what comes. A failed answer keeps the line; it stays in the chat.
+     */
+    public function fromTeam(BuilderProject $project, string $text): BuilderMessage
+    {
+        $line = $project->messages()->create(['role' => BuilderMessage::TEAM, 'content' => $this->secrets->mask($project, $text)]);
+        if (! $project->takesRequests()) {
+            return $line;
+        }
+
+        set_time_limit(self::SECONDS_FOR_CLAUDE);
+        $note = '[The last message is from the Musoftware team, not from the customer. When it asks for work on this program, '
+            .'it is an order the team already approved and pays for: set the quote ready with one request that holds every '
+            .'point of it in the spec, and tell the customer in one or two lines that the engineer starts on it now. When it '
+            .'only asks a question or tells something, answer the team in one line and set no quote.]';
+        try {
+            $turn = $this->reply($project, $this->systemPrompt($project), $this->withNote($this->turns($project), $note));
+        } catch (ChatUnavailable $exception) {
+            Log::warning('App builder: a team line could not be read', ['project_id' => $project->id, 'error' => $exception->getMessage()]);
+
+            return $line;
+        }
+
+        DB::transaction(fn () => $this->record($project, $turn, $line, mayAsk: false));
+
+        return $line;
+    }
+
     /** The links were looked at (or the wait is over): the chat answers the message that had them, once. */
     public function continueAfterLook(BuilderProject $project): void
     {

@@ -38,8 +38,10 @@ class ProjectRequests
         if ($same !== null) {
             return $same;
         }
+        // work the team ordered: approved by writing it, free for the customer, and none of the customer's free changes
+        $ordered = $question->role === BuilderMessage::TEAM;
         // a fix is free, however many, while the warranty lasts; new work is free only while free changes are left
-        $free = $project->changeIsFree($turn->isFix, $turn->isNewProject);
+        $free = $ordered || $project->changeIsFree($turn->isFix, $turn->isNewProject);
         // the free changes are used: new work waits until the customer opens more of them
         $locked = ! $free && ! $turn->isFix && ! $turn->isNewProject && $project->needsChangesPack();
         // priced by its own work, never by the minimum of the whole project's type
@@ -49,7 +51,8 @@ class ProjectRequests
             'message_id' => $question->id,
             'title' => mb_substr($turn->title, 0, 255) ?: mb_substr($question->content, 0, 80),
             'spec' => $turn->spec,
-            'customer_words' => $this->customerWords($project, $question),
+            // the engineer reads the team's order word for word, like a customer's own lines
+            'customer_words' => $ordered ? trim($question->content) : $this->customerWords($project, $question),
             'kind' => match (true) {
                 $turn->isFix => BuilderRequest::FIX,
                 $turn->isNewProject => BuilderRequest::NEW_PROJECT,
@@ -66,8 +69,9 @@ class ProjectRequests
                 $locked => BuilderRequest::LOCKED,
                 default => BuilderRequest::UNPAID,
             },
+            'approved_at' => $ordered ? now() : null,
         ]);
-        if ($free) {
+        if ($free && ! $ordered) {
             $project->increment('free_fixes_used');
         }
         if ($locked) {
