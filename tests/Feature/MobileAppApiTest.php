@@ -386,6 +386,30 @@ class MobileAppApiTest extends TestCase
         $this->getJson('/api/mobile/ai/projects/'.$theirs->uuid, $headers)->assertNotFound();
     }
 
+    public function test_the_app_gets_the_build_steps_the_chat_words_and_the_project_actions(): void
+    {
+        $user = $this->client();
+        $user->forceFill(['provider_id' => 'google-3'])->save();
+        $headers = $this->bearer($user);
+        $project = BuilderProject::create(['uuid' => (string) Str::uuid(), 'user_id' => $user->id, 'locale' => 'ar']);
+        $project->forceFill(['status' => BuilderProject::BUILDING, 'progress_phases' => ['items' => [
+            ['title' => 'Build the stock module', 'done' => true],
+            ['title' => 'Test the stock module', 'done' => false],
+            ['title' => 'Final review', 'done' => false],
+        ]]])->save();
+        BuilderProject::create(['uuid' => (string) Str::uuid(), 'user_id' => $user->id, 'locale' => 'en'])->forceFill(['customer_deleted_at' => now()])->save();
+
+        $this->getJson('/api/mobile/ai/projects/labels', $headers)->assertOk()->assertJsonPath('labels.phase_states.next', __('builder.phase_states.next'));
+        $this->getJson('/api/mobile/ai/projects', $headers)->assertOk()->assertJsonCount(1, 'projects');
+        $this->getJson('/api/mobile/ai/projects/'.$project->uuid, $headers)->assertOk()
+            ->assertJsonPath('phases.0.state', 'done')->assertJsonPath('phases.1.state', 'now')->assertJsonPath('phases.2.state', 'next');
+        // the website's actions answer the app too: here each says why it cannot be done now
+        $this->postJson('/api/mobile/ai/projects/'.$project->uuid.'/trial', [], $headers)->assertStatus(409);
+        $this->postJson('/api/mobile/ai/projects/'.$project->uuid.'/fix', [], $headers)->assertStatus(409);
+        $this->postJson('/api/mobile/ai/projects/'.$project->uuid.'/requests/999/cancel', [], $headers)->assertStatus(409);
+        $this->getJson('/api/mobile/ai/projects/'.$project->uuid.'/files/999', $headers)->assertNotFound();
+    }
+
     public function test_an_ai_message_sent_from_the_app_opens_a_chat_on_the_account(): void
     {
         // Claude itself is the only part replaced

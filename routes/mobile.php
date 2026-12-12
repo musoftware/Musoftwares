@@ -22,7 +22,9 @@ use App\Http\Middleware\MobileBuilderAccess;
 use App\Services\AdminAppDashboard;
 use Illuminate\Support\Facades\Route;
 use Modules\AppBuilder\Http\Controllers\BuilderChatController;
+use Modules\AppBuilder\Http\Controllers\BuilderInspectionController;
 use Modules\AppBuilder\Http\Controllers\BuilderPaymentController;
+use Modules\AppBuilder\Http\Controllers\LiveTrialController;
 
 // Loaded inside the /api prefix. The app signs in with a Sanctum token; it has no session and no CSRF.
 Route::prefix('mobile')->name('mobile.')->middleware(['force.json', MobileApp::class])->group(function () {
@@ -91,11 +93,22 @@ Route::prefix('mobile')->name('mobile.')->middleware(['force.json', MobileApp::c
         // The same AI chat as /ai, with the same rule: a Google account or an admin
         Route::prefix('ai/projects')->name('ai.')->middleware(MobileBuilderAccess::class)->whereUuid('project')->group(function () {
             Route::get('/', AiProjectsController::class)->name('index');
+            // the chat page's own words, so the app and the website say the same thing
+            Route::get('labels', [AiProjectsController::class, 'labels'])->name('labels');
             Route::post('/', [BuilderChatController::class, 'start'])->middleware('throttle:10,1')->name('start');
             Route::get('{project}', [BuilderChatController::class, 'state'])->middleware('throttle:60,1')->name('state');
             Route::post('{project}/messages', [BuilderChatController::class, 'send'])->middleware('throttle:15,1')->name('send');
+            Route::get('{project}/files/{attachment}', [BuilderChatController::class, 'file'])->whereNumber('attachment')->middleware('throttle:120,1')->name('file');
+            Route::post('{project}/originals/skip', [BuilderChatController::class, 'skipOriginals'])->middleware('throttle:10,1')->name('originals.skip');
             Route::post('{project}/pay', [BuilderPaymentController::class, 'pay'])->middleware('throttle:10,1')->name('pay');
             Route::post('{project}/pay/wallet', [BuilderPaymentController::class, 'payWithWallet'])->middleware('throttle:10,1')->name('pay.wallet');
+            Route::post('{project}/free', [BuilderPaymentController::class, 'freeBuild'])->middleware('throttle:5,1')->name('free');
+            Route::post('{project}/fix', [BuilderPaymentController::class, 'fix'])->middleware('throttle:10,1')->name('fix');
+            Route::post('{project}/study/pay', [BuilderPaymentController::class, 'payStudy'])->middleware('throttle:10,1')->name('study.pay');
+            Route::post('{project}/requests/pay', [BuilderPaymentController::class, 'payRequests'])->middleware('throttle:10,1')->name('requests.pay');
+            Route::post('{project}/requests/{item}/cancel', [BuilderPaymentController::class, 'cancelRequest'])->whereNumber('item')->middleware('throttle:20,1')->name('requests.cancel');
+            Route::post('{project}/inspect/pay', [BuilderInspectionController::class, 'pay'])->middleware('throttle:10,1')->name('inspect.pay');
+            Route::post('{project}/trial', [LiveTrialController::class, 'request'])->middleware('throttle:6,60')->name('trial');
         });
 
         Route::prefix('admin')->name('admin.')->middleware(['verified', 'admin'])->group(function () {
