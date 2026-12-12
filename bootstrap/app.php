@@ -123,6 +123,23 @@ return Application::configure(basePath: dirname(__DIR__))
                 ], in_array($statusCode, [200, 0]) ? 500 : $statusCode);
             }
 
+            // An action address (it only takes a POST) opened in the browser, after a refresh or from the address bar:
+            // back to the page it belongs to, never a "405 Method Not Allowed" page
+            if ($statusCode === 405 && $request->isMethod('GET')) {
+                return redirect()->to(\App\Support\PageOfAction::for($request));
+            }
+
+            // A button on a page (an Inertia POST) that fails stays on its page with the reason, instead of an error page
+            // drawn at the action's address, which a refresh would turn into the 405 above
+            if ($request->header('X-Inertia') && ! $request->isMethod('GET') && $statusCode >= 400 && $statusCode !== 419
+                && ! $exception instanceof ValidationException) {
+                $reason = $statusCode < 500 && $exception instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface && $exception->getMessage() !== ''
+                    ? $exception->getMessage()
+                    : (Lang::has('errors.something_went_wrong') ? __('errors.something_went_wrong') : 'Something went wrong. Please try again.');
+
+                return back(303)->with('error', $reason);
+            }
+
             // If we already rendered a custom ERP error component, preserve it
             $content = $response->getContent();
             if (is_string($content) && (str_contains($content, 'ERP/Errors/NotFound') || str_contains($content, 'ERP\\/Errors\\/NotFound'))) {

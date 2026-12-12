@@ -421,6 +421,17 @@ class OutsideRequestsTest extends TestCase
         $this->assertSame(hash_hmac('sha256', 'ABC123.ogg|'.$query['e'], $key), $query['s']);
     }
 
+    public function test_one_request_of_a_batch_is_approved_from_its_card_after_the_others_were_ignored(): void
+    {
+        foreach ([1, 2, 6] as $id) {
+            $this->send(['id' => $id, 'old' => true]);
+        }
+        $this->machine('POST', 'intake/whatsapp/1/ignore')->assertOk();
+        $this->machine('POST', 'intake/whatsapp/2/ignore')->assertOk();
+        $this->actingAs($this->owner)->post('/admin/builder/'.$this->project->uuid.'/intake/6/approve')->assertRedirect()->assertSessionMissing('error');
+        $this->assertSame('queued', app(IntakeRequests::class)->status(BuilderIntake::where('local_id', 6)->sole()));
+    }
+
     public function test_the_work_chat_has_no_customer_page_for_anyone(): void
     {
         $this->send();
