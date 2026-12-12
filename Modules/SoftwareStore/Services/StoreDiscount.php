@@ -31,10 +31,13 @@ final class StoreDiscount
         return ['percent' => (int) round(100 - $left), 'base' => $base, 'extra' => $deal['percent'], 'occasion' => $deal['occasion'], 'ends_at' => $deal['ends_at']];
     }
 
-    /** Only the ready code systems are discounted in the store; the PRO pages show it on their own. */
-    public function appliesTo(SoftwareProduct $product): bool
+    /** The plans that are never discounted: the code with changes is work for the customer, priced as it is. */
+    public const FULL_PRICE_PLANS = ['custom'];
+
+    /** Only the ready code systems are discounted in the store, and not their plan with changes; the PRO pages show it on their own. */
+    public function appliesTo(SoftwareProduct $product, ?string $planKey = null): bool
     {
-        return $product->group() === 'systems';
+        return $product->group() === 'systems' && ! in_array($planKey, self::FULL_PRICE_PLANS, true);
     }
 
     /** The price a customer pays today for this product and plan. */
@@ -42,7 +45,13 @@ final class StoreDiscount
     {
         $full = $product->salePrice($planKey);
 
-        return $this->appliesTo($product) ? $this->discounted($full, $at) : $full;
+        return $this->appliesTo($product, $planKey) ? $this->discounted($full, $at) : $full;
+    }
+
+    /** The usual price of a day without an occasion: the full price less the base discount. It is the price, not a sale. */
+    public function regular(float $full): float
+    {
+        return round($full * (100 - (int) config('store_discounts.base_percent', 0)) / 100);
     }
 
     public function discounted(float $full, ?CarbonInterface $at = null): float
@@ -52,13 +61,10 @@ final class StoreDiscount
         return round($full * (100 - $deal['base']) / 100 * (100 - $deal['extra']) / 100);
     }
 
-    /** "90% off + 50% extra · Eid al-Fitr", or only the base percent on a plain day. */
+    /** "50% off · Eid al-Fitr": only what the occasion takes off the usual price, never the base discount. */
     public function label(array $deal): string
     {
-        $off = __('software.deal.off', ['percent' => $deal['base']]);
-        if ($deal['extra'] > 0) {
-            $off .= ' + '.__('software.deal.extra', ['percent' => $deal['extra']]);
-        }
+        $off = __('software.deal.off', ['percent' => $deal['extra']]);
         $occasion = $deal['occasion'] ? __('software.deal.occasions.'.$deal['occasion']) : null;
 
         return $occasion ? $off.' · '.$occasion : $off;

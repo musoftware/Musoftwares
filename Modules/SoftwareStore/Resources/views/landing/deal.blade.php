@@ -7,10 +7,14 @@
 @php
     $storeDiscount = app(\Modules\SoftwareStore\Services\StoreDiscount::class);
     $deal = $storeDiscount->today();
-    $onSale = ($applies ?? true) && $deal['percent'] > 0 && $full > 0;
+    // a sale is only an occasion's (or a random sale day's) own discount off the usual price; the base discount is the price itself
+    $onSale = ($applies ?? true) && $deal['extra'] > 0 && $full > 0;
 @endphp
 @if ($onSale)
-    <span class="font-semibold opacity-60 line-through" style="font-size: 0.6em; display: inline-block; margin-inline-end: 0.35em; white-space: nowrap;" dir="auto">{{ $format($full) }}</span>
+    @if ($deal['occasion'])
+        @include('softwarestore::landing.occasion', ['occasion' => $deal['occasion']])
+    @endif
+    <span class="font-semibold opacity-60 line-through" style="font-size: 0.6em; display: inline-block; margin-inline-end: 0.35em; white-space: nowrap;" dir="auto">{{ $format($storeDiscount->regular($full)) }}</span>
     <span style="white-space: nowrap;" dir="auto">{{ $format($storeDiscount->discounted($full)) }}</span>
     <span class="block text-sm font-semibold" style="color: {{ $noteColor ?? '#b3261e' }};" dir="auto">
         {{ $storeDiscount->label($deal) }}
@@ -41,5 +45,6 @@
         @endpush
     @endonce
 @else
-    <span dir="ltr">{{ $format($full) }}</span>
+    {{-- no sale today: the price as it is, with no struck-through number and no percent --}}
+    <span dir="ltr">{{ $format(($applies ?? true) ? $storeDiscount->regular($full) : $full) }}</span>
 @endif

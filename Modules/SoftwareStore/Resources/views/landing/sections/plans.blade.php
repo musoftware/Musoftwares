@@ -7,7 +7,7 @@
                 <div class="bg-white border border-black/10 rounded-2xl p-6 flex flex-col gap-4">
                     <h3 class="text-lg font-bold">{{ $plan['name'] }}</h3>
                     <p class="text-3xl font-extrabold text-[var(--sw-accent)]" dir="ltr">
-                        @include('softwarestore::landing.deal', ['full' => (float) $plan['price'], 'format' => fn ($amount) => $product->money($amount), 'applies' => app(\Modules\SoftwareStore\Services\StoreDiscount::class)->appliesTo($product)])
+                        @include('softwarestore::landing.deal', ['full' => (float) $plan['price'], 'format' => fn ($amount) => $product->money($amount), 'applies' => app(\Modules\SoftwareStore\Services\StoreDiscount::class)->appliesTo($product, $plan['key'])])
                         <span class="text-sm font-semibold text-black/60">{{ $product->saleCurrency() }} {{ $product->periodLabel() }}</span>
                         @if ($usd = $product->approxUsdLabel(app(\Modules\SoftwareStore\Services\StoreDiscount::class)->priceFor($product, $plan['key'])))
                             <span class="block text-xs font-medium text-black/50">{{ $usd }}</span>

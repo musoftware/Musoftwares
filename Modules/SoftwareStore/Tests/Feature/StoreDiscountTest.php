@@ -89,10 +89,46 @@ class StoreDiscountTest extends TestCase
         $this->system();
 
         $this->withHeader('User-Agent', self::BROWSER)->get('/services/clinic-system?lang=en')
-            ->assertOk()->assertSee('line-through', false)->assertSee('5,000')->assertSee('250')->assertSee('50% extra')->assertSee('Eid al-Fitr');
+            ->assertOk()->assertSee('line-through', false)->assertSee('500')->assertSee('250')->assertSee('50% off')->assertSee('Eid al-Fitr')
+            ->assertDontSee('90% off')->assertDontSee('5,000');
         $order = $this->order('clinic-system');
 
         $this->assertSame(250.0, (float) $order->amount);
+    }
+
+    public function test_a_plain_day_shows_the_price_with_no_struck_number_and_no_percent_and_no_decoration(): void
+    {
+        config(['store_discounts.occasions' => [], 'store_discounts.random_days_per_month' => 0]);
+        $this->travelTo($this->cairo('2026-08-10 10:00'));
+        $this->system();
+
+        $this->withHeader('User-Agent', self::BROWSER)->get('/services/clinic-system?lang=en')
+            ->assertOk()->assertDontSee('line-through', false)->assertDontSee('% off')->assertDontSee('cbx-scene', false)->assertSee('500');
+        // the price charged is unchanged: the full price less the base discount
+        $this->assertSame(250.0, round((float) app(StoreDiscount::class)->priceFor(SoftwareProduct::first(), 'source') / 2, 2));
+    }
+
+    public function test_the_plan_with_changes_is_never_discounted(): void
+    {
+        $this->travelTo($this->cairo('2026-03-21 12:00'));
+        $product = $this->system();
+        $discount = app(StoreDiscount::class);
+
+        $this->assertSame(250.0, $discount->priceFor($product, 'source'));
+        $this->assertSame(20000.0, $discount->priceFor($product, 'custom'));
+        $this->assertFalse($discount->appliesTo($product, 'custom'));
+    }
+
+    public function test_each_occasion_has_its_own_decoration_and_only_on_that_day(): void
+    {
+        $this->system();
+        foreach (['2026-02-18 12:00' => 'cbx-lantern', '2026-05-26 12:00' => 'cbx-sheep', '2026-10-06 12:00' => 'cbx-cannon'] as $day => $class) {
+            $this->travelTo($this->cairo($day));
+            $this->withHeader('User-Agent', self::BROWSER)->get('/services/clinic-system?lang=en')->assertOk()->assertSee($class, false);
+        }
+        // Eid al-Fitr has none of the three
+        $this->travelTo($this->cairo('2026-03-21 12:00'));
+        $this->withHeader('User-Agent', self::BROWSER)->get('/services/clinic-system?lang=en')->assertOk()->assertDontSee('cbx-scene', false);
     }
 
     public function test_programs_outside_the_code_systems_keep_their_price(): void

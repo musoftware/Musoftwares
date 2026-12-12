@@ -48,7 +48,7 @@
                                 </span>
                             </span>
                             {{-- the price gets its own line under the plan name, so a discount note never squeezes the plan text --}}
-                            <span class="font-bold" style="flex-basis: 100%; padding-inline-start: 1.75rem;">@include('softwarestore::landing.deal', ['full' => (float) $plan['price'], 'format' => fn ($amount) => $product->money($amount).' '.$product->saleCurrency(), 'applies' => app(\Modules\SoftwareStore\Services\StoreDiscount::class)->appliesTo($product)])@if ($usd = $product->approxUsdLabel(app(\Modules\SoftwareStore\Services\StoreDiscount::class)->priceFor($product, $plan['key'])))<span class="block text-xs font-medium text-black/50">{{ $usd }}</span>@endif</span>
+                            <span class="font-bold" style="flex-basis: 100%; padding-inline-start: 1.75rem;">@include('softwarestore::landing.deal', ['full' => (float) $plan['price'], 'format' => fn ($amount) => $product->money($amount).' '.$product->saleCurrency(), 'applies' => app(\Modules\SoftwareStore\Services\StoreDiscount::class)->appliesTo($product, $plan['key'])])@if ($usd = $product->approxUsdLabel(app(\Modules\SoftwareStore\Services\StoreDiscount::class)->priceFor($product, $plan['key'])))<span class="block text-xs font-medium text-black/50">{{ $usd }}</span>@endif</span>
                         </label>
                     @endforeach
                     @error('plan_key')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
