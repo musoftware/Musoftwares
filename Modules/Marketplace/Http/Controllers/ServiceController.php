@@ -85,7 +85,8 @@ class ServiceController extends Controller
             });
         }
 
-        $services = $query->latest()->paginate(15)->withQueryString();
+        // the id breaks ties: services added in the same second keep one order, so a page never shows a different set by chance
+        $services = $query->latest()->latest('id')->paginate(15)->withQueryString();
         // only categories with something to buy, so the row never leads to an empty page
         $categories = ServiceCategory::whereHas('services', fn ($services) => $services->where('status', 'active'))->orderBy('name')->get();
 
@@ -985,7 +986,8 @@ class ServiceController extends Controller
             ->where('status', 'active')
             ->whereJsonContains('tags', $tagClean);
 
-        $services = $query->latest()->paginate(15)->withQueryString();
+        // the id breaks ties: services added in the same second keep one order, so a page never shows a different set by chance
+        $services = $query->latest()->latest('id')->paginate(15)->withQueryString();
         // only categories with something to buy, so the row never leads to an empty page
         $categories = ServiceCategory::whereHas('services', fn ($services) => $services->where('status', 'active'))->orderBy('name')->get();
 
@@ -1036,7 +1038,8 @@ class ServiceController extends Controller
                   ->orWhere('description', 'like', "%{$tagClean}%");
             });
 
-        $services = $query->latest()->paginate(15)->withQueryString();
+        // the id breaks ties: services added in the same second keep one order, so a page never shows a different set by chance
+        $services = $query->latest()->latest('id')->paginate(15)->withQueryString();
         // only categories with something to buy, so the row never leads to an empty page
         $categories = ServiceCategory::whereHas('services', fn ($services) => $services->where('status', 'active'))->orderBy('name')->get();
 

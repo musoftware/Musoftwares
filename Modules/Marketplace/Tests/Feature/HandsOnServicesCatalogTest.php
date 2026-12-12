@@ -45,13 +45,12 @@ class HandsOnServicesCatalogTest extends TestCase
         ServiceCategory::create(['name' => 'Graphic Design', 'slug' => 'graphic-design']);
         HandsOnServices::install(User::factory()->create()->id);
 
-        $this->get('/marketplace/catalog?lang=ar')->assertOk()
-            ->assertSee('ربط بوابة دفع مصرية بموقعك')
-            ->assertSee('ربط WhatsApp Business API الرسمي وتوثيق حساب Meta')
-            ->assertSee('السيرفرات وإنقاذ المواقع')
-            ->assertSee('الربط البرمجي والأجهزة')
-            ->assertSee('إنقاذ الكود والأمان البرمجي')
-            ->assertDontSee('category=graphic-design', false);
+        // 18 services, 15 a page: the catalog is read across its two pages
+        $first = $this->get('/marketplace/catalog?lang=ar')->assertOk()->assertDontSee('category=graphic-design', false);
+        $both = $first->getContent().$this->get('/marketplace/catalog?lang=ar&page=2')->assertOk()->getContent();
+        foreach (['ربط بوابة دفع مصرية بموقعك', 'ربط WhatsApp Business API الرسمي وتوثيق حساب Meta', 'السيرفرات وإنقاذ المواقع', 'الربط البرمجي والأجهزة', 'إنقاذ الكود والأمان البرمجي'] as $text) {
+            $this->assertStringContainsString(e($text), $both);
+        }
 
         $this->get('/services/extras?lang=ar')->assertOk()
             ->assertSee('إنقاذ الكود والأمان البرمجي')
