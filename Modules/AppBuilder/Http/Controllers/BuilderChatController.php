@@ -82,13 +82,25 @@ class BuilderChatController extends Controller
             return [];
         }
 
-        return BuilderProject::where('user_id', $request->user()->id)->latest('updated_at')->limit(30)->get()
+        return BuilderProject::where('user_id', $request->user()->id)->whereNull('customer_deleted_at')->latest('updated_at')->limit(30)->get()
             ->map(fn (BuilderProject $project) => [
                 'uuid' => $project->uuid,
                 'title' => $project->title ?: __('builder.untitled'),
                 'status' => __('builder.status_labels.'.$project->status),
                 'url' => route('builder.show', $project),
+                // a chat with nothing paid can be deleted by its customer (it is only hidden: the owner still has it)
+                'delete_url' => $project->deletableByCustomer() ? route('builder.forget', $project) : null,
             ])->all();
+    }
+
+    /** The customer deletes an unpaid chat: it disappears for them, nothing more is sent to them, the owner keeps it. */
+    public function forget(\Illuminate\Http\Request $request, BuilderProject $project): \Illuminate\Http\RedirectResponse
+    {
+        abort_unless($request->user() && $request->user()->id === $project->user_id, 404);
+        abort_unless($project->deletableByCustomer(), 409, __('builder.delete_chat_paid'));
+        $project->update(['customer_deleted_at' => now()]);
+
+        return redirect()->route('builder.index');
     }
 
     public function state(BuilderProject $project, \Modules\AppBuilder\Services\LinkLooks $looks): JsonResponse

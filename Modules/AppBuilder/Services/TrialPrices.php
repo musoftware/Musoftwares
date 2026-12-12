@@ -138,7 +138,7 @@ class TrialPrices
     private function mail(BuilderProject $project, array $values): void
     {
         $to = $project->client_email ?: $project->user?->email;
-        if (! $to) {
+        if (! $to || $project->customerGone()) {
             return;
         }
 

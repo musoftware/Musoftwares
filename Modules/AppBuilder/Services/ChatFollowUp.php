@@ -44,6 +44,8 @@ class ChatFollowUp
             // recent chats only, so old ones are never mailed all at once
             ->where('created_at', '>=', now()->subDays(self::RECENT_DAYS))
             ->where('paid_total', '<=', 0)
+            // the customer deleted it: no reminder, no offer
+            ->whereNull('customer_deleted_at')
             ->whereNull($column)
             ->where(fn (Builder $who) => $who->whereNotNull('client_email')->orWhereNotNull('user_id'))
             ->whereHas('messages', fn (Builder $any) => $any->where('role', BuilderMessage::USER))

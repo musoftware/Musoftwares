@@ -13,6 +13,7 @@ interface Project {
     title: string | null;
     status: string;
     awaiting_answer: boolean;
+    customer_deleted_at?: string | null;
     amount: string;
     paid_total: string;
     currency: string;
@@ -198,6 +199,7 @@ function ChatRow({ project }: { project: Project }) {
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-3 text-sm">
                 {project.awaiting_answer && <span className="font-semibold text-amber-700">{t('Needs an answer', 'محتاج رد')}</span>}
+                {project.customer_deleted_at && <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-700">{t('Deleted by the customer', 'العميل حذفه')}</span>}
                 <span>{t(...(STATUS_LABELS[project.status] || [project.status, project.status]))}</span>
                 <span dir="ltr">{t('paid', 'المدفوع')} {project.paid_total} / {project.amount} {project.currency}</span>
                 <span className="text-slate-500" dir="ltr">{t('chat', 'الشات')} ${project.chat_cost_usd.toFixed(4)} · {t('build', 'التنفيذ')} ${Number(project.build_cost_usd).toFixed(2)}</span>

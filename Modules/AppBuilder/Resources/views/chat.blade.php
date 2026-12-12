@@ -32,6 +32,10 @@
         .btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
         .btn:disabled{opacity:.5;cursor:default}
         .card{border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 24px}
+        .chat-row{display:flex;align-items:center;gap:4px}
+        .chat-row .chat{flex:1;min-width:0}
+        .chat-delete{opacity:.55}
+        .chat-delete:hover,.chat-delete:focus-visible{opacity:1}
         /* buttons placed one after another in a card never touch: 8px between them, and when they wrap */
         .card > .btn{margin:8px 0 0;margin-inline-end:8px}
         .card .title{font-weight:600}
@@ -217,10 +221,20 @@
     </div>
     <h2>{{ __('builder.chats') }}</h2>
     @forelse ($projects ?? [] as $own)
-        <a class="chat" href="{{ $own['url'] }}" @if ($own['uuid'] === $currentChat) aria-current="page" @endif>
-            <strong dir="auto">{{ $own['title'] }}</strong>
-            <span>{{ $own['status'] }}</span>
-        </a>
+        <div class="chat-row">
+            <a class="chat" href="{{ $own['url'] }}" @if ($own['uuid'] === $currentChat) aria-current="page" @endif>
+                <strong dir="auto">{{ $own['title'] }}</strong>
+                <span>{{ $own['status'] }}</span>
+            </a>
+            @if ($own['delete_url'])
+                <form method="post" action="{{ $own['delete_url'] }}" onsubmit="return confirm(@js(__('builder.delete_chat_confirm')))">
+                    @csrf
+                    <button type="submit" class="icon-btn chat-delete" aria-label="{{ __('builder.delete_chat') }}" title="{{ __('builder.delete_chat') }}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+                    </button>
+                </form>
+            @endif
+        </div>
     @empty
         <p class="hint">{{ __('builder.no_chats') }}</p>
     @endforelse

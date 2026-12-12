@@ -49,6 +49,10 @@ class BuilderPush
     /** A notification problem never breaks the build or the delivery. */
     public function notify(BuilderProject $project, string $key, array $replace = []): void
     {
+        // a chat the customer deleted sends them nothing any more
+        if ($project->customerGone()) {
+            return;
+        }
         $language = $project->customerLanguage();
         $data = [
             'title' => __("builder.push.{$key}_title", $replace, $language),

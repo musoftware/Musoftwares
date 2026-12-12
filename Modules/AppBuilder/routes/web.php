@@ -60,6 +60,7 @@ Route::middleware(['web', SignedInWithGoogle::class])->prefix('ai')->name('build
         Route::post('/{project}/inspect/pay', [BuilderInspectionController::class, 'pay'])->middleware('throttle:10,1')->name('inspect.pay');
         Route::post('/{project}/requests/pay', [BuilderPaymentController::class, 'payRequests'])->middleware('throttle:10,1')->name('requests.pay');
         Route::post('/{project}/requests/{item}/cancel', [BuilderPaymentController::class, 'cancelRequest'])->whereNumber('item')->middleware('throttle:20,1')->name('requests.cancel');
+        Route::post('/{project}/delete', [BuilderChatController::class, 'forget'])->middleware(['auth', 'throttle:10,1'])->name('forget');
         Route::post('/{project}/push', [BuilderChatController::class, 'push'])->middleware('throttle:10,60')->name('push');
         Route::post('/{project}/trial', [LiveTrialController::class, 'request'])->middleware('throttle:6,60')->name('trial');
         Route::get('/{project}/download', [BuilderDeliveryController::class, 'download'])->middleware('throttle:20,1')->name('download');

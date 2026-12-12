@@ -77,7 +77,7 @@ class ProjectAccount
     private function send(BuilderProject $project, string $subject, string $body): void
     {
         $to = $project->client_email ?: $project->user?->email;
-        if (! $to) {
+        if (! $to || $project->customerGone()) {
             return;
         }
 

@@ -59,7 +59,7 @@ class AdminBuilderController extends Controller
         $projects = $chats->tab(BuilderProject::query(), $tab)
             ->with(['user', 'referrer'])
             ->when($request->boolean('waiting'), fn ($query) => $query->where('awaiting_answer', true))
-            ->select(['id', 'uuid', 'title', 'status', 'awaiting_answer', 'amount', 'paid_total', 'currency', 'build_cost_usd', 'chat_input_tokens', 'chat_output_tokens', 'client_name', 'ip', 'country', 'user_agent', 'user_id', 'referrer_user_id', 'created_at', 'updated_at'])
+            ->select(['id', 'uuid', 'title', 'status', 'awaiting_answer', 'amount', 'paid_total', 'currency', 'build_cost_usd', 'chat_input_tokens', 'chat_output_tokens', 'client_name', 'ip', 'country', 'user_agent', 'user_id', 'referrer_user_id', 'created_at', 'updated_at', 'customer_deleted_at'])
             ->addSelect(['last_customer_at' => BuilderMessage::select('created_at')->whereColumn('project_id', 'builder_projects.id')->where('role', BuilderMessage::USER)->latest('id')->limit(1)])
             // newest conversation first, by its last real message: updated_at also moves when nobody wrote anything
             ->selectRaw(self::ACTIVE_AT.' as active_at', self::TALK_ROLES)

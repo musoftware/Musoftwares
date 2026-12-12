@@ -61,6 +61,7 @@ class BuilderProject extends Model
         'amount' => 'decimal:2',
         'price_max' => 'decimal:2',
         'paid_total' => 'decimal:2',
+        'customer_deleted_at' => 'datetime',
         'referral_commission' => 'decimal:2',
         'quote_paid' => 'decimal:2',
         'payment_due' => 'decimal:2',
@@ -447,5 +448,18 @@ class BuilderProject extends Model
     public function scopeStartedTodayFrom(Builder $query, string $ip): Builder
     {
         return $query->where('ip', $ip)->where('created_at', '>=', now()->subDay());
+    }
+
+    /** The customer may take a chat away while nothing was paid for it and nothing is being built. */
+    public function deletableByCustomer(): bool
+    {
+        return $this->customer_deleted_at === null && (float) $this->paid_total <= 0 && (float) $this->quote_paid <= 0
+            && ! in_array($this->status, [self::QUEUED, self::BUILDING], true) && ! $this->isOutsideWork();
+    }
+
+    /** The customer took this chat away: they never see it again and nothing more is sent to them about it. */
+    public function customerGone(): bool
+    {
+        return $this->customer_deleted_at !== null;
     }
 }

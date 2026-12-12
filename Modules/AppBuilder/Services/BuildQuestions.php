@@ -60,7 +60,7 @@ class BuildQuestions
     /** The customer may have closed the page, so the question also goes to the email they gave before paying. */
     private function tellCustomer(BuilderProject $project, string $question): void
     {
-        if (! $project->client_email) {
+        if (! $project->client_email || $project->customerGone()) {
             return;
         }
 
