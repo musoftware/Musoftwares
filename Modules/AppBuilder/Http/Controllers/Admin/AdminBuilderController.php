@@ -117,6 +117,8 @@ class AdminBuilderController extends Controller
             'import' => $this->importState($project),
             'requests' => $this->requestsToReview($project),
             'workerEvents' => fn () => app(WorkerActivity::class)->forAdmin($project),
+            // what the owner did on this project, from the admin pages and the Telegram buttons
+            'ownerActions' => fn () => app(\Modules\AppBuilder\Services\OwnerActions::class)->forAdmin($project),
             'outsideWork' => $project->isOutsideWork(),
             'outside' => app(\Modules\AppBuilder\Services\IntakeRequests::class)->forAdmin($project),
             // WhatsApp and Telegram (Instinct) live on the build PC: what it reported, and the owner's changes waiting for it

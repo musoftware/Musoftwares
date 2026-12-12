@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, router } from '@inertiajs/react';
 import { t } from '@/Components/Admin/SoftwareStore/t';
+import { confirmAction } from '@/Components/Admin/Builder/confirmAction';
 
 /** A request that came from outside the site (a WhatsApp work group). Only the owner sees it. */
 export interface OutsideRequest {
@@ -93,7 +94,7 @@ export function RequestCard({ item, workPage }: { item: OutsideRequest; workPage
             {item.publish.status && <p className="font-semibold">{t(...PUBLISH[item.publish.status])}{item.publish.note ? <span className="block whitespace-pre-wrap font-normal wrap-anywhere" dir="auto">{item.publish.note}</span> : null}</p>}
             {(item.approve_url || item.ignore_url) && (
                 <p className="flex flex-wrap items-center gap-3">
-                    {item.approve_url && <button type="button" className="min-h-11 rounded-lg bg-emerald-700 px-5 font-semibold text-white" onClick={() => router.post(item.approve_url as string, {}, { preserveScroll: true })}>{item.status === 'failed' ? t('Approve and try again', 'وافق وجرّب تاني') : t('Approve: start the work', 'موافقة: ابدأ الشغل')}</button>}
+                    {item.approve_url && <button type="button" className="min-h-11 rounded-lg bg-emerald-700 px-5 font-semibold text-white" onClick={() => confirmAction('Approve? The engineer starts on this group\'s request.', 'توافق؟ المهندس هيبدأ على طلب الجروب ده.') && router.post(item.approve_url as string, {}, { preserveScroll: true })}>{item.status === 'failed' ? t('Approve and try again', 'وافق وجرّب تاني') : t('Approve: start the work', 'موافقة: ابدأ الشغل')}</button>}
                     {item.ignore_url && <button type="button" className="min-h-11 rounded-lg border border-slate-300 px-4 font-semibold" onClick={() => router.post(item.ignore_url as string, {}, { preserveScroll: true })}>{t('Ignore', 'تجاهل')}</button>}
                 </p>
             )}

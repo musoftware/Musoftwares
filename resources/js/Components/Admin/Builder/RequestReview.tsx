@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { toast } from 'sonner';
 import { t } from '@/Components/Admin/SoftwareStore/t';
+import { confirmAction } from '@/Components/Admin/Builder/confirmAction';
 
 export interface ReviewItem {
     id: number;
@@ -166,7 +167,10 @@ function RequestForm({ uuid, item, currency, outsideWork }: { uuid: string; item
     const base = `/admin/builder/${uuid}/requests/${item.id}`;
     const changes = { customer_words: words, spec, amount: item.status === 'unpaid' ? amount : '' };
 
-    const approve = () => router.post(`${base}/approve`, changes, done('Approved', 'اتوافق عليه'));
+    const approve = () => confirmAction(
+        item.free || item.status !== 'unpaid' ? 'Approve? The engineer starts on it.' : `Approve at ${amount} ${currency}? The customer pays this price before the work starts.`,
+        item.free || item.status !== 'unpaid' ? 'توافق؟ المهندس هيبدأ عليه.' : `توافق بسعر ${amount} ${currency}؟ العميل هيدفع السعر ده قبل ما الشغل يبدأ.`,
+    ) && router.post(`${base}/approve`, changes, done('Approved', 'اتوافق عليه'));
     const save = () => router.post(`${base}/save`, changes, done('Saved', 'اتحفظ'));
     const reject = () => {
         if (!window.confirm(outsideWork ? t('Turn this request down?', 'ترفض الطلب ده؟') : t('Turn this request down? The customer reads your note.', 'ترفض الطلب ده؟ العميل هيقرا ملاحظتك.'))) return;

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { router } from '@inertiajs/react';
 import { t } from '@/Components/Admin/SoftwareStore/t';
+import { confirmAction } from '@/Components/Admin/Builder/confirmAction';
 
 export interface ImportState {
     github_repo: string | null;
@@ -126,7 +127,11 @@ export function PublishProduction({ uuid, state }: { uuid: string; state: Import
 export default function ReleasePanel({ uuid, state }: { uuid: string; state: ImportState }) {
     // one press starts one release: the button waits until the page comes back
     const [sending, setSending] = useState(false);
-    const release = () => router.post(`/admin/builder/${uuid}/release`, {}, { preserveScroll: true, onStart: () => setSending(true), onFinish: () => setSending(false) });
+    // with deploy on, a release reaches the customer's live server like a production publish does
+    const release = () => confirmAction(
+        state.deploy_enabled ? 'Release now? The changes go to GitHub AND the customer\'s live server.' : 'Release now? The changes go to GitHub for review.',
+        state.deploy_enabled ? 'ترفع دلوقتي؟ التعديلات هتروح GitHub وكمان السيرفر الحقيقي بتاع العميل.' : 'ترفع دلوقتي؟ التعديلات هتروح GitHub للمراجعة.',
+    ) && router.post(`/admin/builder/${uuid}/release`, {}, { preserveScroll: true, onStart: () => setSending(true), onFinish: () => setSending(false) });
 
     return (
         <section className="space-y-2 rounded-xl border bg-white p-4 text-sm">

@@ -11,6 +11,8 @@ import WorkerLog, { WorkerEvent } from '@/Components/Admin/Builder/WorkerLog';
 import OutsideRequests, { OutsideRequest } from '@/Components/Admin/Builder/OutsideRequests';
 import Works, { WorkFile } from '@/Components/Admin/Builder/Works';
 import Channels, { ChannelsState } from '@/Components/Admin/Builder/Channels';
+import { confirmAction } from '@/Components/Admin/Builder/confirmAction';
+import OwnerActionsLog, { OwnerAction } from '@/Components/Admin/Builder/OwnerActionsLog';
 
 interface Message {
     id: number;
@@ -170,7 +172,8 @@ function Secrets({ project, secrets }: { project: Project; secrets: Secret[] }) 
         event.preventDefault();
         router.post(`/admin/builder/${project.uuid}/secrets`, { name, value }, { ...onDone('Saved', 'اتحفظ'), onSuccess: () => { setName(''); setValue(''); toast.success(t('Saved', 'اتحفظ')); } });
     };
-    const remove = (secret: Secret) => router.delete(`/admin/builder/${project.uuid}/secrets/${secret.id}`, onDone('Removed', 'اتشال'));
+    const remove = (secret: Secret) => confirmAction(`Remove ${secret.name}? The worker no longer gets it.`, `تشيل ${secret.name}؟ الـ worker مش هياخده تاني.`)
+        && router.delete(`/admin/builder/${project.uuid}/secrets/${secret.id}`, onDone('Removed', 'اتشال'));
 
     return (
         <section className="space-y-3 rounded-xl border bg-white p-4">
@@ -200,7 +203,8 @@ function Secrets({ project, secrets }: { project: Project; secrets: Secret[] }) 
 /** A visitor who only plays with the chat: the owner closes their chat, or opens it again after the chat closed it. */
 function ChatBan({ project }: { project: Project }) {
     const banned = project.chat_banned;
-    const change = () => router.post(`/admin/builder/${project.uuid}/chat-ban`, { banned: !banned }, onDone(banned ? 'Chat opened again' : 'Chat closed', banned ? 'المحادثة اتفتحت تاني' : 'المحادثة اتقفلت'));
+    const change = () => confirmAction(banned ? 'Open this visitor\'s chat again?' : 'Close this visitor\'s chat? They cannot write or start a new chat.', banned ? 'تفتح المحادثة للزائر ده تاني؟' : 'تقفل المحادثة على الزائر ده؟ مش هيقدر يكتب ولا يفتح محادثة جديدة.')
+        && router.post(`/admin/builder/${project.uuid}/chat-ban`, { banned: !banned }, onDone(banned ? 'Chat opened again' : 'Chat closed', banned ? 'المحادثة اتفتحت تاني' : 'المحادثة اتقفلت'));
 
     return (
         <div className="space-y-2 rounded-xl border bg-white p-4">
@@ -220,7 +224,8 @@ function ChatBan({ project }: { project: Project }) {
 /** A paid build that failed: send it back to the worker, which continues from the files saved on the drive. */
 function RetryBuild({ project }: { project: Project }) {
     if (project.status !== 'failed') return null;
-    const retry = () => router.post(`/admin/builder/${project.uuid}/retry`, {}, onDone('Queued again', 'رجع للتنفيذ'));
+    const retry = () => confirmAction(`Send the build back to the worker? It spends up to $${project.budget_usd} more.`, `ترجّع التنفيذ للـ worker؟ هيصرف لحد $${project.budget_usd} كمان.`)
+        && router.post(`/admin/builder/${project.uuid}/retry`, {}, onDone('Queued again', 'رجع للتنفيذ'));
 
     return (
         <div className="space-y-2 rounded-xl border bg-white p-4">
@@ -249,7 +254,11 @@ function ProjectApproval({ project }: { project: Project }) {
     const [spec, setSpec] = useState(project.spec || '');
     if (!project.waits_for_owner) return null;
     const paid = Number(project.paid_total) > 0;
-    const approve = () => router.post(`/admin/builder/${project.uuid}/approve`, { spec }, onDone('Approved, the build starts', 'اتوافق عليه، والتنفيذ بدأ'));
+    // an unpaid project built anyway costs the build with nothing paid: the question says so in plain numbers
+    const approve = () => confirmAction(
+        paid ? `Start the build now? It spends up to $${project.budget_usd}.` : `Build it FREE? Nothing is paid and the build spends up to $${project.budget_usd}.`,
+        paid ? `تبدأ التنفيذ دلوقتي؟ هيصرف لحد $${project.budget_usd}.` : `تبنيه مجاناً؟ مفيش أي حاجة مدفوعة والتنفيذ هيصرف لحد $${project.budget_usd}.`,
+    ) && router.post(`/admin/builder/${project.uuid}/approve`, { spec }, onDone('Approved, the build starts', 'اتوافق عليه، والتنفيذ بدأ'));
     const backToPrice = () => router.post(`/admin/builder/${project.uuid}/back-to-price`, {}, onDone('Back to its price: the customer pays first', 'رجع لسعره: العميل يدفع الأول'));
     const main = 'min-h-11 w-full rounded-lg bg-slate-900 px-5 font-semibold text-white sm:w-auto';
     const second = 'min-h-11 w-full rounded-lg border px-5 font-semibold sm:w-auto';
@@ -315,6 +324,7 @@ function AskForMore({ project }: { project: Project }) {
     if (project.status === 'quoted' || Number(project.quote_paid) <= 0 || room <= 0) return null;
     const save = (event: FormEvent) => {
         event.preventDefault();
+        if (!confirmAction(`Ask the customer for ${amount} ${project.currency} more? Their files stay locked until they pay.`, `تطلب من العميل ${amount} ${project.currency} زيادة؟ ملفاته هتفضل مقفولة لحد ما يدفع.`)) return;
         router.post(`/admin/builder/${project.uuid}/extra`, { amount }, { ...onDone('Added to the price', 'اتضاف على السعر'), onSuccess: () => { setAmount(''); toast.success(t('Added to the price', 'اتضاف على السعر')); } });
     };
 
@@ -337,6 +347,7 @@ function DesignLink({ project }: { project: Project }) {
     if (Number(project.design_fee) <= 0 && !project.design_url) return null;
     const save = (event: FormEvent) => {
         event.preventDefault();
+        if (project.status === 'designing' && !confirmAction('Save the design? The build starts now.', 'تحفظ التصميم؟ التنفيذ هيبدأ دلوقتي.')) return;
         router.post(`/admin/builder/${project.uuid}/design`, { design_url: url }, onDone('Saved, the build has started', 'اتحفظ، والتنفيذ بدأ'));
     };
 
@@ -362,7 +373,7 @@ function firstTab(hasWorks: boolean): TabKey {
 }
 
 /** One AI builder chat: the owner's work files first, then the overview, the conversation and the settings, each on its own tab. */
-export default function BuilderShow({ project, messages, secrets, chatUrl, import: imported, requests, workerEvents, outsideWork, outside, works, channels }: { project: Project; messages: Message[]; secrets: Secret[]; chatUrl: string; import: ImportState | null; requests: ReviewItem[]; workerEvents: WorkerEvent[]; outsideWork: boolean; outside: OutsideRequest[]; works: WorkFile[]; channels: ChannelsState | null }) {
+export default function BuilderShow({ project, messages, secrets, chatUrl, import: imported, requests, workerEvents, ownerActions = [], outsideWork, outside, works, channels }: { project: Project; messages: Message[]; secrets: Secret[]; chatUrl: string; import: ImportState | null; requests: ReviewItem[]; workerEvents: WorkerEvent[]; ownerActions?: OwnerAction[]; outsideWork: boolean; outside: OutsideRequest[]; works: WorkFile[]; channels: ChannelsState | null }) {
     const hasWorks = works.length > 0;
     const [tab, setTab] = useState<TabKey>(() => firstTab(hasWorks));
     const choose = (key: TabKey) => { setTab(key); window.history.replaceState(null, '', `#${key}`); };
@@ -424,6 +435,7 @@ export default function BuilderShow({ project, messages, secrets, chatUrl, impor
                         <MessageList messages={messages} />
                         <div className="min-w-0 space-y-4">
                             <WorkerLog events={workerEvents} live={project.status === 'building'} />
+                            <OwnerActionsLog actions={ownerActions} />
                             <TeamReply project={project} outsideWork={outsideWork} />
                         </div>
                     </div>

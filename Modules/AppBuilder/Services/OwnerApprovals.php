@@ -82,7 +82,16 @@ class OwnerApprovals
         }
         [, $action, $kind, $id] = $match;
 
-        return $kind === 'p' ? $this->actOnProject((int) $id) : $this->actOnRequest($chatId, $action, (int) $id);
+        $result = $kind === 'p' ? $this->actOnProject((int) $id) : $this->actOnRequest($chatId, $action, (int) $id);
+        // a Telegram button is the owner's action as much as one on the admin page
+        rescue(fn () => app(OwnerActions::class)->record(
+            $kind === 'p' ? BuilderProject::find((int) $id) : BuilderRequest::find((int) $id)?->project,
+            $kind === 'p' ? 'approve' : 'requests.'.(['ap' => 'approve', 'rj' => 'reject', 'pr' => 'price', 'fr' => 'free'][$action] ?? $action),
+            [$kind === 'p' ? 'project' : 'item' => (int) $id, 'result' => $result],
+            'telegram',
+        ), report: true);
+
+        return $result;
     }
 
     /** The owner typed the new price asked by "change the price": saved, and the card comes back to approve. */

@@ -28,6 +28,7 @@ use Modules\AppBuilder\Http\Controllers\WorkerJobController;
 use Modules\AppBuilder\Http\Middleware\AuthenticateBuilderWorker;
 use Modules\AppBuilder\Http\Middleware\AuthenticateSubscriptionHost;
 use Modules\AppBuilder\Http\Middleware\OnlyProjectOwner;
+use Modules\AppBuilder\Http\Middleware\RecordOwnerAction;
 use Modules\AppBuilder\Http\Middleware\RecordWorkerActivity;
 use Modules\AppBuilder\Http\Middleware\SignedInWithGoogle;
 
@@ -139,7 +140,7 @@ Route::middleware([AuthenticateBuilderWorker::class, SubstituteBindings::class, 
     });
 
 // -- Admin: every chat, and a way for the owner to step in ------------------------------------------
-Route::middleware(['web', 'auth', 'verified', 'admin'])->prefix('admin/builder')->name('admin.builder.')->whereUuid('project')->group(function () {
+Route::middleware(['web', 'auth', 'verified', 'admin', RecordOwnerAction::class])->prefix('admin/builder')->name('admin.builder.')->whereUuid('project')->group(function () {
     Route::get('/', [AdminBuilderController::class, 'index'])->name('index');
     Route::post('/import', [AdminImportController::class, 'store'])->name('import');
     Route::get('/system-trials', [AdminSystemTrialController::class, 'index'])->name('system-trials');
