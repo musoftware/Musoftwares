@@ -17,6 +17,7 @@ use Modules\AppBuilder\Notifications\BuilderOwnerAlert;
 use Modules\AppBuilder\Services\AdminChats;
 use Modules\AppBuilder\Services\Chat\ChatModel;
 use Modules\AppBuilder\Services\Chat\ChatTurn;
+use Modules\AppBuilder\Services\ChannelLink;
 use Modules\AppBuilder\Services\CrashRetries;
 use Modules\AppBuilder\Services\IntakeRequests;
 use Modules\AppBuilder\Services\OwnerRollback;
@@ -523,6 +524,36 @@ class OutsideRequestsTest extends TestCase
         $this->assertSame([], app(WorkFiles::class)->forAdmin($this->project, app(OwnerFeed::class), app(IntakeRequests::class)));
         $this->send(['id' => 22, 'text' => 'عايز الأيقونات فوق']);
         $this->assertSame('queued', app(IntakeRequests::class)->status(BuilderIntake::where('local_id', 22)->sole()));
+    }
+
+    public function test_the_channels_tab_shows_what_the_build_pc_reported_and_queues_the_owners_changes_for_it(): void
+    {
+        $this->machine('POST', 'channels', [
+            'whatsapp' => ['connected' => true, 'groups' => [['id' => '120363001@g.us', 'name' => 'Pharmacy group']], 'followed' => [], 'projects' => [['uuid' => $this->project->uuid, 'name' => 'Pharmacy']]],
+            'telegram' => ['reachable' => true],
+        ])->assertOk();
+        $channels = app(ChannelLink::class)->forAdmin();
+        $this->assertTrue($channels['machine_up']);
+        $this->assertTrue($channels['whatsapp']['connected']);
+        $this->assertTrue($channels['telegram']['reachable']);
+
+        $command = '/admin/builder/'.$this->project->uuid.'/channels/command';
+        // only the owner, and only a real group of a real imported project
+        $this->actingAs($this->customer)->post($command, ['action' => 'unfollow', 'group' => '120363001@g.us'])->assertForbidden();
+        $this->actingAs($this->owner)->postJson($command, ['action' => 'follow', 'group' => 'not-a-group', 'project' => $this->project->uuid])->assertStatus(422);
+        $this->postJson($command, ['action' => 'follow', 'group' => '120363001@g.us', 'project' => '00000000-0000-4000-8000-000000000000'])->assertStatus(422);
+        $this->postJson($command, ['action' => 'drop_database'])->assertStatus(422);
+        $this->postJson($command, ['action' => 'follow', 'group' => '120363001@g.us', 'name' => 'Pharmacy group', 'project' => $this->project->uuid, 'budget' => 99, 'announce' => false])->assertOk();
+
+        // the build PC takes it once, then says how it went
+        $taken = $this->machine('GET', 'channel-commands')->assertOk()->json('commands');
+        $this->assertCount(1, $taken);
+        $this->assertSame('follow', $taken[0]['action']);
+        $this->assertSame(30, $taken[0]['payload']['budget']);
+        $this->assertFalse($taken[0]['payload']['announce']);
+        $this->assertSame([], $this->machine('GET', 'channel-commands')->json('commands'));
+        $this->machine('POST', 'channel-commands/'.$taken[0]['id'], ['ok' => false, 'note' => 'WhatsApp is not connected'])->assertOk();
+        $this->assertSame('failed', app(ChannelLink::class)->forAdmin()['commands'][0]['status']);
     }
 
     public function test_the_work_chat_has_no_customer_page_for_anyone(): void

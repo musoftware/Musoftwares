@@ -20,6 +20,7 @@ use Modules\AppBuilder\Http\Controllers\SystemSubscriptionController;
 use Modules\AppBuilder\Http\Controllers\SystemTrialController;
 use Modules\AppBuilder\Http\Controllers\SystemTrialWorkerController;
 use Modules\AppBuilder\Http\Controllers\Admin\AdminIntakeController;
+use Modules\AppBuilder\Http\Controllers\Admin\AdminChannelController;
 use Modules\AppBuilder\Http\Controllers\Admin\AdminPublishController;
 use Modules\AppBuilder\Http\Controllers\Admin\AdminWorkController;
 use Modules\AppBuilder\Http\Controllers\IntakeController;
@@ -99,6 +100,9 @@ Route::middleware([AuthenticateBuilderWorker::class, SubstituteBindings::class, 
         Route::post('/claim', [WorkerJobController::class, 'claim'])->name('claim');
         Route::get('/intake', [IntakeController::class, 'index'])->name('intake.index');
         Route::post('/intake', [IntakeController::class, 'store'])->name('intake');
+        Route::post('/channels', [\Modules\AppBuilder\Http\Controllers\ChannelController::class, 'report'])->name('channels.report');
+        Route::get('/channel-commands', [\Modules\AppBuilder\Http\Controllers\ChannelController::class, 'take'])->name('channels.take');
+        Route::post('/channel-commands/{id}', [\Modules\AppBuilder\Http\Controllers\ChannelController::class, 'finish'])->whereNumber('id')->name('channels.finish');
         Route::get('/publishes', [IntakeController::class, 'publishes'])->name('publishes');
         Route::post('/publishes/{source}/{id}', [IntakeController::class, 'publishState'])->whereAlpha('source')->whereNumber('id')->name('publishes.state');
         Route::post('/intake/{source}/{id}/events', [IntakeController::class, 'events'])->whereAlpha('source')->whereNumber('id')->name('intake.events');
@@ -155,6 +159,7 @@ Route::middleware(['web', 'auth', 'verified', 'admin'])->prefix('admin/builder')
     // these addresses only take a POST: opened in the browser (a refresh, a copied link) they go back to the project
     Route::get('/{project}/publish/{id}', fn (\Modules\AppBuilder\Models\BuilderProject $project) => redirect()->route('admin.builder.show', $project))->whereNumber('id');
     Route::get('/{project}/intake/{id}/{action}', fn (\Modules\AppBuilder\Models\BuilderProject $project) => redirect()->route('admin.builder.show', $project))->where('action', 'approve|ignore')->whereNumber('id');
+    Route::post('/{project}/channels/command', [AdminChannelController::class, 'command'])->name('channels.command');
     Route::post('/{project}/works/move', [AdminWorkController::class, 'move'])->name('works.move');
     Route::post('/{project}/works/{work}/rename', [AdminWorkController::class, 'rename'])->whereNumber('work')->name('works.rename');
     Route::post('/{project}/intake/{id}/approve', [AdminIntakeController::class, 'approve'])->whereNumber('id')->name('intake.approve');

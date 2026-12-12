@@ -10,6 +10,7 @@ import RequestReview, { ReviewItem } from '@/Components/Admin/Builder/RequestRev
 import WorkerLog, { WorkerEvent } from '@/Components/Admin/Builder/WorkerLog';
 import OutsideRequests, { OutsideRequest } from '@/Components/Admin/Builder/OutsideRequests';
 import Works, { WorkFile } from '@/Components/Admin/Builder/Works';
+import Channels, { ChannelsState } from '@/Components/Admin/Builder/Channels';
 
 interface Message {
     id: number;
@@ -352,21 +353,22 @@ function DesignLink({ project }: { project: Project }) {
     );
 }
 
-type TabKey = 'works' | 'overview' | 'chat' | 'settings';
+type TabKey = 'works' | 'channels' | 'overview' | 'chat' | 'settings';
 
 /** The tab the address names (#chat...), else the work files when there are any. */
 function firstTab(hasWorks: boolean): TabKey {
     const named = typeof window !== 'undefined' ? window.location.hash.replace('#', '') : '';
-    return (['works', 'overview', 'chat', 'settings'] as const).find((key) => key === named) ?? (hasWorks ? 'works' : 'overview');
+    return (['works', 'channels', 'overview', 'chat', 'settings'] as const).find((key) => key === named) ?? (hasWorks ? 'works' : 'overview');
 }
 
 /** One AI builder chat: the owner's work files first, then the overview, the conversation and the settings, each on its own tab. */
-export default function BuilderShow({ project, messages, secrets, chatUrl, import: imported, requests, workerEvents, outsideWork, outside, works }: { project: Project; messages: Message[]; secrets: Secret[]; chatUrl: string; import: ImportState | null; requests: ReviewItem[]; workerEvents: WorkerEvent[]; outsideWork: boolean; outside: OutsideRequest[]; works: WorkFile[] }) {
+export default function BuilderShow({ project, messages, secrets, chatUrl, import: imported, requests, workerEvents, outsideWork, outside, works, channels }: { project: Project; messages: Message[]; secrets: Secret[]; chatUrl: string; import: ImportState | null; requests: ReviewItem[]; workerEvents: WorkerEvent[]; outsideWork: boolean; outside: OutsideRequest[]; works: WorkFile[]; channels: ChannelsState | null }) {
     const hasWorks = works.length > 0;
     const [tab, setTab] = useState<TabKey>(() => firstTab(hasWorks));
     const choose = (key: TabKey) => { setTab(key); window.history.replaceState(null, '', `#${key}`); };
     const tabs: [TabKey, string, string][] = [
         ...(hasWorks ? [['works', 'Work', 'الأعمال'] as [TabKey, string, string]] : []),
+        ...(channels ? [['channels', 'Channels', 'القنوات'] as [TabKey, string, string]] : []),
         ['overview', 'Overview', 'نظرة عامة'],
         ['chat', 'Chat', 'المحادثة'],
         ['settings', 'Settings', 'الإعدادات'],
@@ -398,6 +400,8 @@ export default function BuilderShow({ project, messages, secrets, chatUrl, impor
                 </div>
 
                 {tab === 'works' && <Works works={works} ignored={outside.filter((item) => item.status === 'ignored')} />}
+
+                {tab === 'channels' && channels && <Channels channels={channels} url={`/admin/builder/${project.uuid}/channels/command`} />}
 
                 {tab === 'overview' && (
                     <div className="space-y-4">
