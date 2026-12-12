@@ -432,6 +432,21 @@ class OutsideRequestsTest extends TestCase
         $this->assertSame('queued', app(IntakeRequests::class)->status(BuilderIntake::where('local_id', 6)->sole()));
     }
 
+    public function test_requests_ignored_in_the_same_chat_never_hold_back_the_one_that_is_left(): void
+    {
+        foreach ([1, 2, 6] as $id) {
+            $this->send(['id' => $id, 'old' => true]);
+        }
+        $this->machine('POST', 'intake/whatsapp/1/ignore')->assertOk();
+        $this->machine('POST', 'intake/whatsapp/2/ignore')->assertOk();
+        $this->machine('POST', 'intake/whatsapp/6/approve')->assertOk();
+        app(ProjectRequests::class)->startAllWaiting();
+
+        // #6 is the only live request: it is taken at once, not held for the ignored #1 and #2 of its own chat
+        $job = $this->claim();
+        $this->assertSame(['whatsapp' => 6], ['whatsapp' => $job['intake']['id']]);
+    }
+
     public function test_the_work_chat_has_no_customer_page_for_anyone(): void
     {
         $this->send();

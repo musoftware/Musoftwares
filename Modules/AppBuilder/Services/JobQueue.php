@@ -58,7 +58,9 @@ class JobQueue
         }
 
         return BuilderIntake::where('source', $mine->source)->where('project_uuid', $mine->project_uuid)->where('local_id', '<', $mine->local_id)
-            ->whereHas('request', fn ($request) => $request->whereHas('project', fn ($other) => $other->whereIn('status', [BuilderProject::QUEUED, BuilderProject::BUILDING])))
+            // only live requests of OTHER work chats: ignored ones (soft deleted) and the chat's own are not ahead of it
+            ->whereHas('request', fn ($request) => $request->whereNull($request->getModel()->getQualifiedDeletedAtColumn())
+                ->whereHas('project', fn ($other) => $other->where('id', '!=', $chat->id)->whereIn('status', [BuilderProject::QUEUED, BuilderProject::BUILDING])))
             ->exists();
     }
 

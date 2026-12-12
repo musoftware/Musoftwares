@@ -338,7 +338,10 @@ class IntakeRequests
 
     private function of(BuilderProject $chat): ?BuilderIntake
     {
-        return $this->items($chat)->first();
+        // the first live request of the chat; one that was ignored (soft deleted) only when nothing else is left
+        $items = $this->items($chat);
+
+        return $items->first(fn (BuilderIntake $one) => ! $one->request?->trashed()) ?? $items->first();
     }
 
     /** @return \Illuminate\Support\Collection<int, BuilderIntake> the requests a work chat carries, in their order */
