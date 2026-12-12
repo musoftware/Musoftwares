@@ -12,8 +12,10 @@ use Throwable;
 /**
  * Opens every page that has no parameters, as the admin, inside this application and on THIS database, and lists the
  * ones that fail. The tests run on a throw-away database; this finds what only the real one shows (a column a
- * migration never added, a table that is missing, a setting that is empty). Reads only: it never sends a POST, and it
- * skips addresses that download, export, log out, impersonate or act on a webhook.
+ * migration never added, a table that is missing, a setting that is empty). Reads only: it never sends a POST, it
+ * skips addresses that download, export, log out, impersonate or act on a webhook, and every page is opened inside a
+ * database transaction that is rolled back, with mail and queued jobs switched off and outside web calls faked, so
+ * a page that writes something when opened leaves nothing behind.
  */
 class SiteSmoke extends Command
 {
@@ -35,6 +37,10 @@ class SiteSmoke extends Command
             return self::FAILURE;
         }
 
+        // nothing leaves this process: no mail, no queued jobs, no calls to other sites
+        config(['mail.default' => 'array', 'queue.default' => 'null', 'broadcasting.default' => 'null']);
+        \Illuminate\Support\Facades\Http::fake();
+
         $kernel = app(\Illuminate\Contracts\Http\Kernel::class);
         $failed = [];
         $opened = 0;
@@ -48,6 +54,7 @@ class SiteSmoke extends Command
 
         foreach ($routes as $route) {
             $uri = '/'.ltrim($route->uri(), '/');
+            \Illuminate\Support\Facades\DB::beginTransaction();
             try {
                 auth()->setUser($admin);
                 $request = Request::create($uri, 'GET', [], [], [], ['HTTP_ACCEPT' => 'text/html', 'HTTP_USER_AGENT' => 'site-smoke']);
@@ -62,6 +69,11 @@ class SiteSmoke extends Command
             } catch (Throwable $e) {
                 $opened++;
                 $failed[] = ['uri' => $uri, 'status' => 500, 'error' => get_class($e).': '.mb_substr($e->getMessage(), 0, 300)];
+            } finally {
+                // whatever the page wrote is undone; a failed query may have left no open transaction, so count first
+                while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
+                    \Illuminate\Support\Facades\DB::rollBack();
+                }
             }
         }
 
