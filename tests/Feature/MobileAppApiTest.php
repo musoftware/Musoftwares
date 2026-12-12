@@ -18,12 +18,15 @@ use App\Services\DailyGift;
 use App\Services\MobileSignIn;
 use App\Support\SiteNav;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Modules\AppBuilder\Models\BuilderAttachment;
 use Modules\AppBuilder\Models\BuilderProject;
 use Modules\AppBuilder\Services\Chat\ChatModel;
 use Modules\AppBuilder\Services\Chat\ChatTurn;
@@ -427,6 +430,49 @@ class MobileAppApiTest extends TestCase
             ->assertOk()->assertJsonPath('messages.1.text', 'Tell me more about your shop.')->json('uuid');
 
         $this->assertSame($user->id, BuilderProject::where('uuid', $uuid)->firstOrFail()->user_id);
+    }
+
+    public function test_the_app_sends_pictures_and_files_in_the_chat_like_the_website(): void
+    {
+        Storage::fake('local');
+        $this->app->instance(ChatModel::class, new class implements ChatModel
+        {
+            public function reply(string $system, array $turns): ChatTurn
+            {
+                return ChatTurn::fromArray(['reply' => 'I see the logo.']);
+            }
+        });
+        $user = $this->client();
+        $user->forceFill(['provider_id' => 'google-3'])->save();
+        // the app always asks for JSON, so a refused file answers 422 instead of a redirect
+        $headers = $this->bearer($user) + ['Accept' => 'application/json'];
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+
+        // the app reads the same limits the website checks
+        $this->getJson('/api/mobile/ai/projects/labels', $headers)->assertOk()
+            ->assertJsonPath('limits.files_per_message', (int) config('builder.limits.files_per_message'))
+            ->assertJsonPath('limits.file_kb', (int) config('builder.limits.file_kb'));
+
+        $uuid = $this->post('/api/mobile/ai/projects', ['text' => 'my logo', 'files' => [$this->chatFile('logo.png', $png)], 'previews' => ['logo.png']], $headers)
+            ->assertOk()->assertJsonPath('messages.0.files.0.name', 'logo.png')->json('uuid');
+        $project = BuilderProject::where('uuid', $uuid)->firstOrFail();
+        $this->assertSame(BuilderAttachment::PREVIEW, $project->attachments()->sole()->quality);
+
+        // a program renamed as a picture is refused, as on the website
+        $this->post('/api/mobile/ai/projects/'.$uuid.'/messages', ['files' => [$this->chatFile('menu.png', "MZ\x90\x00\x03\x00\x00\x00\x04\x00")]], $headers)
+            ->assertUnprocessable();
+        // the originals are taken only while the build waits for them
+        $this->post('/api/mobile/ai/projects/'.$uuid.'/originals', ['files' => [$this->chatFile('logo.png', $png)]], $headers)
+            ->assertStatus(409);
+    }
+
+    /** A real file on disk, so its type is read from the content as in production. */
+    private function chatFile(string $name, string $content): UploadedFile
+    {
+        $path = (string) tempnam(sys_get_temp_dir(), 'app');
+        file_put_contents($path, $content);
+
+        return new UploadedFile($path, $name, null, null, true);
     }
 
     public function test_google_sign_in_verifies_the_account_email(): void

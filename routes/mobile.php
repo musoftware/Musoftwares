@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\Mobile\GiftCouponController;
 use App\Http\Controllers\Api\Mobile\PhoneAppLicenseController;
 use App\Http\Controllers\Api\Mobile\ReferralApiController;
 use App\Http\Controllers\Billing\InvoiceController;
+use App\Http\Middleware\ForceJsonRequest;
 use App\Http\Middleware\MobileApp;
 use App\Http\Middleware\MobileBuilderAccess;
 use App\Services\AdminAppDashboard;
@@ -95,10 +96,12 @@ Route::prefix('mobile')->name('mobile.')->middleware(['force.json', MobileApp::c
             Route::get('/', AiProjectsController::class)->name('index');
             // the chat page's own words, so the app and the website say the same thing
             Route::get('labels', [AiProjectsController::class, 'labels'])->name('labels');
-            Route::post('/', [BuilderChatController::class, 'start'])->middleware('throttle:10,1')->name('start');
+            // the three that take files are sent as multipart, like the website's chat
+            Route::post('/', [BuilderChatController::class, 'start'])->withoutMiddleware(ForceJsonRequest::class)->middleware('throttle:10,1')->name('start');
             Route::get('{project}', [BuilderChatController::class, 'state'])->middleware('throttle:60,1')->name('state');
-            Route::post('{project}/messages', [BuilderChatController::class, 'send'])->middleware('throttle:15,1')->name('send');
+            Route::post('{project}/messages', [BuilderChatController::class, 'send'])->withoutMiddleware(ForceJsonRequest::class)->middleware('throttle:15,1')->name('send');
             Route::get('{project}/files/{attachment}', [BuilderChatController::class, 'file'])->whereNumber('attachment')->middleware('throttle:120,1')->name('file');
+            Route::post('{project}/originals', [BuilderChatController::class, 'originals'])->withoutMiddleware(ForceJsonRequest::class)->middleware('throttle:10,1')->name('originals');
             Route::post('{project}/originals/skip', [BuilderChatController::class, 'skipOriginals'])->middleware('throttle:10,1')->name('originals.skip');
             Route::post('{project}/pay', [BuilderPaymentController::class, 'pay'])->middleware('throttle:10,1')->name('pay');
             Route::post('{project}/pay/wallet', [BuilderPaymentController::class, 'payWithWallet'])->middleware('throttle:10,1')->name('pay.wallet');

@@ -26,9 +26,20 @@ class AiProjectsController extends Controller
         return response()->json(['projects' => $projects]);
     }
 
-    /** The chat page's texts in the app's language: one source for the website and the app. */
+    /** The chat page's texts in the app's language, and the file limits it checks: one source for the website and the app. */
     public function labels(): JsonResponse
     {
-        return response()->json(['labels' => __('builder')]);
+        $limits = config('builder.limits');
+
+        return response()->json([
+            'labels' => __('builder'),
+            'limits' => [
+                'files_per_message' => (int) $limits['files_per_message'],
+                'file_kb' => (int) $limits['file_kb'],
+                'office_file_kb' => (int) $limits['office_file_kb'],
+                'original_files' => (int) $limits['original_files'],
+                'original_file_kb' => (int) $limits['original_file_kb'],
+            ],
+        ]);
     }
 }
