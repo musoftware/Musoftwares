@@ -312,11 +312,20 @@ if ($pendingRows.Count -eq 0) {
     }
 }
 
-Invoke-Remote $cfg $sshMode "cd $REMOTE_PATH && php artisan optimize:clear --no-ansi" | ForEach-Object { Info $_ }
+# cleared, then built again from the new files: production reads config and routes from these caches
+Invoke-Remote $cfg $sshMode "cd $REMOTE_PATH && php artisan optimize:clear --no-ansi && php artisan config:cache --no-ansi && php artisan route:cache --no-ansi" | ForEach-Object { Info $_ }
 if ($LASTEXITCODE -ne 0) {
-    Fail "Remote cache clear failed."
+    Fail "Remote cache rebuild failed."
     exit 1
 }
+# the site must answer after the caches are rebuilt; a broken config shows here, not later in the customer's browser
+$siteCode = (& curl.exe -s -o NUL -w "%{http_code}" "https://www.musoftwares.com/up")
+if ($siteCode -ne "200") {
+    Fail "The site answered $siteCode after the deploy. Clearing the caches so it reads the files directly..."
+    Invoke-Remote $cfg $sshMode "cd $REMOTE_PATH && php artisan optimize:clear --no-ansi" | Out-Null
+    exit 1
+}
+Pass "The site answers 200."
 
 # 9. Cleanup Staging
 Remove-Item -LiteralPath $stageDir -Recurse -Force

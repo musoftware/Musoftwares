@@ -124,4 +124,25 @@ class GuestTicketInboxTest extends TestCase
             'email' => 'newguest@example.com',
         ]);
     }
+
+    public function test_a_mail_in_an_old_charset_is_saved_as_utf8(): void
+    {
+        $inbox = $this->app->make(GuestTicketInbox::class);
+
+        // "\xA9" is "©" in Latin-1: not UTF-8, which MySQL refuses
+        $inbox->processMessage([
+            'from_email' => 'news@example.com',
+            'to_email' => 'admin@musoftwares.com',
+            'subject' => "Caf\xE9 news",
+            'body_text' => "\xA9 2026 Example",
+            'body_html' => '',
+            'headers' => ['subject' => "Caf\xE9 news"],
+            'message_id' => '<latin1@example.com>',
+        ]);
+
+        $message = GuestTicketMessage::sole();
+        $this->assertSame('© 2026 Example', $message->body_text);
+        $this->assertSame('Café news', $message->subject);
+        $this->assertSame(1, GuestTicket::count());
+    }
 }

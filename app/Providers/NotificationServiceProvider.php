@@ -5,7 +5,6 @@ namespace App\Providers;
 use App\Helpers\MuFcmChannel;
 use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Log;
 
 class NotificationServiceProvider extends ServiceProvider
 {
@@ -31,15 +30,7 @@ class NotificationServiceProvider extends ServiceProvider
 
     protected function extendFcmChannel(ChannelManager $manager): void
     {
-        // Avoid double-extension if boot runs more than once.
-        try {
-            if ($manager->channel('fcm') instanceof MuFcmChannel) {
-                return;
-            }
-        } catch (\Throwable $e) {
-            Log::debug('FCM channel not registered yet, extending it now', ['error' => $e->getMessage()]);
-        }
-
+        // extending again only replaces the same factory; probing first threw and filled the log every request
         $manager->extend('fcm', function () {
             return $this->app->make(MuFcmChannel::class);
         });

@@ -89,7 +89,17 @@ class GuestTicketInbox
      */
     public function processMessage(array $parsed): array
     {
-        $ticket = $this->resolveTicket($parsed);
+        // a mail in an old charset (a Latin-1 "©" is the byte \xA9) is not UTF-8 and the database refuses it
+        foreach (['subject', 'body_text', 'body_html', 'from_name', 'from_email', 'to_email', 'references'] as $field) {
+            if (isset($parsed[$field]) && is_string($parsed[$field])) {
+                $parsed[$field] = $this->utf8($parsed[$field]);
+            }
+        }
+        if (isset($parsed['headers']) && is_array($parsed['headers'])) {
+            array_walk_recursive($parsed['headers'], function (&$value) {
+                $value = is_string($value) ? $this->utf8($value) : $value;
+            });
+        }
 
         $bodyText = trim((string) ($parsed['body_text'] ?? ''));
         $bodyHtml = trim((string) ($parsed['body_html'] ?? ''));
@@ -97,35 +107,48 @@ class GuestTicketInbox
             $bodyText = trim(strip_tags($bodyHtml));
         }
 
-        $attachments = $this->storeAttachments($ticket->id, $parsed['attachments'] ?? []);
+        // the ticket and its message are saved together: a mail that fails leaves no empty ticket behind
+        return DB::transaction(function () use ($parsed, $bodyText, $bodyHtml) {
+            $ticket = $this->resolveTicket($parsed);
+            $attachments = $this->storeAttachments($ticket->id, $parsed['attachments'] ?? []);
 
-        DB::transaction(function () use ($ticket, $parsed, $bodyText, $bodyHtml, $attachments) {
-            GuestTicketMessage::create([
-                'guest_ticket_id' => $ticket->id,
-                'direction' => GuestTicket::DIRECTION_INBOUND,
-                'from_email' => $parsed['from_email'] ?? null,
-                'to_email' => $parsed['to_email'] ?? null,
-                'subject' => $parsed['subject'] ?? null,
-                'body_text' => $bodyText ?: null,
-                'body_html' => $bodyHtml ?: null,
-                'message_id' => $this->cleanHeaderValue($parsed['message_id'] ?? null),
-                'in_reply_to' => $this->cleanHeaderValue($parsed['in_reply_to'] ?? null),
-                'references' => $parsed['references'] ?? null,
-                'headers_json' => $parsed['headers'] ?? [],
-                'attachments_json' => $attachments,
-                'received_at' => isset($parsed['date']) ? Carbon::parse($parsed['date']) : now(),
-                'sent_at' => isset($parsed['date']) ? Carbon::parse($parsed['date']) : null,
-            ]);
+            $this->saveMessage($ticket, $parsed, $bodyText, $bodyHtml, $attachments);
 
-            $ticket->update([
-                'last_message_at' => isset($parsed['date']) ? Carbon::parse($parsed['date']) : now(),
-                'last_message_message_id' => $parsed['message_id'] ?? null,
-            ]);
-
-            $this->applyInboundStatusTransition($ticket);
+            return ['created' => false, 'ticket_id' => $ticket->id];
         });
+    }
 
-        return ['created' => false, 'ticket_id' => $ticket->id];
+    /** Text in UTF-8: already valid stays as it is, anything else is read as Windows-1252 (a superset of Latin-1). */
+    private function utf8(string $text): string
+    {
+        return mb_check_encoding($text, 'UTF-8') ? $text : mb_convert_encoding($text, 'UTF-8', 'Windows-1252');
+    }
+
+    private function saveMessage(GuestTicket $ticket, array $parsed, string $bodyText, string $bodyHtml, array $attachments): void
+    {
+        GuestTicketMessage::create([
+            'guest_ticket_id' => $ticket->id,
+            'direction' => GuestTicket::DIRECTION_INBOUND,
+            'from_email' => $parsed['from_email'] ?? null,
+            'to_email' => $parsed['to_email'] ?? null,
+            'subject' => $parsed['subject'] ?? null,
+            'body_text' => $bodyText ?: null,
+            'body_html' => $bodyHtml ?: null,
+            'message_id' => $this->cleanHeaderValue($parsed['message_id'] ?? null),
+            'in_reply_to' => $this->cleanHeaderValue($parsed['in_reply_to'] ?? null),
+            'references' => $parsed['references'] ?? null,
+            'headers_json' => $parsed['headers'] ?? [],
+            'attachments_json' => $attachments,
+            'received_at' => isset($parsed['date']) ? Carbon::parse($parsed['date']) : now(),
+            'sent_at' => isset($parsed['date']) ? Carbon::parse($parsed['date']) : null,
+        ]);
+
+        $ticket->update([
+            'last_message_at' => isset($parsed['date']) ? Carbon::parse($parsed['date']) : now(),
+            'last_message_message_id' => $parsed['message_id'] ?? null,
+        ]);
+
+        $this->applyInboundStatusTransition($ticket);
     }
 
     private function resolveTicket(array $parsed): GuestTicket

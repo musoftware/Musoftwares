@@ -67,7 +67,7 @@ Invoke-Remote $cfg $sshMode "cd $REMOTE_PATH && php artisan migrate --force"
 Stop-OnRemoteError "migrate"
 
 Write-Host "[5/5] Running optimize:clear on remote server..." -ForegroundColor Yellow
-Invoke-Remote $cfg $sshMode "cd $REMOTE_PATH && php artisan optimize:clear"
+Invoke-Remote $cfg $sshMode "cd $REMOTE_PATH && php artisan optimize:clear && php artisan config:cache && php artisan route:cache"
 Stop-OnRemoteError "optimize:clear"
 
 Write-Host ""
