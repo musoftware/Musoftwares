@@ -18,7 +18,7 @@ class AdminSystemSubscriptionController extends Controller
 
     public function index(SystemSubscriptions $subscriptions): Response
     {
-        $rows = SystemSubscription::with(['user:id,name,email,phone', 'clientSystem.currency'])->latest('id')->paginate(self::PER_PAGE)->withQueryString();
+        $rows = SystemSubscription::with(['user:id,name,email', 'clientSystem.currency'])->latest('id')->paginate(self::PER_PAGE)->withQueryString();
         $rows->through(fn (SystemSubscription $subscription) => $this->row($subscription));
 
         return Inertia::render('Admin/Builder/SystemSubscriptions', [

@@ -16,7 +16,7 @@ class AdminSystemTrialController extends Controller
 
     public function index(): Response
     {
-        $trials = SystemTrial::with('user:id,name,email,phone')->latest('id')->paginate(self::PER_PAGE)->withQueryString();
+        $trials = SystemTrial::with('user:id,name,email')->latest('id')->paginate(self::PER_PAGE)->withQueryString();
         $trials->through(fn (SystemTrial $trial) => [
             'uuid' => $trial->uuid,
             'system' => $trial->product_slug,
