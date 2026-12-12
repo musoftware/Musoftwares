@@ -579,6 +579,23 @@ class OutsideRequestsTest extends TestCase
         $this->assertSame('اسمي أنا', $work->fresh()->title);
     }
 
+    public function test_the_owner_publishes_the_whole_project_to_production_and_the_build_pc_takes_it_once(): void
+    {
+        $url = '/admin/builder/'.$this->project->uuid.'/production';
+        $this->actingAs($this->customer)->postJson($url, ['confirm' => 'PUBLISH'])->assertForbidden();
+        $this->actingAs($this->owner)->postJson($url, ['confirm' => 'yes'])->assertStatus(422);
+        $this->postJson($url, ['confirm' => 'publish'])->assertOk();
+        $this->postJson($url, ['confirm' => 'PUBLISH'])->assertStatus(409);
+
+        $asks = collect($this->machine('GET', 'publishes')->assertOk()->json('publishes'))->where('source', 'project')->values();
+        $this->assertSame([['source' => 'project', 'id' => $this->project->id, 'project' => $this->project->uuid, 'branch' => 'main', 'group' => '']], $asks->all());
+        $this->machine('POST', 'publishes/project/'.$this->project->id, ['status' => 'running'])->assertOk();
+        $this->machine('POST', 'publishes/project/'.$this->project->id, ['status' => 'done', 'note' => 'PUBLISHED: abc123'])->assertOk();
+        $this->assertSame('done', $this->project->fresh()->production_status);
+        $this->assertNotNull($this->project->fresh()->production_finished_at);
+        $this->assertSame([], collect($this->machine('GET', 'publishes')->json('publishes'))->where('source', 'project')->values()->all());
+    }
+
     public function test_the_work_chat_has_no_customer_page_for_anyone(): void
     {
         $this->send();

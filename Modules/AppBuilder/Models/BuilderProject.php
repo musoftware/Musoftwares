@@ -62,6 +62,8 @@ class BuilderProject extends Model
         'price_max' => 'decimal:2',
         'paid_total' => 'decimal:2',
         'customer_deleted_at' => 'datetime',
+        'production_requested_at' => 'datetime',
+        'production_finished_at' => 'datetime',
         'referral_commission' => 'decimal:2',
         'quote_paid' => 'decimal:2',
         'payment_due' => 'decimal:2',

@@ -157,6 +157,7 @@ Route::middleware(['web', 'auth', 'verified', 'admin'])->prefix('admin/builder')
     Route::post('/{project}/requests/{item}/rollback', [AdminRequestController::class, 'rollback'])->whereNumber('item')->name('requests.rollback');
     Route::post('/{project}/release', [AdminImportController::class, 'release'])->name('release');
     Route::post('/{project}/publish/{id}', [AdminPublishController::class, 'store'])->whereNumber('id')->name('publish');
+    Route::post('/{project}/production', [AdminPublishController::class, 'production'])->name('production');
     // these addresses only take a POST: opened in the browser (a refresh, a copied link) they go back to the project
     Route::get('/{project}/publish/{id}', fn (\Modules\AppBuilder\Models\BuilderProject $project) => redirect()->route('admin.builder.show', $project))->whereNumber('id');
     Route::get('/{project}/intake/{id}/{action}', fn (\Modules\AppBuilder\Models\BuilderProject $project) => redirect()->route('admin.builder.show', $project))->where('action', 'approve|ignore')->whereNumber('id');

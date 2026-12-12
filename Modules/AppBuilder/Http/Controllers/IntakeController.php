@@ -47,19 +47,34 @@ class IntakeController extends Controller
     /** The changes the owner asked to publish, for the build machine to do. */
     public function publishes(): JsonResponse
     {
-        return response()->json(['publishes' => BuilderIntake::where('publish_status', 'requested')->orderBy('id')->limit(10)->get()->map(fn (BuilderIntake $item) => [
+        $requests = BuilderIntake::where('publish_status', 'requested')->orderBy('id')->limit(10)->get()->map(fn (BuilderIntake $item) => [
             'source' => $item->source,
             'id' => $item->local_id,
             'project' => $item->project_uuid,
             'branch' => $item->reviewBranch(),
             'group' => $item->group_name,
-        ])->values()]);
+        ]);
+        // a whole project's main branch, asked from its settings ("publish to production")
+        $projects = \Modules\AppBuilder\Models\BuilderProject::where('production_status', 'requested')->orderBy('production_requested_at')->limit(3)->get()
+            ->map(fn (\Modules\AppBuilder\Models\BuilderProject $project) => ['source' => 'project', 'id' => $project->id, 'project' => $project->uuid, 'branch' => 'main', 'group' => '']);
+
+        return response()->json(['publishes' => $requests->concat($projects)->values()]);
     }
 
     /** How the publishing went; the owner hears it. */
     public function publishState(Request $request, string $source, int $id, \Modules\AppBuilder\Services\OwnerAlerts $alerts): JsonResponse
     {
         $data = $request->validate(['status' => ['required', Rule::in(['running', 'done', 'failed'])], 'note' => ['nullable', 'string', 'max:4000']]);
+        if ($source === 'project') {
+            $project = \Modules\AppBuilder\Models\BuilderProject::whereKey($id)->firstOrFail();
+            abort_unless(in_array($project->production_status, ['requested', 'running'], true), 409);
+            $project->update(['production_status' => $data['status'], 'production_note' => $data['note'] ?? null] + ($data['status'] === 'running' ? [] : ['production_finished_at' => now()]));
+            if ($data['status'] !== 'running') {
+                $alerts->send($project, __('builder.production_'.$data['status']).($data['note'] ? "\n".\Illuminate\Support\Str::limit($data['note'], 500) : ''));
+            }
+
+            return response()->json(['ok' => true]);
+        }
         $item = $this->find($source, $id);
         abort_unless(in_array($item->publish_status, ['requested', 'running'], true), 409);
         $item->update(['publish_status' => $data['status'], 'publish_note' => $data['note'] ?? null]);

@@ -5,7 +5,7 @@ import { Download } from 'lucide-react';
 import AdminSidebarLayout from '@/Layouts/AdminSidebarLayout';
 import { t } from '@/Components/Admin/SoftwareStore/t';
 import { STATUS_LABELS, Person, Visitor, deviceOf } from './Index';
-import ReleasePanel, { ImportState } from '@/Components/Admin/Builder/ReleasePanel';
+import ReleasePanel, { ImportState, PublishProduction } from '@/Components/Admin/Builder/ReleasePanel';
 import RequestReview, { ReviewItem } from '@/Components/Admin/Builder/RequestReview';
 import WorkerLog, { WorkerEvent } from '@/Components/Admin/Builder/WorkerLog';
 import OutsideRequests, { OutsideRequest } from '@/Components/Admin/Builder/OutsideRequests';
@@ -399,7 +399,13 @@ export default function BuilderShow({ project, messages, secrets, chatUrl, impor
                     ))}
                 </div>
 
-                {tab === 'works' && <Works works={works} ignored={outside.filter((item) => item.status === 'ignored')} />}
+                {tab === 'works' && (
+                    <div className="space-y-4">
+                        {/* one button for everything merged, so no change has to be opened and published alone */}
+                        {imported && <div className="rounded-xl border bg-white p-4 text-sm"><PublishProduction uuid={project.uuid} state={imported} /></div>}
+                        <Works works={works} ignored={outside.filter((item) => item.status === 'ignored')} />
+                    </div>
+                )}
 
                 {tab === 'channels' && channels && <Channels channels={channels} projectUuid={project.uuid} url={`/admin/builder/${project.uuid}/channels/command`} />}
 

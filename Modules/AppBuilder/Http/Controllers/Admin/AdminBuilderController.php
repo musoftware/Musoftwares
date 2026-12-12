@@ -171,6 +171,8 @@ class AdminBuilderController extends Controller
             'release_quiet_minutes' => $project->release_quiet_minutes,
             'deploy_enabled' => $project->deploy_enabled,
             'own_work' => $project->own_work,
+            // the last "publish to production" of the whole project and where it stands
+            'production' => ['status' => $project->production_status, 'note' => $project->production_note, 'requested_at' => $project->production_requested_at?->toIso8601String(), 'finished_at' => $project->production_finished_at?->toIso8601String()],
             'intake_pre_approved' => $project->intake_pre_approved,
             'staging_url' => $project->staging_url,
             'has_customer_account' => $project->hasCustomerAccount(),

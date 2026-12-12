@@ -14,6 +14,31 @@ use Modules\AppBuilder\Services\OwnerAlerts;
 /** "Publish this change": the owner asks, after looking at the trial copy; the build machine does it and says how it went. */
 class AdminPublishController extends Controller
 {
+    /**
+     * "Publish to production": the project's main branch (everything merged) goes to the live server, done by the build
+     * PC with a database backup first. Typed on purpose, the owner only, and one at a time.
+     */
+    public function production(Request $request, BuilderProject $project, OwnerAlerts $alerts): JsonResponse|RedirectResponse
+    {
+        abort_unless($project->isOwnerImport(), 404);
+        $word = mb_strtolower(trim((string) $request->input('confirm')));
+        $refusal = match (true) {
+            ! in_array($word, ['publish', 'انشر'], true) => [422, 'اكتب PUBLISH للتأكيد. / Type PUBLISH to confirm.'],
+            in_array($project->production_status, ['requested', 'running'], true) => [409, 'فيه نشر شغال بالفعل. / A publish is already under way.'],
+            default => null,
+        };
+        if ($refusal !== null) {
+            abort_if($request->wantsJson(), $refusal[0], $refusal[1]);
+
+            return back()->with('error', $refusal[1]);
+        }
+
+        $project->update(['production_status' => 'requested', 'production_note' => null, 'production_requested_at' => now(), 'production_finished_at' => null]);
+        $alerts->send($project, __('builder.production_requested'));
+
+        return $request->wantsJson() ? response()->json(['ok' => true]) : back();
+    }
+
     public function store(Request $request, BuilderProject $project, int $id, IntakeRequests $requests, OwnerAlerts $alerts): JsonResponse|RedirectResponse
     {
         abort_unless($project->isOwnerImport(), 404);

@@ -10,6 +10,7 @@ export interface ImportState {
     deploy_enabled: boolean;
     own_work: boolean;
     intake_pre_approved: boolean;
+    production?: { status: 'requested' | 'running' | 'done' | 'failed' | null; note: string | null; requested_at: string | null; finished_at: string | null };
     staging_url: string | null;
     has_customer_account: boolean;
     server_access: boolean;
@@ -84,6 +85,43 @@ function OwnWork({ uuid, state }: { uuid: string; state: ImportState }) {
     );
 }
 
+const PRODUCTION: Record<string, [string, string, string]> = {
+    requested: ['Waiting for the build PC', 'مستني الجهاز', 'bg-amber-100 text-amber-800'],
+    running: ['Publishing now (backup first)', 'بيتنشر دلوقتي (نسخة احتياطية الأول)', 'bg-blue-100 text-blue-800'],
+    done: ['Published', 'اتنشر', 'bg-emerald-100 text-emerald-800'],
+    failed: ['Failed', 'فشل', 'bg-red-100 text-red-800'],
+};
+
+/**
+ * Publish to production: the project's main branch (every merged change) goes to the live server, done by the build
+ * PC, with a database backup taken first. Typed on purpose; while it runs the page looks again every few seconds.
+ */
+export function PublishProduction({ uuid, state }: { uuid: string; state: ImportState }) {
+    const production = state.production ?? { status: null, note: null, requested_at: null, finished_at: null };
+    const busy = production.status === 'requested' || production.status === 'running';
+    React.useEffect(() => {
+        if (!busy) return;
+        const timer = setInterval(() => router.reload({ only: ['import'] }), 5000);
+        return () => clearInterval(timer);
+    }, [busy]);
+    const publish = () => {
+        const word = window.prompt(t('This changes the live system the customers use: every change merged into main goes out at once. A database backup is taken first. Type PUBLISH to confirm.', 'ده بيغيّر النظام الحقيقي اللي العملاء شغالين عليه: كل التعديلات اللي اتدمجت في main هتنزل مرة واحدة. بتتاخد نسخة احتياطية من قاعدة البيانات الأول. اكتب PUBLISH للتأكيد.'));
+        if (word) router.post(`/admin/builder/${uuid}/production`, { confirm: word }, { preserveScroll: true });
+    };
+
+    return (
+        <div className="space-y-2 rounded-lg border border-slate-200 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold">{t('Publish to production', 'النشر على الإنتاج')}</span>
+                {production.status && <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${PRODUCTION[production.status][2]}`}>{t(PRODUCTION[production.status][0], PRODUCTION[production.status][1])}</span>}
+            </div>
+            <p className="text-slate-500">{t('Publishes the main branch (everything merged) to the live server, after a database backup.', 'بينشر فرع main (كل اللي اتدمج) على السيرفر الحقيقي، بعد نسخة احتياطية من قاعدة البيانات.')}</p>
+            {production.note && <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded bg-slate-50 p-2 text-xs wrap-anywhere" dir="auto">{production.note}</pre>}
+            <button type="button" onClick={publish} disabled={busy} className="min-h-11 rounded-lg bg-red-700 px-5 font-semibold text-white disabled:opacity-60">{busy ? t('Publishing...', 'بيتنشر...') : t('Publish to production', 'انشر على الإنتاج')}</button>
+        </div>
+    );
+}
+
 /** An imported project: where its changes go, what is waiting, the last pull request, and a button to release now. */
 export default function ReleasePanel({ uuid, state }: { uuid: string; state: ImportState }) {
     // one press starts one release: the button waits until the page comes back
@@ -102,6 +140,7 @@ export default function ReleasePanel({ uuid, state }: { uuid: string; state: Imp
             <OwnWork uuid={uuid} state={state} />
             <PreApproval uuid={uuid} state={state} />
             <StagingLink uuid={uuid} state={state} />
+            <PublishProduction uuid={uuid} state={state} />
             {state.pull_request_url && <p dir="ltr"><a className="font-semibold text-blue-700 wrap-anywhere" href={state.pull_request_url} target="_blank" rel="noopener">{state.pull_request_url}</a></p>}
             {state.can_release && (
                 <button type="button" onClick={release} disabled={sending} className="min-h-11 rounded-lg bg-slate-900 px-4 py-2 font-semibold text-white disabled:opacity-60">{sending ? t('Starting...', 'بيبدأ...') : state.changes_waiting > 0 ? t('Release now', 'ارفع دلوقتي') : t('Release again', 'ارفع تاني')}</button>
