@@ -125,7 +125,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
             // An action address (it only takes a POST) opened in the browser, after a refresh or from the address bar:
             // back to the page it belongs to, never a "405 Method Not Allowed" page
-            if ($statusCode === 405 && $request->isMethod('GET')) {
+            // (the builder's admin pages only: elsewhere a 405 is a deliberate answer, e.g. to a GET on impersonation or a webhook)
+            if ($statusCode === 405 && $request->isMethod('GET') && $request->is('admin/builder/*')) {
                 return redirect()->to(\App\Support\PageOfAction::for($request));
             }
 
