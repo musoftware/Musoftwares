@@ -31,8 +31,21 @@ own lines are marked «المالك». Answer with exactly one line:
   the business, jokes, replies between people. When in doubt between a small request and talk, choose the request;
   choose TALK only when nothing in the lines asks for work on the program;
 - `FILE <number>` when the request is another change to the same part of the program as that work file;
-- `NEW <title>` when it is about something else. The title is at most five words, in the language of the request,
-  naming the part of the program (not the action).
+- `NEW <title>` when it is about something else. The title is written like the title of a chat in a chat app: three to
+  six words in the language of the request, naming the part of the program and what is being done to it ("اعتماد
+  المصروفات بنفسك", "تقسيمة القايمة الرئيسية", "ملفات استيراد الداتا"). Never copy the first sentence, never a greeting,
+  no names of people, no quotes, no punctuation at the end.
+
+Put that line in `reply`. `quote.ready` is false, `needs_team` false, `ask_engineer` '', `release_now` false,
+`not_serious` false, `replaces_request` 0, and every list is empty.
+TEXT;
+
+    private const TITLE_RULES = <<<'TEXT'
+You name a "work file" of a software project: one part of the program that people ask to change. You get what the
+requests in it say (WhatsApp lines, possibly with greetings and chatter). Answer with exactly one line, `TITLE <title>`:
+three to six words in the language of the requests, like the title of a chat in a chat app, naming the part of the
+program and what is being done to it. Never copy the first sentence, never a greeting, no names of people, no quotes,
+no punctuation at the end.
 
 Put that line in `reply`. `quote.ready` is false, `needs_team` false, `ask_engineer` '', `release_now` false,
 `not_serious` false, `replaces_request` 0, and every list is empty.
@@ -57,7 +70,7 @@ TEXT;
                 return null;
             }
         }
-        $work ??= BuilderWork::create(['project_id' => $project->id, 'title' => $title ?: $this->titleFrom($text, $item->local_id)]);
+        $work ??= BuilderWork::create(['project_id' => $project->id, 'title' => $title ?: $this->titleFrom($text, $item->local_id), 'auto_title' => true]);
         $work->touch();
         $item->update(['work_id' => $work->id]);
 
@@ -69,7 +82,7 @@ TEXT;
     {
         $work = $workId
             ? BuilderWork::where('project_id', $project->id)->findOrFail($workId)
-            : BuilderWork::create(['project_id' => $project->id, 'title' => Str::limit(trim((string) $title) ?: $this->titleFrom((string) $item->text, $item->local_id), 160, '')]);
+            : BuilderWork::create(['project_id' => $project->id, 'title' => Str::limit(trim((string) $title) ?: $this->titleFrom((string) $item->text, $item->local_id), 160, ''), 'auto_title' => trim((string) $title) === '']);
         $before = $item->work_id;
         $item->update(['work_id' => $work->id]);
         $work->touch();
@@ -83,7 +96,35 @@ TEXT;
 
     public function rename(BuilderWork $work, string $title): void
     {
-        $work->update(['title' => Str::limit(trim($title), 160, '')]);
+        // a name the owner wrote is never replaced by a suggested one
+        $work->update(['title' => Str::limit(trim($title), 160, ''), 'auto_title' => false]);
+    }
+
+    /**
+     * A suggested title for a file from what its requests say, like a chat's title in a chat app. False when the AI
+     * did not answer (the old title stays).
+     */
+    public function retitle(BuilderWork $work): bool
+    {
+        $texts = $work->intakes->map(fn (BuilderIntake $item) => Str::limit((string) $item->text, 500, ''))->implode("\n---\n");
+        if (trim($texts) === '') {
+            return false;
+        }
+        try {
+            $turn = $this->model->reply(self::TITLE_RULES, [['role' => 'user', 'content' => Str::limit($texts, 2500, '')]]);
+        } catch (Throwable $error) {
+            Log::warning('App builder: a work file could not be titled by the AI', ['error' => $error->getMessage()]);
+
+            return false;
+        }
+        $title = trim(Str::before(trim($turn->reply), "\n"), " \t\"'`*.");
+        $title = preg_replace('/^TITLE\s*[:：]?\s*/iu', '', $title) ?: '';
+        if ($title === '' || mb_strlen($title) > 80) {
+            return false;
+        }
+        $work->update(['title' => $title]);
+
+        return true;
     }
 
     /**

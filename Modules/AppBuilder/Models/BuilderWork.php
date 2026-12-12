@@ -11,7 +11,9 @@ class BuilderWork extends Model
 {
     protected $table = 'builder_works';
 
-    protected $fillable = ['project_id', 'title'];
+    protected $fillable = ['project_id', 'title', 'auto_title'];
+
+    protected $casts = ['auto_title' => 'boolean'];
 
     public function project(): BelongsTo
     {

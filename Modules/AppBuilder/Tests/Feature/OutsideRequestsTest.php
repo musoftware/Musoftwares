@@ -556,6 +556,28 @@ class OutsideRequestsTest extends TestCase
         $this->assertSame('failed', app(ChannelLink::class)->forAdmin()['commands'][0]['status']);
     }
 
+    public function test_a_work_file_gets_a_proper_title_and_the_owners_own_name_is_never_replaced(): void
+    {
+        $this->send(['id' => 31, 'text' => 'Ali: صبحكم الله بالخير'.PHP_EOL.'هستأذنك تفتح للمستخدم عندي اعتماد المصروفات']);
+        $work = \Modules\AppBuilder\Models\BuilderWork::sole();
+        $this->assertTrue($work->auto_title);
+        $this->app->instance(ChatModel::class, new class implements ChatModel
+        {
+            public function reply(string $system, array $turns): ChatTurn
+            {
+                return ChatTurn::fromArray(['reply' => "TITLE اعتماد المصروفات بنفسك.\nشرح", 'needs_team' => false]);
+            }
+        });
+
+        $this->assertTrue(app(WorkFiles::class)->retitle($work->load('intakes')));
+        $this->assertSame('اعتماد المصروفات بنفسك', $work->fresh()->title);
+
+        // once the owner names it, the command leaves it alone
+        app(WorkFiles::class)->rename($work, 'اسمي أنا');
+        $this->artisan('builder:work-titles');
+        $this->assertSame('اسمي أنا', $work->fresh()->title);
+    }
+
     public function test_the_work_chat_has_no_customer_page_for_anyone(): void
     {
         $this->send();
