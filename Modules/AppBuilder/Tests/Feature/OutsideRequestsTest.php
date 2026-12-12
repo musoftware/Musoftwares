@@ -541,15 +541,16 @@ class OutsideRequestsTest extends TestCase
         // only the owner, and only a real group of a real imported project
         $this->actingAs($this->customer)->post($command, ['action' => 'unfollow', 'group' => '120363001@g.us'])->assertForbidden();
         $this->actingAs($this->owner)->postJson($command, ['action' => 'follow', 'group' => 'not-a-group', 'project' => $this->project->uuid])->assertStatus(422);
-        $this->postJson($command, ['action' => 'follow', 'group' => '120363001@g.us', 'project' => '00000000-0000-4000-8000-000000000000'])->assertStatus(422);
         $this->postJson($command, ['action' => 'drop_database'])->assertStatus(422);
-        $this->postJson($command, ['action' => 'follow', 'group' => '120363001@g.us', 'name' => 'Pharmacy group', 'project' => $this->project->uuid, 'budget' => 99, 'announce' => false])->assertOk();
+        $this->postJson($command, ['action' => 'follow', 'group' => '120363001@g.us', 'name' => 'Pharmacy group', 'project' => '00000000-0000-4000-8000-000000000000', 'budget' => 99, 'announce' => false])->assertOk();
 
         // the build PC takes it once, then says how it went
         $taken = $this->machine('GET', 'channel-commands')->assertOk()->json('commands');
         $this->assertCount(1, $taken);
         $this->assertSame('follow', $taken[0]['action']);
         $this->assertSame(30, $taken[0]['payload']['budget']);
+        // a group followed from this project's page is this project's, whatever project the form named
+        $this->assertSame($this->project->uuid, $taken[0]['payload']['project']);
         $this->assertFalse($taken[0]['payload']['announce']);
         $this->assertSame([], $this->machine('GET', 'channel-commands')->json('commands'));
         $this->machine('POST', 'channel-commands/'.$taken[0]['id'], ['ok' => false, 'note' => 'WhatsApp is not connected'])->assertOk();

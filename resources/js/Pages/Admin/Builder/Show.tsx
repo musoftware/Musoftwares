@@ -401,7 +401,7 @@ export default function BuilderShow({ project, messages, secrets, chatUrl, impor
 
                 {tab === 'works' && <Works works={works} ignored={outside.filter((item) => item.status === 'ignored')} />}
 
-                {tab === 'channels' && channels && <Channels channels={channels} url={`/admin/builder/${project.uuid}/channels/command`} />}
+                {tab === 'channels' && channels && <Channels channels={channels} projectUuid={project.uuid} url={`/admin/builder/${project.uuid}/channels/command`} />}
 
                 {tab === 'overview' && (
                     <div className="space-y-4">

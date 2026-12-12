@@ -24,7 +24,8 @@ class AdminChannelController extends Controller
             'budget' => ['nullable', 'integer'],
             'days' => ['nullable', 'integer'],
         ]);
-        $channels->queue($data['action'], $data);
+        // a group followed from a project's page is that project's group, whatever the form says
+        $channels->queue($data['action'], ['project' => $project->uuid] + $data);
 
         return $request->wantsJson() ? response()->json(['ok' => true]) : back();
     }

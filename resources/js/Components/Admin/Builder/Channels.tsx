@@ -37,36 +37,28 @@ function Badge({ ok, yes, no }: { ok: boolean; yes: [string, string]; no: [strin
 }
 
 /** Follow a group for a project, announce or not, with its budget per request. */
-function FollowForm({ url, state }: { url: string; state: NonNullable<ChannelsState['whatsapp']> }) {
+function FollowForm({ url, state, projectUuid }: { url: string; state: NonNullable<ChannelsState['whatsapp']>; projectUuid: string }) {
     const followed = new Set((state.followed ?? []).map((group) => group.id));
     const free = (state.groups ?? []).filter((group) => !followed.has(group.id));
     const [group, setGroup] = useState('');
-    const [project, setProject] = useState('');
     const [announce, setAnnounce] = useState(true);
     const [budget, setBudget] = useState(6);
     const [days, setDays] = useState(0);
     const submit = (event: FormEvent) => {
         event.preventDefault();
         const picked = free.find((one) => one.id === group);
-        router.post(url, { action: 'follow', group, name: picked?.name, project, announce, budget, days }, { preserveScroll: true, onSuccess: () => setGroup('') });
+        router.post(url, { action: 'follow', group, name: picked?.name, project: projectUuid, announce, budget, days }, { preserveScroll: true, onSuccess: () => setGroup('') });
     };
 
     return (
         <form onSubmit={submit} className="space-y-3 rounded-xl border bg-white p-4 text-sm">
-            <h3 className="font-semibold">{t('Follow a WhatsApp group', 'تابع جروب واتساب')}</h3>
+            <h3 className="font-semibold">{t('Link a WhatsApp group to this project', 'اربط جروب واتساب بالمشروع ده')}</h3>
             {free.length === 0 && <p className="text-slate-500">{t('No group to add: every group is followed, or the list was not read yet.', 'مفيش جروب تضيفه: كل الجروبات متابَعة، أو القايمة لسه ما اتقرتش.')}</p>}
             <label className="block">
                 <span className="text-slate-600">{t('Group', 'الجروب')}</span>
                 <select required value={group} onChange={(event) => setGroup(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border px-2" dir="auto">
                     <option value="">{t('Choose…', 'اختار…')}</option>
                     {free.map((one) => <option key={one.id} value={one.id}>{one.name}</option>)}
-                </select>
-            </label>
-            <label className="block">
-                <span className="text-slate-600">{t('Its project (one project, one group)', 'مشروعه (مشروع واحد لكل جروب)')}</span>
-                <select required value={project} onChange={(event) => setProject(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border px-2" dir="auto">
-                    <option value="">{t('Choose…', 'اختار…')}</option>
-                    {(state.projects ?? []).map((one) => <option key={one.uuid} value={one.uuid}>{one.name}</option>)}
                 </select>
             </label>
             <div className="flex flex-wrap items-center gap-4">
@@ -84,7 +76,7 @@ function FollowForm({ url, state }: { url: string; state: NonNullable<ChannelsSt
 }
 
 /** The Channels tab: WhatsApp and Telegram (Instinct), both on the build PC; the site shows them and sends it the owner's changes. */
-export default function Channels({ channels, url }: { channels: ChannelsState; url: string }) {
+export default function Channels({ channels, url, projectUuid }: { channels: ChannelsState; url: string; projectUuid: string }) {
     const waiting = channels.commands.some((command) => command.status === 'pending' || command.status === 'taken');
     // while the PC has not answered a change yet, the page looks again every few seconds
     useEffect(() => {
@@ -93,6 +85,9 @@ export default function Channels({ channels, url }: { channels: ChannelsState; u
         return () => clearInterval(timer);
     }, [waiting]);
     const whatsapp = channels.whatsapp;
+    // this page is one project's: only the group linked to it (one project, one group)
+    const mine = (whatsapp?.followed ?? []).filter((group) => group.project === projectUuid);
+    const linkedElsewhere = new Set((whatsapp?.followed ?? []).filter((group) => group.project !== projectUuid).map((group) => group.id));
     const send = (body: Record<string, string>) => router.post(url, body, { preserveScroll: true });
 
     return (
@@ -112,27 +107,28 @@ export default function Channels({ channels, url }: { channels: ChannelsState; u
                 {whatsapp?.me && <p className="text-slate-600" dir="ltr">{whatsapp.me}</p>}
                 {whatsapp && (
                     <ul className="space-y-2">
-                        {(whatsapp.followed ?? []).map((group) => (
+                        {mine.map((group) => (
                             <li key={group.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 p-3">
                                 <span className="min-w-0">
                                     <span className="block font-semibold wrap-anywhere" dir="auto">{group.name}</span>
-                                    <span className="block text-xs text-slate-500" dir="auto">{(whatsapp.projects ?? []).find((project) => project.uuid === group.project)?.name ?? group.project} · {group.announce ? t('tells the group', 'بيبلّغ الجروب') : t('silent', 'ساكت')} · ${group.budget}</span>
+                                    <span className="block text-xs text-slate-500" dir="auto">{group.announce ? t('tells the group', 'بيبلّغ الجروب') : t('silent', 'ساكت')} · ${group.budget}</span>
                                 </span>
                                 <button type="button" className="min-h-11 rounded-lg border border-slate-300 px-4 font-semibold" onClick={() => window.confirm(t('Stop following this group?', 'توقف متابعة الجروب ده؟')) && send({ action: 'unfollow', group: group.id })}>{t('Stop following', 'أوقف المتابعة')}</button>
                             </li>
                         ))}
-                        {(whatsapp.followed ?? []).length === 0 && <li className="text-slate-500">{t('No group is followed yet.', 'مفيش جروب متابَع لسه.')}</li>}
+                        {mine.length === 0 && <li className="text-slate-500">{t('No WhatsApp group is linked to this project.', 'مفيش جروب واتساب مربوط بالمشروع ده.')}</li>}
                     </ul>
                 )}
             </section>
 
-            {whatsapp?.connected && <FollowForm url={url} state={whatsapp} />}
+            {whatsapp?.connected && mine.length === 0 && <FollowForm url={url} projectUuid={projectUuid} state={{ ...whatsapp, groups: (whatsapp.groups ?? []).filter((group) => !linkedElsewhere.has(group.id)) }} />}
 
             <section className="space-y-3 rounded-xl border bg-white p-4 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-base font-bold">{t('Telegram (Instinct)', 'تيليجرام (Instinct)')}</h3>
                     {channels.telegram && <Badge ok={channels.telegram.reachable} yes={['Instinct is running', 'Instinct شغال']} no={['Instinct is not running', 'Instinct واقف']} />}
                 </div>
+                <p className="text-xs text-slate-500">{t('One Instinct for all projects.', 'Instinct واحد لكل المشاريع.')}</p>
                 <p className="text-slate-600">{t('The alerts reach you there, and your words there («نفذ 3», «تجاهل 3», «رد 3: ...») are the orders to the engineer.', 'التنبيهات بتوصلك هناك، وكلامك هناك («نفذ 3» و«تجاهل 3» و«رد 3: ...») هو الأوامر للمهندس.')}</p>
                 <button type="button" className="min-h-11 rounded-lg border border-slate-300 px-4 font-semibold" onClick={() => send({ action: 'test_telegram' })}>{t('Send a test message', 'ابعت رسالة تجربة')}</button>
             </section>
