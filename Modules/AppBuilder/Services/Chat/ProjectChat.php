@@ -234,7 +234,8 @@ class ProjectChat
         $answer = $project->messages()->create([
             'role' => BuilderMessage::ASSISTANT,
             'content' => $this->secrets->mask($project, $turn->reply),
-            'payload' => $turn->payload(),
+            // only this project's own pictures of its work, whatever numbers the model wrote
+            'payload' => ['screenshots' => $this->workPictures($project)->pluck('id')->intersect($turn->screenshots)->values()->all()] + $turn->payload(),
         ]);
         if ($turn->notSerious) {
             $this->bans->countStrike($project);
@@ -556,6 +557,32 @@ class ProjectChat
             .'say so kindly when it comes up.';
     }
 
+    /** The pictures the builds and the site tours took of this project, newest first. */
+    private function workPictures(BuilderProject $project): \Illuminate\Support\Collection
+    {
+        return $project->attachments()
+            ->where('mime', 'like', 'image/%')
+            ->whereHas('message', fn ($query) => $query->whereIn('role', [BuilderMessage::PROGRESS, BuilderMessage::TOUR]))
+            ->with('message:id,role,content,created_at')
+            ->latest('id')->limit(40)->get();
+    }
+
+    /** The list the model picks from when the customer asks to see the work. */
+    private function picturesList(BuilderProject $project): string
+    {
+        $lines = $this->workPictures($project)->map(fn ($file) => '- '.$file->id.' ('.$file->message->created_at?->format('Y-m-d H:i').', '
+            .($file->message->role === BuilderMessage::TOUR ? 'a page of the site to copy' : 'the build').'): '
+            .mb_substr(str_replace("\n", ' ', (string) $file->message->content), 0, 160));
+
+        return "\n\n## Pictures of the work\n\n"
+            .($lines->isEmpty()
+                ? 'None yet. When the customer asks for screenshots, say the engineer adds them while building and they appear in this chat.'
+                : "Screenshots the build took of the finished work, newest first. When the customer asks to see the work, a screen or a "
+                    ."change, put the matching numbers in `screenshots` (at most 8) and they appear as pictures under your answer; never say "
+                    ."you cannot send pictures. Choose by the line under each; if none shows what they asked about, say so.\n\n"
+                    .$lines->implode("\n"));
+    }
+
     private function systemPrompt(BuilderProject $project): string
     {
         $prompt = (string) file_get_contents(module_path('AppBuilder', 'Resources/prompts/chat.md'));
@@ -573,6 +600,7 @@ class ProjectChat
             .($designs !== '' ? "\n\n## Free designs\n\n".$designs : '')
             .$this->importedProject($project)
             .$this->requestList($project)
+            .$this->picturesList($project)
             ."\n\n## Where this project really is (from the site's records)\n\n".$state
             ."\n\n## Language of this answer\n\n".str_replace(':dialect', $project->spokenArabic(), self::LANGUAGE_RULES[$project->lastMessageLanguage()]);
     }

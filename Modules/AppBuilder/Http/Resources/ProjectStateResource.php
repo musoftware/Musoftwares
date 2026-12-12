@@ -182,6 +182,10 @@ class ProjectStateResource extends JsonResource
      */
     private function images(BuilderMessage $message): array
     {
+        // pictures of the work the chat chose to show under its answer (checked against this project when saved)
+        if ($message->role === BuilderMessage::ASSISTANT) {
+            return collect($message->payload['screenshots'] ?? [])->map(fn ($id) => route('builder.file', [$this->resource, (int) $id]))->values()->all();
+        }
         if (! in_array($message->role, self::PICTURE_ROLES, true)) {
             return [];
         }

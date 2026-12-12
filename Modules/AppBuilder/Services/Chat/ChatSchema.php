@@ -51,6 +51,8 @@ final class ChatSchema
                 'designs' => self::designs(),
                 // a site the customer wants copied: the worker walks through it and takes pictures; '' for none
                 'tour_site' => ['type' => 'string'],
+                // pictures of the finished work to show under this answer: numbers from "Pictures of the work"
+                'screenshots' => ['type' => 'array', 'items' => ['type' => 'integer']],
                 'secrets' => ['type' => 'array', 'items' => [
                     'type' => 'object',
                     'properties' => ['name' => ['type' => 'string'], 'value' => ['type' => 'string']],
@@ -58,7 +60,7 @@ final class ChatSchema
                     'additionalProperties' => false,
                 ]],
             ],
-            'required' => ['reply', 'needs_team', 'ask_engineer', 'quote', 'keep_quote', 'release_now', 'not_serious', 'replaces_request', 'starter', 'designs', 'tour_site', 'secrets'],
+            'required' => ['reply', 'needs_team', 'ask_engineer', 'quote', 'keep_quote', 'release_now', 'not_serious', 'replaces_request', 'starter', 'designs', 'tour_site', 'screenshots', 'secrets'],
             'additionalProperties' => false,
         ];
     }

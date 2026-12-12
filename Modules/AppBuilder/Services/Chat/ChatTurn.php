@@ -41,6 +41,8 @@ final readonly class ChatTurn
         public int $pages = 0,
         /** @var list<string> price-list modules the program needs, priced by the estimator */
         public array $modules = [],
+        /** @var list<int> pictures of the finished work shown under this answer (attachment ids, checked on save) */
+        public array $screenshots = [],
     ) {}
 
     /** @param array<string, mixed> $data */
@@ -73,6 +75,7 @@ final readonly class ChatTurn
             tourSite: trim((string) ($data['tour_site'] ?? '')),
             pages: max(0, (int) ($quote['pages'] ?? 0)),
             modules: array_values(array_unique(array_filter((array) ($quote['modules'] ?? []), 'is_string'))),
+            screenshots: array_values(array_slice(array_unique(array_filter(array_map('intval', (array) ($data['screenshots'] ?? [])))), 0, 8)),
         );
     }
 
@@ -102,6 +105,7 @@ final readonly class ChatTurn
             'starter' => $this->starter,
             'designs' => $this->designs,
             'tour_site' => $this->tourSite,
+            'screenshots' => $this->screenshots,
         ];
     }
 }

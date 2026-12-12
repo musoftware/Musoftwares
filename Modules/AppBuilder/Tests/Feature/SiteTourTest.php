@@ -118,6 +118,27 @@ class SiteTourTest extends TestCase
         $this->assertSame(1, $project->messages()->where('role', BuilderMessage::TOUR)->count());
     }
 
+    public function test_the_chat_shows_pictures_of_the_work_when_asked_and_only_this_projects(): void
+    {
+        $project = $this->cloneChat();
+        $tours = $this->getJson('/api/builder/worker/tours', $this->worker())->json('tours');
+        $this->answer('شفت الصفحة.');
+        $this->post("/api/builder/worker/tours/{$tours[0]['id']}", ['ok' => '1', 'report' => '## Page 1: Home', 'pictures' => [$this->picture('01-home.png')]], $this->worker())->assertOk();
+        $picture = $project->attachments()->where('mime', 'like', 'image/%')->firstOrFail();
+
+        $this->script[] = ChatTurn::fromArray([
+            'reply' => 'دي صورة الشغل.',
+            'needs_team' => false,
+            'quote' => ['ready' => false, 'title' => '', 'spec' => '', 'estimated_output_tokens' => 0, 'kind' => 'build', 'complex' => false, 'project_type' => 'clone'],
+            'screenshots' => [$picture->id, 999999],
+        ]);
+        $this->postJson("/ai/{$project->uuid}/messages", ['text' => 'ابعتلي اسكرين شوت من الشغل'])->assertOk();
+
+        $last = collect($this->getJson("/ai/{$project->uuid}/state")->assertOk()->json('messages'))->last();
+        $this->assertSame('assistant', $last['role']);
+        $this->assertSame([route('builder.file', [$project, $picture->id])], $last['images']);
+    }
+
     public function test_a_test_login_typed_in_the_chat_goes_to_the_worker_and_is_masked(): void
     {
         $project = $this->cloneChat();
